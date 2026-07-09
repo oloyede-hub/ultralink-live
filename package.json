@@ -1,0 +1,11 @@
+{
+  "name": "ultralink-live",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10",
+  "scripts": {
+    "dev": "echo \"Workspace ready\"",
+    "build": "echo \"Build workspace\"",
+    "lint": "echo \"Lint workspace\""
+  }
+}
