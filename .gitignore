@@ -19,3 +19,5 @@ pnpm-lock.yaml
 __pycache__
 
 .venv
+
+.turbo
