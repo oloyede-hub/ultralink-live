@@ -1,9 +1,20 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
+import { ExpertsModule } from './experts/experts.module';
+import { OperatorsModule } from './operators/operators.module';
+import { SessionsModule } from './sessions/sessions.module';
 
 @Module({
-  imports: [],
+  imports: [
+    AuthModule,
+    UsersModule,
+    ExpertsModule,
+    OperatorsModule,
+    SessionsModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
