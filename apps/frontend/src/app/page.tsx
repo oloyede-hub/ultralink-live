@@ -1,64 +1,81 @@
-import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import { Card, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+  SelectContent,
+  SelectItem,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectGroup,
+  SelectLabel,
+} from '@/components/ui/select';
+import { HomeIcon } from 'lucide-react';
 
 export default function Home() {
+  const countries = [
+    { label: 'Ghana', value: 'ghana' },
+    { label: 'Usa', value: 'usa' },
+    { label: 'Nigeria', value: 'nigeria' },
+    { label: 'japan', value: 'japan' },
+    { label: 'China', value: 'china' },
+  ];
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{' '}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{' '}
-            or the{' '}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{' '}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className=" flex flex-col  font-sans dark:bg-black">
+      <main className="flex  page-container flex-col justify-between py-32 px-16 dark:bg-black sm:items-start">
+        This is just the start. Coming soonest
+        <Button variant="primary" size="md">
+          Demo
+        </Button>
+        <Button variant="secondary" size="xs">
+          Demo
+        </Button>
+        <Button variant="outline" size="sm">
+          Outline
+        </Button>
+        <Button variant="destructive" size="lg">
+          Demo
+        </Button>
+        <Button variant="primary" size="sm" leftIcon={<HomeIcon />}>
+          Home
+        </Button>
+        <Button variant="warning" size="md">
+          Demo
+        </Button>
+        <Button variant="link" size="md">
+          Demo
+        </Button>
+        <Input />
+        <Input variant="success" />
+        <Card className="flex gap-3  py-2 border-2 px-3">
+          <CardTitle>
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Nesciunt inventore modi
+            eligendi labore sit quidem? Laboriosam repudiandae quas delectus dolor nobis quod quidem
+            possimus velit magni ullam, amet rem reiciendis.
+          </CardTitle>
+          <Input variant="destructive" leftIcon={<HomeIcon height={15} />} size="sm" />
+          <Button variant="secondary" size="sm">
+            Demo
+          </Button>
+        </Card>
+        <Input variant="warning" size="lg" />
+        <div className="my-5" />
+        <h1>Here is select</h1>
+        <Select>
+          <SelectTrigger className="w-full max-w-48">
+            <SelectValue placeholder="Select a Country" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Name of Country</SelectLabel>
+              {countries.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </main>
     </div>
   );
