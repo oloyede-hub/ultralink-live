@@ -1,3 +1,4 @@
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -76,6 +77,14 @@ export default function Home() {
             </SelectGroup>
           </SelectContent>
         </Select>
+        <Avatar>
+          <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
+          <AvatarFallback>CN</AvatarFallback>
+        </Avatar>
+        <Avatar>
+          <AvatarImage src="https://github.com/maxleiter.png" alt="@maxleiter" />
+          <AvatarFallback>LR</AvatarFallback>
+        </Avatar>
       </main>
     </div>
   );
