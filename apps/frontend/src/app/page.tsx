@@ -48,7 +48,7 @@ export default function Home() {
         </Button>
         <Input />
         <Input variant="success" />
-        <Card className="flex gap-3  py-2 border-2 px-3">
+        <Card className="p-3">
           <CardTitle>
             Lorem ipsum dolor sit amet consectetur adipisicing elit. Nesciunt inventore modi
             eligendi labore sit quidem? Laboriosam repudiandae quas delectus dolor nobis quod quidem

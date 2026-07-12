@@ -6,6 +6,7 @@ import { UsersModule } from './users/users.module';
 import { ExpertsModule } from './experts/experts.module';
 import { OperatorsModule } from './operators/operators.module';
 import { SessionsModule } from './sessions/sessions.module';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { SessionsModule } from './sessions/sessions.module';
     ExpertsModule,
     OperatorsModule,
     SessionsModule,
+    PrismaModule,
   ],
   controllers: [AppController],
   providers: [AppService],
