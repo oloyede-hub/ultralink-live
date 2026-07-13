@@ -9,10 +9,11 @@ interface AppLogoProps {
 
 export function AppLogo({ collapsed = false, className }: AppLogoProps) {
   return (
-    <div className={cn('flex items-center gap-3', className)}>
+    <div className={cn('flex justify-center items-center gap-3', className)}>
       {collapsed && (
         <Image
-          src="/core/ultra-logo.jpg"
+          src="/core/logo-oollapse.png"
+          // src="/core/loader.png"
           alt={APP_SHORT_NAME}
           width={100}
           height={100}
@@ -22,10 +23,16 @@ export function AppLogo({ collapsed = false, className }: AppLogoProps) {
       )}
 
       {!collapsed && (
-        <div className="leading-tight">
-          <h1 className="text-sm font-semibold tracking-tight">{APP_NAME}</h1>
-
-          <p className="text-xs text-muted-foreground">{APP_TAGLINE}</p>
+        <div className="flex items-center flex-col leading-tight">
+          <Image
+            src="/core/loader.png"
+            alt={APP_SHORT_NAME}
+            width={60}
+            height={60}
+            className="w-full"
+            priority
+          />
+          <p className="text-xs text-muted-foreground text-center">{APP_SHORT_NAME}</p>
         </div>
       )}
     </div>
