@@ -1,3 +1,6 @@
+'use client';
+
+import { AppLoading } from '@/components/common/loader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle } from '@/components/ui/card';
@@ -12,15 +15,30 @@ import {
   SelectLabel,
 } from '@/components/ui/select';
 import { HomeIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function Home() {
-  const countries = [
+  const country = [
     { label: 'Ghana', value: 'ghana' },
     { label: 'Usa', value: 'usa' },
     { label: 'Nigeria', value: 'nigeria' },
     { label: 'japan', value: 'japan' },
     { label: 'China', value: 'china' },
   ];
+
+  const [countries, setCountries] = useState<typeof country>(country);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCountries(country);
+      setIsLoading(false);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) return <AppLoading />;
+
   return (
     <div className=" flex flex-col  font-sans dark:bg-black">
       <main className="flex  page-container flex-col justify-between py-32 px-16 dark:bg-black sm:items-start">
