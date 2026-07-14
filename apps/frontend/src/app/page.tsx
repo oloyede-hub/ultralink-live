@@ -1,9 +1,10 @@
 'use client';
 
 import { AppLoading } from '@/components/common/loader';
+import { Card, CardTitle } from '@/components/shared/Card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Card, CardTitle } from '@/components/ui/card';
+
 import { Input } from '@/components/ui/input';
 import {
   SelectContent,

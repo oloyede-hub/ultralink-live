@@ -50,7 +50,9 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
       <div className="flex flex-1 flex-col overflow-hidden">
         <AppNavbar isCollapsed={isCollapsed} onToggleMenu={toggleSidebar} />
-        <main className="flex-1 overflow-y-auto page-container page-section">{children}</main>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden page-container page-section">
+          {children}
+        </main>
       </div>
     </div>
   );
