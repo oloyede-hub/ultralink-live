@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '../../shared/Card';
 import { LoadingSpinner } from '../../shared/LoadingSpinner/loading-spiner';
 import { IconContainer } from '../../shared/IconContainer';
+import { Sparkline } from './sparkline';
 
 interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
   readonly title: string;
@@ -17,6 +18,7 @@ interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
     readonly direction: 'up' | 'down' | 'neutral';
     readonly value: string;
   };
+  readonly data?: number[];
 
   readonly loading?: boolean;
   readonly clickable?: boolean;
@@ -25,6 +27,7 @@ interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
 function MetricCard({
   title,
   value,
+  data,
   subtitle,
   icon,
   trend,
@@ -53,28 +56,32 @@ function MetricCard({
         <IconContainer variant="medical">{icon}</IconContainer>
       </CardHeader>
 
-      {(subtitle || trend) && (
-        <CardContent className="flex items-center justify-between pt-0">
-          {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : <span />}
+      {(subtitle || trend || data?.length) && (
+        <CardContent className="flex items-center flex-col justify-between pt-0">
+          <div className="flex items-center justify-between pt-0 w-full">
+            {subtitle ? <p className="text-sm text-muted-foreground">{subtitle}</p> : <span />}
 
-          {trend && (
-            <div
-              className={cn(
-                'flex items-center gap-1 text-xs font-semibold',
-                trend.direction === 'up' && 'text-success',
-                trend.direction === 'down' && 'text-destructive',
-                trend.direction === 'neutral' && 'text-muted-foreground',
-              )}
-            >
-              {trend.direction === 'up' && <ArrowUpRight className="size-4" />}
+            {trend && (
+              <div
+                className={cn(
+                  'flex items-center  gap-1 text-xs font-semibold',
+                  trend.direction === 'up' && 'text-success',
+                  trend.direction === 'down' && 'text-destructive',
+                  trend.direction === 'neutral' && 'text-muted-foreground',
+                )}
+              >
+                {trend.direction === 'up' && <ArrowUpRight className="size-4" />}
+                {trend.direction === 'down' && <ArrowDownRight className="size-4" />}
+                {trend.direction === 'neutral' && <Minus className="size-4" />}
 
-              {trend.direction === 'down' && <ArrowDownRight className="size-4" />}
+                {trend.value}
+              </div>
+            )}
+          </div>
 
-              {trend.direction === 'neutral' && <Minus className="size-4" />}
-
-              {trend.value}
-            </div>
-          )}
+          <div className="w-full h-10 mt-2">
+            <Sparkline data={data ?? []} className="w-full h-full" />
+          </div>
         </CardContent>
       )}
     </Card>

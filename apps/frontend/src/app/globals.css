@@ -186,7 +186,7 @@
 }
 
 @utility page-container {
-  @apply mx-auto w-full max-w-7xl px-6;
+  @apply  w-full lg:px-10 px-6;
 }
 
 @utility page-section {
@@ -201,6 +201,12 @@
   @apply flex items-center justify-center;
 }
 
+
+/* This is for debugging */
+
+@utility border-debug {
+  @apply border-2 border-red-500
+}
 
 /* ==========================
    Interaction Utilities
@@ -220,6 +226,19 @@
   @apply focus-visible:outline-none
          focus-visible:ring-4
          focus-visible:ring-primary/20;
+}
+
+
+@layer utilities {
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* Hide scrollbar for IE, Edge and Firefox */
+  .no-scrollbar {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
 }
 
 @keyframes logo-breath {

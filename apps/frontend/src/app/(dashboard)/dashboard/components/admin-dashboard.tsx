@@ -17,11 +17,13 @@ import { ActivityItem } from '@/components/dashboard/activity-item';
 import { PresenceItem } from '@/components/dashboard/presence-item';
 import { NotificationItem } from '@/components/dashboard/notification-item';
 import { FileItem } from '@/components/dashboard/file-item';
+import { greetUser } from '@/components/shared/weather/greetUsers';
 
 export function AdminDashboard(): React.JSX.Element {
+  const user = 'Administrator';
   return (
     <DashboardLayout
-      title="Welcome back, Administrator 👋"
+      title={greetUser(user)}
       description="Here's an overview of the UltraLink Live platform."
       metrics={
         <>
@@ -33,6 +35,7 @@ export function AdminDashboard(): React.JSX.Element {
               subtitle={metric.subtitle}
               icon={<metric.icon className="size-5" />}
               trend={metric.trend}
+              data={metric.data}
             />
           ))}
         </>

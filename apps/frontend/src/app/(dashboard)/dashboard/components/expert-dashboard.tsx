@@ -17,11 +17,13 @@ import {
   recentActivities,
   upcomingConsultations,
 } from '@/data/expert';
+import { greetUser } from '@/components/shared/weather/greetUsers';
 
 export function ExpertDashboard(): React.JSX.Element {
+  const user = 'Dr. Ibrahim';
   return (
     <DashboardLayout
-      title="Welcome back, Dr. Ibrahim 👋"
+      title={greetUser(user)}
       description="You have 4 consultations scheduled today."
       metrics={
         <>
@@ -33,6 +35,7 @@ export function ExpertDashboard(): React.JSX.Element {
               subtitle={metric.subtitle}
               icon={<metric.icon className="size-5" />}
               trend={metric.trend}
+              data={metric.data}
             />
           ))}
         </>

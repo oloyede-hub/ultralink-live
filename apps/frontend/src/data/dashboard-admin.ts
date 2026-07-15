@@ -22,6 +22,7 @@ export const adminMetrics = [
       direction: 'up' as const,
       value: '+2',
     },
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
   {
     adminMetricId: 2,
@@ -29,6 +30,7 @@ export const adminMetrics = [
     value: 426,
     subtitle: 'Experts & Operators',
     icon: Users,
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
   {
     adminMetricId: 3,
@@ -36,6 +38,7 @@ export const adminMetrics = [
     value: 23,
     subtitle: 'Across all hospitals',
     icon: Activity,
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
   {
     adminMetricId: 4,
@@ -43,6 +46,7 @@ export const adminMetrics = [
     value: '99.98%',
     subtitle: 'Last 30 days',
     icon: ShieldCheck,
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
 ];
 

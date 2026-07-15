@@ -11,6 +11,7 @@ export const expertMetrics = [
       direction: 'up' as const,
       value: '+12%',
     },
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
 
   {
@@ -19,6 +20,7 @@ export const expertMetrics = [
     value: 9,
     subtitle: 'Awaiting completion',
     icon: FileText,
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
 
   {
@@ -27,6 +29,7 @@ export const expertMetrics = [
     value: 17,
     subtitle: 'Ready for review',
     icon: Sparkles,
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
 
   {
@@ -35,6 +38,7 @@ export const expertMetrics = [
     value: 14,
     subtitle: 'Scheduled',
     icon: Users,
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
 ];
 

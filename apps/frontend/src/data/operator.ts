@@ -20,6 +20,7 @@ export const operatorMetrics = [
       direction: 'down' as const,
       value: '-8%',
     },
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
   {
     operatorMetricId: 2,
@@ -27,6 +28,7 @@ export const operatorMetrics = [
     value: 6,
     subtitle: 'Currently active',
     icon: Video,
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
   {
     operatorMetricId: 3,
@@ -34,6 +36,7 @@ export const operatorMetrics = [
     value: 18,
     subtitle: 'Available now',
     icon: UserCheck,
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
   {
     operatorMetricId: 4,
@@ -41,6 +44,7 @@ export const operatorMetrics = [
     value: 4,
     subtitle: 'Imaging awaiting review',
     icon: FolderOpen,
+    data: [10, 15, 8, 12, 20, 18, 25],
   },
 ];
 

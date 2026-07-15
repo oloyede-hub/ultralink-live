@@ -1,3 +1,4 @@
+// @/components/shared/Widget.tsx
 import * as React from 'react';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
@@ -32,15 +33,29 @@ function Widget({
   ...props
 }: WidgetProps): React.JSX.Element {
   return (
-    <Card variant="default" className={cn('h-full', className)} {...props}>
-      <CardHeader>
+    <Card
+      variant="default"
+      size="lg"
+      className={cn(
+        'h-full flex flex-col border-border/50 bg-card/60 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.02)] transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)]',
+        className,
+      )}
+      {...props}
+    >
+      <CardHeader className="flex items-center justify-between border-b border-border/30 pb-4 px-6 pt-6">
         <div className="flex items-start gap-3">
-          {icon}
+          {icon && <div className="mt-0.5 text-primary">{icon}</div>}
 
-          <div>
-            <CardTitle>{title}</CardTitle>
+          <div className="space-y-0.5">
+            <CardTitle className="text-sm font-bold tracking-tight text-foreground">
+              {title}
+            </CardTitle>
 
-            {description && <CardDescription>{description}</CardDescription>}
+            {description && (
+              <CardDescription className="text-xs text-muted-foreground/80">
+                {description}
+              </CardDescription>
+            )}
           </div>
         </div>
 
@@ -49,16 +64,20 @@ function Widget({
             (href && (
               <Link
                 href={href}
-                className="flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:opacity-80"
+                className="flex items-center gap-1 text-xs font-semibold text-primary transition-all hover:gap-1.5 hover:opacity-80"
               >
                 View all
-                <ChevronRight className="size-4" />
+                <ChevronRight className="size-3.5 transition-transform" />
               </Link>
             ))}
         </CardAction>
       </CardHeader>
 
-      <CardContent>{children}</CardContent>
+      {/* 
+        - Applied flex-1 & overflow-y-auto so overflow is contained inside the card 
+        - Applied no-scrollbar to hide the native system scrollbars while keeping manual trackpad/mouse scroll active
+      */}
+      <CardContent className="p-6 flex-1 overflow-y-auto no-scrollbar">{children}</CardContent>
     </Card>
   );
 }

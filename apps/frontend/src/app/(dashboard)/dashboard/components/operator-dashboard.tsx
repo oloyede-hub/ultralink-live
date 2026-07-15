@@ -17,11 +17,14 @@ import { PresenceItem } from '@/components/dashboard/presence-item';
 import { NotificationItem } from '@/components/dashboard/notification-item';
 import { FileItem } from '@/components/dashboard/file-item';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
+import { greetUser } from '@/components/shared/weather/greetUsers';
 
 export function OperatorDashboard(): React.JSX.Element {
+  const user = 'Sarah';
+
   return (
     <DashboardLayout
-      title="Welcome back, Sarah 👋"
+      title={greetUser(user)}
       description="12 patients are currently waiting for consultation."
       metrics={
         <>
@@ -33,6 +36,7 @@ export function OperatorDashboard(): React.JSX.Element {
               subtitle={metric.subtitle}
               icon={<metric.icon className="size-5" />}
               trend={metric.trend}
+              data={metric.data}
             />
           ))}
         </>
