@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Menu, MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import MessageButton from './navbar/message-button';
 import NotificationButton from './navbar/notification-button';
@@ -10,26 +10,24 @@ import ThemeToggle from './navbar/theme-toggle';
 
 interface AppNavbarProps {
   readonly isCollapsed: boolean | string;
-  readonly onToggleMenu: () => void;
+  // readonly onToggleMenu: () => void;
 }
 
-export default function AppNavbar({
-  onToggleMenu,
-  isCollapsed,
-}: AppNavbarProps): React.JSX.Element {
+export default function AppNavbar({ isCollapsed }: AppNavbarProps): React.JSX.Element {
   const hasCollapsedCondition = Boolean(isCollapsed);
   return (
     <header className="flex h-16 w-full items-center justify-between border-b border-border bg-background px-6 select-none">
-      <div className="flex items-center">
-        <div className={hasCollapsedCondition ? 'block' : 'lg:hidden'}>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onToggleMenu}
-            aria-label="Toggle Side Platform Navigation Drawer"
-            leftIcon={<Menu className="size-4 text-muted-foreground" />}
-          />
-        </div>
+      <div className="flex items-center w-full ">
+        {hasCollapsedCondition && (
+          <div className="relative w-full max-w-xl px-2 transition-all duration-200">
+            <Search className="absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Search"
+              className="h-10 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm outline-hidden focus:border-primary/50"
+            />
+          </div>
+        )}
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />

@@ -1,9 +1,15 @@
 import {
-  CalendarDays,
   LayoutDashboard,
-  MonitorCheck,
-  Settings,
+  MessageSquare,
+  Video,
+  CalendarDays,
+  Building2,
   Users,
+  FolderOpen,
+  Bot,
+  ChartColumn,
+  Plug,
+  Settings,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -22,47 +28,97 @@ export interface NavigationGroup {
 
 export const navigation: NavigationGroup[] = [
   {
-    title: 'Main',
+    title: 'Overview',
     items: [
       {
         label: 'Dashboard',
-        description: 'Monitor your telemedicine platform',
+        description: 'Workspace overview',
         href: '/dashboard',
         icon: LayoutDashboard,
       },
+    ],
+  },
+
+  {
+    title: 'Collaboration',
+    items: [
       {
-        label: 'Sessions',
-        description: 'Track live consultations',
-        href: '/sessions',
+        label: 'Messages',
+        description: 'Team conversations',
+        href: '/messages',
+        icon: MessageSquare,
+        badge: 8,
+      },
+      {
+        label: 'Meetings',
+        description: 'Live meetings and calls',
+        href: '/meetings',
+        icon: Video,
+      },
+      {
+        label: 'Calendar',
+        description: 'Upcoming events',
+        href: '/calendar',
         icon: CalendarDays,
       },
     ],
   },
 
   {
-    title: 'Clinical',
+    title: 'Workspace',
     items: [
       {
-        label: 'Experts',
-        description: 'Manage specialists',
-        href: '/experts',
-        icon: MonitorCheck,
+        label: 'Workspaces',
+        description: 'Manage workspaces',
+        href: '/workspaces',
+        icon: Building2,
       },
       {
-        label: 'Operators',
-        description: 'Manage operators',
-        href: '/operators',
+        label: 'People',
+        description: 'Team members',
+        href: '/people',
         icon: Users,
+      },
+      {
+        label: 'Files',
+        description: 'Shared documents',
+        href: '/files',
+        icon: FolderOpen,
       },
     ],
   },
 
   {
-    title: 'Admin',
+    title: 'Insights',
     items: [
       {
+        label: 'AI Assistant',
+        description: 'AI productivity tools',
+        href: '/ai',
+        icon: Bot,
+        badge: 'Beta',
+      },
+      {
+        label: 'Analytics',
+        description: 'Workspace analytics',
+        href: '/analytics',
+        icon: ChartColumn,
+      },
+    ],
+  },
+
+  {
+    title: 'Administration',
+    items: [
+      {
+        label: 'Integrations',
+        description: 'Connected services',
+        href: '/integrations',
+        icon: Plug,
+      },
+      {
         label: 'Settings',
-        description: 'Workspace configuration',
+        description: 'Workspace settings',
         href: '/settings',
         icon: Settings,
       },
