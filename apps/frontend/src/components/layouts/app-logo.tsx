@@ -12,27 +12,30 @@ export function AppLogo({ collapsed = false, className }: AppLogoProps) {
     <div className={cn('flex justify-center items-center gap-3', className)}>
       {collapsed && (
         <Image
-          src="/core/logo-oollapse.png"
-          // src="/core/loader.png"
+          src="/core/screen.png"
           alt={APP_SHORT_NAME}
-          width={100}
-          height={100}
+          width={40}
+          height={40}
           className="w-full"
           priority
         />
       )}
 
       {!collapsed && (
-        <div className="flex items-center flex-col leading-tight">
+        <div className="flex items-center leading-tight">
           <Image
-            src="/core/loader.png"
+            src="/core/screen.png"
             alt={APP_SHORT_NAME}
-            width={60}
-            height={60}
+            width={40}
+            height={40}
             className="w-full"
             priority
           />
-          <p className="text-xs text-muted-foreground text-center">{APP_SHORT_NAME}</p>
+          <div className="flex flex-col">
+            <span className="text-lg font-bold tracking-tight">UltraLink</span>
+
+            <span className="text-xs text-muted-foreground">Healthcare Intelligence</span>
+          </div>
         </div>
       )}
     </div>
