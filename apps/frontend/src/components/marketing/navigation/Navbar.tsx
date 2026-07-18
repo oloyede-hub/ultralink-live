@@ -8,6 +8,7 @@ import { MobileMenu } from './MobileMenu';
 import { NavLinks } from './NavLinks';
 import { useScrolled } from '@/hooks/useScroll';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export function Navbar(): React.JSX.Element {
   const scrolled = useScrolled();
@@ -28,7 +29,9 @@ export function Navbar(): React.JSX.Element {
           <NavLinks />
 
           <div className="hidden items-center gap-3 lg:flex">
-            <Button variant="ghost">Sign In</Button>
+            <Button variant="ghost" asChild>
+              <Link href={'/login'}>Sign In</Link>
+            </Button>
 
             <Button>Book Demo</Button>
           </div>
