@@ -55,20 +55,35 @@ function Button({
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button';
 
+  if (asChild) {
+    return (
+      <Comp
+        data-slot="button"
+        data-variant={variant}
+        data-size={size}
+        className={cn(buttonVariants({ variant, size, className }))}
+        {...props}
+      >
+        {children}
+      </Comp>
+    );
+  }
+
   return (
-    <Comp
+    <button
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      disabled={!asChild && (disabled || loading) ? true : undefined}
+      disabled={disabled || loading}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
       {leftIcon && <span className="flex items-center">{leftIcon}</span>}
 
       {children}
+
       {rightIcon && <span className="flex items-center">{rightIcon}</span>}
-    </Comp>
+    </button>
   );
 }
 

@@ -14,18 +14,46 @@ datasource db {
 }
 
 
-model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
-  posts Post[]
+enum Role {
+  OPERATOR
+  EXPERT
+  ADMIN
 }
 
-model Post {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String?
-  published Boolean? @default(false)
-  author    User?    @relation(fields: [authorId], references: [id])
-  authorId  Int?
+enum AuthProvider {
+  PASSWORD
+  GOOGLE
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  email        String        @unique
+  firstName    String
+  lastName     String
+  role         Role?
+  emailVerified          Boolean       @default(false)
+  emailVerificationToken String?       @unique
+  emailVerificationExpiresAt DateTime?
+  authAccounts AuthAccount[]
+  deletedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model AuthAccount {
+  id           String       @id @default(uuid()) @db.Uuid
+  provider     AuthProvider
+  passwordHash String?
+  hashedRefreshToken String?
+  providerAccountId     String?      @unique
+
+  passwordResetToken      String?   @unique
+  passwordResetExpiresAt  DateTime?
+
+  userId       String       @db.Uuid
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@unique([userId, provider])
 }

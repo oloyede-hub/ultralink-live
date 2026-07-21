@@ -7,6 +7,8 @@ import { ExpertsModule } from './experts/experts.module';
 import { OperatorsModule } from './operators/operators.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ConfigModule } from '@nestjs/config';
+import { join } from 'node:path';
 
 @Module({
   imports: [
@@ -16,6 +18,15 @@ import { PrismaModule } from './prisma/prisma.module';
     OperatorsModule,
     SessionsModule,
     PrismaModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: join(
+        process.cwd(),
+        '..',
+        '..',
+        `.env.${process.env.NODE_ENV || 'development'}`,
+      ),
+    }),
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -276,3 +276,14 @@
     transform: translateX(200%) scaleX(0.6);
   }
 }
+
+
+@keyframes scan {
+  from {
+    transform: translateX(-120%);
+  }
+
+  to {
+    transform: translateX(600%);
+  }
+}
