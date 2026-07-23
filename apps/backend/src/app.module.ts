@@ -9,12 +9,14 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ConfigModule } from '@nestjs/config';
 import { join } from 'node:path';
 import { SecurityModule } from './security/security.module';
+import { AuditModule } from './audit/audit.module';
 
 @Module({
   imports: [
     PrismaModule,
     SecurityModule,
     AuthModule,
+    AuditModule,
     UsersModule,
     ExpertsModule,
     OperatorsModule,

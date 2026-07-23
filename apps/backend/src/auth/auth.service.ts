@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
   BadRequestException,
   ConflictException,
@@ -5,7 +8,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
-import { AuthProvider, Role } from 'src/generated/prisma/enums';
+import { AuditAction, AuthProvider, Role } from 'src/generated/prisma/enums';
 
 import { UsersService } from 'src/users/users.service';
 import { AuthAccountsService } from './auth-accounts.service';
@@ -27,6 +30,7 @@ import {
   ACCOUNT_LOCK_DURATION,
   MAX_LOGIN_ATTEMPTS,
 } from './constants/auth.constants';
+import { AuditService } from 'src/audit/audit.service';
 
 @Injectable()
 export class AuthService {
@@ -37,6 +41,7 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly sessionsService: SessionsService,
     private readonly mailService: MailService,
+    private readonly auditService: AuditService,
   ) {}
 
   // register service
@@ -116,16 +121,21 @@ export class AuthService {
 
     if (!passwordMatches) {
       const attempts = Number(passwordAccount.failedLoginAttempts) + 1;
-
+      const userId: string = user.id;
       if (attempts >= MAX_LOGIN_ATTEMPTS) {
         await this.authAccountsService.lockAccount(
           passwordAccount.id,
+          userId,
           new Date(Date.now() + ACCOUNT_LOCK_DURATION),
         );
 
         await this.authAccountsService.resetFailedLoginAttempts(
           passwordAccount.id,
         );
+        await this.auditService.create({
+          action: AuditAction.LOGIN_FAILED,
+          userId: user.id,
+        });
 
         throw new UnauthorizedException(
           'Account locked. Try again in 15 minutes.',
@@ -139,8 +149,12 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    await this.authAccountsService.resetFailedLoginAttempts(passwordAccount.id);
+    await this.auditService.create({
+      action: AuditAction.LOGIN_SUCCESS,
+      userId: user.id,
+    });
 
+    await this.authAccountsService.resetFailedLoginAttempts(passwordAccount.id);
     return this.createSessionAndTokens(user);
   }
   // Refresh token service
@@ -163,6 +177,8 @@ export class AuthService {
     }
     const refreshTokenHash = session.refreshTokenHash;
 
+    const previousRefreshTokenHash = session.previousRefreshTokenHash;
+
     if (refreshTokenHash === null) {
       throw new UnauthorizedException('Invalid session');
     }
@@ -173,6 +189,26 @@ export class AuthService {
     );
 
     if (!isRefreshTokenValid) {
+      if (previousRefreshTokenHash) {
+        const isPreviousRefreshTokenValid =
+          await this.passwordService.compareRefreshToken(
+            refreshToken,
+            previousRefreshTokenHash,
+          );
+
+        if (isPreviousRefreshTokenValid) {
+          await this.sessionsService.revokeAll(payload.sub);
+
+          throw new UnauthorizedException(
+            'Refresh token reuse detected. Please sign in again.',
+          );
+        }
+      }
+      await this.auditService.create({
+        action: AuditAction.REFRESH_TOKEN_REUSE,
+        userId: session.user.id,
+      });
+
       throw new UnauthorizedException('Invalid refresh token');
     }
 
@@ -189,13 +225,21 @@ export class AuthService {
     await this.sessionsService.updateRefreshToken(session.id, refreshTokenHas);
 
     await this.sessionsService.touch(session.id);
+    await this.auditService.create({
+      action: AuditAction.LOGIN_SUCCESS,
+      userId: session.userId,
+    });
 
     return tokens;
   }
   // Logiut service
   async logout(sessionId: string) {
-    await this.sessionsService.revoke(sessionId);
-
+    const session = await this.sessionsService.revoke(sessionId);
+    const userId = session.userId;
+    await this.auditService.create({
+      action: AuditAction.LOGOUT,
+      userId,
+    });
     return {
       message: 'Logged out successfully',
     };
@@ -216,7 +260,10 @@ export class AuthService {
     }
 
     const updatedUser = await this.usersService.verifyEmail(user.id);
-    console.log(updatedUser);
+    await this.auditService.create({
+      action: AuditAction.EMAIL_VERIFIED,
+      userId: updatedUser.id,
+    });
     return {
       message: 'Email verified successfully',
     };
@@ -251,6 +298,11 @@ export class AuthService {
     const passwordHash = await this.passwordService.hash(newPassword);
 
     await this.authAccountsService.updatePasswordHash(userId, passwordHash);
+
+    await this.auditService.create({
+      action: AuditAction.PASSWORD_CHANGED,
+      userId,
+    });
 
     return {
       message: 'Password changed successfully',
@@ -327,7 +379,10 @@ export class AuthService {
     });
 
     await this.sessionsService.revokeAll(authAccount.userId);
-
+    await this.auditService.create({
+      action: AuditAction.PASSWORD_RESET_REQUESTED,
+      userId: authAccount.userId,
+    });
     return {
       message: 'Password has been reset successfully',
     };
@@ -366,6 +421,10 @@ export class AuthService {
           id: existingUser.id,
         },
       },
+    });
+    await this.auditService.create({
+      action: AuditAction.GOOGLE_LOGIN,
+      userId: existingUser.id,
     });
 
     return this.createSessionAndTokens(existingUser);

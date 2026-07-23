@@ -16,6 +16,7 @@ import { MailModule } from 'src/mail/mail.module';
 import { GoogleStrategy } from './strategies/google.strategy';
 import { TokenService } from './services/token.service';
 import { SessionsModule } from 'src/sessions/sessions.module';
+import { AuditModule } from 'src/audit/audit.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { SessionsModule } from 'src/sessions/sessions.module';
     UsersModule,
     PassportModule,
     SessionsModule,
+    AuditModule,
     MailModule,
     JwtModule.registerAsync({
       imports: [ConfigModule.forFeature(authConfig)],

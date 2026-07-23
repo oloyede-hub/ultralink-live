@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   Controller,
   Delete,
@@ -12,12 +14,16 @@ import { SessionsService } from './sessions.service';
 
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
-import { Role } from 'src/generated/prisma/enums';
+import { AuditAction, Role } from 'src/generated/prisma/enums';
+import { AuditService } from 'src/audit/audit.service';
 
 @Controller('sessions')
 @UseGuards(JwtAuthGuard)
 export class SessionsController {
-  constructor(private readonly sessionsService: SessionsService) {}
+  constructor(
+    private readonly sessionsService: SessionsService,
+    private readonly auditService: AuditService,
+  ) {}
 
   @Get()
   findAll(
@@ -49,6 +55,10 @@ export class SessionsController {
     }
 
     await this.sessionsService.revoke(sessionId);
+    await this.auditService.create({
+      action: AuditAction.SESSION_REVOKED,
+      userId: session.userId,
+    });
 
     return {
       message: 'Session revoked successfully.',

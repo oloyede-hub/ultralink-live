@@ -52,16 +52,27 @@ export class SessionsService {
     });
   }
 
-  updateRefreshToken(
+  async updateRefreshToken(
     sessionId: string,
     refreshTokenHash: string,
   ): Promise<Session> {
+    const session = await this.prisma.session.findUnique({
+      where: {
+        id: sessionId,
+      },
+      select: {
+        refreshTokenHash: true,
+      },
+    });
+
     return this.prisma.session.update({
       where: {
         id: sessionId,
       },
       data: {
+        previousRefreshTokenHash: session?.refreshTokenHash ?? null,
         refreshTokenHash,
+        lastUsedAt: new Date(),
       },
     });
   }

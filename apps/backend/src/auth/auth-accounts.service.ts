@@ -1,11 +1,17 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable } from '@nestjs/common';
-import { AuthProvider } from '../generated/prisma/client';
+import { AuditAction, AuthProvider } from '../generated/prisma/client';
 import type { AuthAccount, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditService } from 'src/audit/audit.service';
 
 @Injectable()
 export class AuthAccountsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
 
   async create(data: Prisma.AuthAccountCreateInput): Promise<AuthAccount> {
     return this.prisma.authAccount.create({
@@ -162,7 +168,11 @@ export class AuthAccountsService {
     });
   }
 
-  lockAccount(id: string, lockedUntil: Date) {
+  async lockAccount(id: string, userId: string, lockedUntil: Date) {
+    await this.auditService.create({
+      action: AuditAction.ACCOUNT_LOCKED,
+      userId: userId,
+    });
     return this.prisma.authAccount.update({
       where: {
         id,
