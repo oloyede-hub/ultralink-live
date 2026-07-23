@@ -23,17 +23,32 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { Role } from 'src/generated/prisma/enums';
 import { Roles } from './decorators/roles.decorator';
 import { RolesGuard } from './guards/roles.guard';
+import { GoogleAuthGuard } from './guards/google-auth.guard';
+import { GoogleUserDto } from './dto/google-user.dto';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Throttle({
+    default: {
+      limit: 3,
+      ttl: 60_000,
+    },
+  })
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
   async register(@Body() registerDto: RegisterDto) {
     return this.authService.register(registerDto);
   }
 
+  @Throttle({
+    default: {
+      limit: 10,
+      ttl: 60_000,
+    },
+  })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() loginDto: LoginDto) {
@@ -47,6 +62,7 @@ export class AuthController {
     @CurrentUser()
     user: {
       userId: string;
+      sessionId: string;
       role: Role | null;
     },
   ) {
@@ -62,8 +78,13 @@ export class AuthController {
   @Post('logout')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
-  logout(@Request() req: { user: { userId: string } }) {
-    return this.authService.logout(req.user.userId);
+  logout(
+    @CurrentUser()
+    user: {
+      sessionId: string;
+    },
+  ) {
+    return this.authService.logout(user.sessionId);
   }
 
   @Get('verify-email')
@@ -78,6 +99,7 @@ export class AuthController {
     @CurrentUser()
     user: {
       userId: string;
+      sessionId: string;
       role: Role | null;
     },
     @Body() changePasswordDto: ChangePasswordDto,
@@ -85,15 +107,42 @@ export class AuthController {
     return this.authService.changePassword(user.userId, changePasswordDto);
   }
 
+  @Throttle({
+    default: {
+      limit: 3,
+      ttl: 60_000,
+    },
+  })
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
   forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
     return this.authService.forgotPassword(forgotPasswordDto);
   }
 
+  @Throttle({
+    default: {
+      limit: 5,
+      ttl: 60_000,
+    },
+  })
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
     return this.authService.resetPassword(resetPasswordDto);
+  }
+
+  @Get('google')
+  @UseGuards(GoogleAuthGuard)
+  googleLogin() {}
+
+  @Get('google/callback')
+  @UseGuards(GoogleAuthGuard)
+  googleCallback(
+    @Request()
+    req: {
+      user: GoogleUserDto;
+    },
+  ) {
+    return this.authService.googleLogin(req.user);
   }
 }

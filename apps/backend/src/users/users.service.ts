@@ -1,7 +1,11 @@
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateUserInput } from './dto/create-user.input';
-import { Injectable } from '@nestjs/common';
-import { Role } from 'src/generated/prisma/enums';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { AuthProvider, Role } from 'src/generated/prisma/enums';
 import { ListUsersDto } from './dto/list-users.dto';
 
 @Injectable()
@@ -95,7 +99,11 @@ export class UsersService {
       },
     });
   }
-  updateRole(userId: string, role: Role) {
+
+  updateRole(userId: string, currentUserId: string, role: Role) {
+    if (userId === currentUserId) {
+      throw new BadRequestException('You cannot change your own role.');
+    }
     return this.prisma.user.update({
       where: {
         id: userId,
@@ -119,30 +127,33 @@ export class UsersService {
 
     const skip = (page - 1) * limit;
 
-    const where = search
-      ? {
-          OR: [
-            {
-              firstName: {
-                contains: search,
-                mode: 'insensitive' as const,
+    const where = {
+      deletedAt: null,
+      ...(search
+        ? {
+            OR: [
+              {
+                firstName: {
+                  contains: search,
+                  mode: 'insensitive' as const,
+                },
               },
-            },
-            {
-              lastName: {
-                contains: search,
-                mode: 'insensitive' as const,
+              {
+                lastName: {
+                  contains: search,
+                  mode: 'insensitive' as const,
+                },
               },
-            },
-            {
-              email: {
-                contains: search,
-                mode: 'insensitive' as const,
+              {
+                email: {
+                  contains: search,
+                  mode: 'insensitive' as const,
+                },
               },
-            },
-          ],
-        }
-      : {};
+            ],
+          }
+        : {}),
+    };
 
     const [users, total] = await this.prisma.$transaction([
       this.prisma.user.findMany({
@@ -191,6 +202,106 @@ export class UsersService {
         emailVerified: true,
         createdAt: true,
         updatedAt: true,
+      },
+    });
+  }
+
+  // Soft Delete Service
+  async softDelete(targetUserId: string, currentUserId: string) {
+    if (targetUserId === currentUserId) {
+      throw new BadRequestException('You cannot delete your own account.');
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: targetUserId,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    if (user.role === Role.ADMIN) {
+      const adminCount = await this.prisma.user.count({
+        where: {
+          role: Role.ADMIN,
+          deletedAt: null,
+        },
+      });
+
+      if (adminCount <= 1) {
+        throw new BadRequestException('Cannot delete the last administrator');
+      }
+    }
+
+    return this.prisma.user.update({
+      where: {
+        id: targetUserId,
+      },
+      data: {
+        deletedAt: new Date(),
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        role: true,
+        deletedAt: true,
+      },
+    });
+  }
+
+  // Restore a deleted user and it's for only admin
+  async restore(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    return this.prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        role: true,
+        deletedAt: true,
+      },
+    });
+  }
+
+  async createGoogleUser(input: {
+    email: string;
+    firstName: string;
+    lastName: string;
+    emailVerified: boolean;
+    providerAccountId: string;
+  }) {
+    return this.prisma.user.create({
+      data: {
+        email: input.email,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        emailVerified: input.emailVerified,
+        authAccounts: {
+          create: {
+            provider: AuthProvider.GOOGLE,
+            providerAccountId: input.providerAccountId,
+          },
+        },
       },
     });
   }

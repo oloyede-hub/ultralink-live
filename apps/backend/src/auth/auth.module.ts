@@ -13,6 +13,9 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import authConfig from './config/auth.config';
 import { ConfigModule } from '@nestjs/config';
 import { MailModule } from 'src/mail/mail.module';
+import { GoogleStrategy } from './strategies/google.strategy';
+import { TokenService } from './services/token.service';
+import { SessionsModule } from 'src/sessions/sessions.module';
 
 @Module({
   imports: [
@@ -20,6 +23,7 @@ import { MailModule } from 'src/mail/mail.module';
     PrismaModule,
     UsersModule,
     PassportModule,
+    SessionsModule,
     MailModule,
     JwtModule.registerAsync({
       imports: [ConfigModule.forFeature(authConfig)],
@@ -33,7 +37,14 @@ import { MailModule } from 'src/mail/mail.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthAccountsService, PasswordService, JwtStrategy],
+  providers: [
+    AuthService,
+    AuthAccountsService,
+    PasswordService,
+    TokenService,
+    JwtStrategy,
+    GoogleStrategy,
+  ],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

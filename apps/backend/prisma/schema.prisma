@@ -38,13 +38,13 @@ model User {
   deletedAt    DateTime?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+  sessions Session[]
 }
 
 model AuthAccount {
   id           String       @id @default(uuid()) @db.Uuid
   provider     AuthProvider
   passwordHash String?
-  hashedRefreshToken String?
   providerAccountId     String?      @unique
 
   passwordResetToken      String?   @unique
@@ -52,8 +52,26 @@ model AuthAccount {
 
   userId       String       @db.Uuid
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  failedLoginAttempts Int @default(0)
+  lockedUntil DateTime?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
   @@unique([userId, provider])
+}
+model Session {
+  id               String   @id @default(uuid()) @db.Uuid
+  refreshTokenHash String?
+  ipAddress        String?
+  userAgent        String?
+  lastUsedAt       DateTime @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  userId           String @db.Uuid
+  user             User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

@@ -5,19 +5,19 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { ExpertsModule } from './experts/experts.module';
 import { OperatorsModule } from './operators/operators.module';
-import { SessionsModule } from './sessions/sessions.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ConfigModule } from '@nestjs/config';
 import { join } from 'node:path';
+import { SecurityModule } from './security/security.module';
 
 @Module({
   imports: [
+    PrismaModule,
+    SecurityModule,
     AuthModule,
     UsersModule,
     ExpertsModule,
     OperatorsModule,
-    SessionsModule,
-    PrismaModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: join(

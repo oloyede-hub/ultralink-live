@@ -79,22 +79,10 @@ export class AuthAccountsService {
       },
     });
   }
-
-  async updateRefreshToken(userId: string, hashedRefreshToken: string | null) {
-    return this.prisma.authAccount.update({
-      where: {
-        userId_provider: {
-          userId,
-          provider: AuthProvider.PASSWORD,
-        },
-      },
-      data: {
-        hashedRefreshToken,
-      },
-    });
-  }
-
-  async updatePasswordHash(userId: string, passwordHash: string) {
+  async updatePasswordHash(
+    userId: string,
+    passwordHash: string,
+  ): Promise<AuthAccount> {
     return this.prisma.authAccount.update({
       where: {
         userId_provider: {
@@ -104,7 +92,6 @@ export class AuthAccountsService {
       },
       data: {
         passwordHash,
-        hashedRefreshToken: null,
       },
     });
   }
@@ -135,6 +122,53 @@ export class AuthAccountsService {
       },
       include: {
         user: true,
+      },
+    });
+  }
+
+  findGoogleAccount(providerAccountId: string) {
+    return this.prisma.authAccount.findFirst({
+      where: {
+        provider: AuthProvider.GOOGLE,
+        providerAccountId,
+      },
+      include: {
+        user: true,
+      },
+    });
+  }
+  incrementFailedLoginAttempts(id: string) {
+    return this.prisma.authAccount.update({
+      where: {
+        id,
+      },
+      data: {
+        failedLoginAttempts: {
+          increment: 1,
+        },
+      },
+    });
+  }
+
+  resetFailedLoginAttempts(id: string) {
+    return this.prisma.authAccount.update({
+      where: {
+        id,
+      },
+      data: {
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+      },
+    });
+  }
+
+  lockAccount(id: string, lockedUntil: Date) {
+    return this.prisma.authAccount.update({
+      where: {
+        id,
+      },
+      data: {
+        lockedUntil,
       },
     });
   }

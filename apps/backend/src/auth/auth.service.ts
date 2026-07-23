@@ -4,7 +4,6 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 
 import { AuthProvider, Role } from 'src/generated/prisma/enums';
 
@@ -20,6 +19,14 @@ import { MailService } from 'src/mail/mail.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { GoogleUserDto } from './dto/google-user.dto';
+import { TokenService } from './services/token.service';
+import { SessionsService } from 'src/sessions/sessions.service';
+import { JwtPayload } from './types/jwt-payload.type';
+import {
+  ACCOUNT_LOCK_DURATION,
+  MAX_LOGIN_ATTEMPTS,
+} from './constants/auth.constants';
 
 @Injectable()
 export class AuthService {
@@ -27,7 +34,8 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly authAccountsService: AuthAccountsService,
     private readonly passwordService: PasswordService,
-    private readonly jwtService: JwtService,
+    private readonly tokenService: TokenService,
+    private readonly sessionsService: SessionsService,
     private readonly mailService: MailService,
   ) {}
 
@@ -69,7 +77,7 @@ export class AuthService {
 
     await this.authAccountsService.createPasswordAccount(user.id, passwordHash);
 
-    return this.generateTokens(user);
+    return this.createSessionAndTokens(user);
   }
 
   // login service
@@ -84,11 +92,21 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    if (user.deletedAt) {
+      throw new UnauthorizedException('This account has been deactivated.');
+    }
+
     const passwordAccount = user.authAccounts.find(
       (account) => account.provider === AuthProvider.PASSWORD,
     );
     if (!passwordAccount?.passwordHash) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+    if (
+      passwordAccount.lockedUntil &&
+      passwordAccount.lockedUntil > new Date()
+    ) {
+      throw new UnauthorizedException('Account is temporarily locked.');
     }
 
     const passwordMatches = await this.passwordService.compare(
@@ -97,47 +115,86 @@ export class AuthService {
     );
 
     if (!passwordMatches) {
+      const attempts = Number(passwordAccount.failedLoginAttempts) + 1;
+
+      if (attempts >= MAX_LOGIN_ATTEMPTS) {
+        await this.authAccountsService.lockAccount(
+          passwordAccount.id,
+          new Date(Date.now() + ACCOUNT_LOCK_DURATION),
+        );
+
+        await this.authAccountsService.resetFailedLoginAttempts(
+          passwordAccount.id,
+        );
+
+        throw new UnauthorizedException(
+          'Account locked. Try again in 15 minutes.',
+        );
+      }
+
+      await this.authAccountsService.incrementFailedLoginAttempts(
+        passwordAccount.id,
+      );
+
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    return this.generateTokens(user);
+    await this.authAccountsService.resetFailedLoginAttempts(passwordAccount.id);
+
+    return this.createSessionAndTokens(user);
   }
   // Refresh token service
   async refresh(refreshTokenDto: RefreshTokenDto) {
     const { refreshToken } = refreshTokenDto;
 
-    let payload: { sub: string; role: Role | null } = {
-      sub: '',
-      role: null,
-    };
+    let payload: JwtPayload;
 
     try {
-      payload = await this.jwtService.verifyAsync(refreshToken);
+      payload =
+        await this.tokenService.verifyRefreshToken<JwtPayload>(refreshToken);
     } catch {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    const authAccount =
-      await this.authAccountsService.findPasswordAccountByUserId(payload.sub);
+    const session = await this.sessionsService.findActiveById(payload.sid);
 
-    if (!authAccount?.hashedRefreshToken) {
-      throw new UnauthorizedException('Invalid refresh token');
+    if (!session) {
+      throw new UnauthorizedException('Invalid session');
+    }
+    const refreshTokenHash = session.refreshTokenHash;
+
+    if (refreshTokenHash === null) {
+      throw new UnauthorizedException('Invalid session');
     }
 
-    const isValid = await this.passwordService.compareRefreshToken(
+    const isRefreshTokenValid = await this.passwordService.compareRefreshToken(
       refreshToken,
-      authAccount.hashedRefreshToken,
+      refreshTokenHash,
     );
 
-    if (!isValid) {
+    if (!isRefreshTokenValid) {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    return this.generateTokens({ id: payload.sub, role: payload.role });
+    const tokens = await this.tokenService.generateTokenPair({
+      sub: session.user.id,
+      sid: session.id,
+      role: session.user.role,
+    });
+
+    const refreshTokenHas = await this.passwordService.hashRefreshToken(
+      tokens.refreshToken,
+    );
+
+    await this.sessionsService.updateRefreshToken(session.id, refreshTokenHas);
+
+    await this.sessionsService.touch(session.id);
+
+    return tokens;
   }
   // Logiut service
-  async logout(userId: string) {
-    await this.authAccountsService.updateRefreshToken(userId, null);
+  async logout(sessionId: string) {
+    await this.sessionsService.revoke(sessionId);
 
     return {
       message: 'Logged out successfully',
@@ -265,44 +322,87 @@ export class AuthService {
 
     await this.authAccountsService.update(authAccount.id, {
       passwordHash,
-      hashedRefreshToken: null,
       passwordResetToken: null,
       passwordResetExpiresAt: null,
     });
+
+    await this.sessionsService.revokeAll(authAccount.userId);
 
     return {
       message: 'Password has been reset successfully',
     };
   }
 
-  // Private function to generate Token
-  private async generateTokens(user: { id: string; role: Role | null }) {
-    const payload = {
-      sub: user.id,
-      role: user.role,
-    };
-
-    const [accessToken, refreshToken] = await Promise.all([
-      this.jwtService.signAsync(payload, {
-        expiresIn: '15m',
-      }),
-      this.jwtService.signAsync(payload, {
-        expiresIn: '7d',
-      }),
-    ]);
-
-    const hashRefreshToken =
-      await this.passwordService.hashRefreshToken(refreshToken);
-
-    await this.authAccountsService.updateRefreshToken(
-      user.id,
-      hashRefreshToken,
+  // Login with google. For existing users create auth acc if non and for new users create their account and auth acct
+  async googleLogin(googleUser: GoogleUserDto) {
+    const googleAccount = await this.authAccountsService.findGoogleAccount(
+      googleUser.providerAccountId,
     );
 
+    if (googleAccount) {
+      return this.createSessionAndTokens(googleAccount.user);
+    }
+
+    const existingUser = await this.usersService.findByEmailWithAuth(
+      googleUser.email,
+    );
+
+    if (!existingUser) {
+      const user = await this.usersService.createGoogleUser({
+        email: googleUser.email,
+        firstName: googleUser.firstName,
+        lastName: googleUser.lastName,
+        emailVerified: googleUser.emailVerified,
+        providerAccountId: googleUser.providerAccountId,
+      });
+      return this.createSessionAndTokens(user);
+    }
+
+    await this.authAccountsService.create({
+      provider: AuthProvider.GOOGLE,
+      providerAccountId: googleUser.providerAccountId,
+      user: {
+        connect: {
+          id: existingUser.id,
+        },
+      },
+    });
+
+    return this.createSessionAndTokens(existingUser);
+  }
+
+  private async createSessionAndTokens(
+    user: {
+      id: string;
+      role: Role | null;
+    },
+    metadata?: {
+      ipAddress?: string;
+      userAgent?: string;
+    },
+  ) {
+    const session = await this.sessionsService.create({
+      userId: user.id,
+      refreshTokenHash: null,
+      expiresAt: this.tokenService.getRefreshTokenExpiryDate(),
+      ipAddress: metadata?.ipAddress,
+      userAgent: metadata?.userAgent,
+    });
+
+    const tokens = await this.tokenService.generateTokenPair({
+      sub: user.id,
+      sid: session.id,
+      role: user.role,
+    });
+
+    const refreshTokenHash = await this.passwordService.hashRefreshToken(
+      tokens.refreshToken,
+    );
+
+    await this.sessionsService.updateRefreshToken(session.id, refreshTokenHash);
+
     return {
-      accessToken,
-      refreshToken,
-      tokenType: 'Bearer',
+      ...tokens,
     };
   }
 }
