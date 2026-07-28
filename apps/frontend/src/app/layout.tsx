@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Montserrat } from 'next/font/google';
 import './globals.css';
+import { Toast, ToastBar, Toaster } from 'react-hot-toast';
 import { APP_NAME, APP_TAGLINE } from '@/constants/app';
 
 const montserrat = Montserrat({
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
   description: APP_TAGLINE,
 };
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { QueryProvider } from '@/providers/QueryProvider';
 
 export default function RootLayout({
   children,
@@ -42,8 +44,22 @@ export default function RootLayout({
           }}
         />
       </head>
+
       <body className="min-h-full flex flex-col">
-        <TooltipProvider>{children}</TooltipProvider>
+        <QueryProvider>
+          <Toaster
+            {...(t: Toast) => (
+              <ToastBar
+                toast={t}
+                style={{
+                  ...t.style,
+                  animation: t.visible ? 'custom-enter 1s ease' : 'custom-exit 1s ease forwards',
+                }}
+              />
+            )}
+          />
+          <TooltipProvider>{children}</TooltipProvider>
+        </QueryProvider>
       </body>
     </html>
   );

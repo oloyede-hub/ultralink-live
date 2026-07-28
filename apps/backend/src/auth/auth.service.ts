@@ -16,7 +16,7 @@ import { PasswordService } from './password.service';
 
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { RefreshTokenDto } from './dto/refresh-token.dto';
+// import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { generateToken } from './utils/generate-token';
 import { MailService } from 'src/mail/mail.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
@@ -82,7 +82,8 @@ export class AuthService {
 
     await this.authAccountsService.createPasswordAccount(user.id, passwordHash);
 
-    return this.createSessionAndTokens(user);
+    const tokens = this.createSessionAndTokens(user);
+    return { user, tokens };
   }
 
   // login service
@@ -155,11 +156,12 @@ export class AuthService {
     });
 
     await this.authAccountsService.resetFailedLoginAttempts(passwordAccount.id);
-    return this.createSessionAndTokens(user);
+    const tokens = this.createSessionAndTokens(user);
+    return { tokens, user };
   }
   // Refresh token service
-  async refresh(refreshTokenDto: RefreshTokenDto) {
-    const { refreshToken } = refreshTokenDto;
+  async refresh(refreshToken: string) {
+    // const { refreshToken } = refreshTokenDto;
 
     let payload: JwtPayload;
 

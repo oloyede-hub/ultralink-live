@@ -222,10 +222,10 @@ export class UsersService {
       throw new NotFoundException('User not found.');
     }
 
-    if (user.role === Role.ADMIN) {
+    if (user.role === Role.SUPER_ADMIN) {
       const adminCount = await this.prisma.user.count({
         where: {
-          role: Role.ADMIN,
+          role: Role.SUPER_ADMIN,
           deletedAt: null,
         },
       });

@@ -10,10 +10,13 @@ import ThemeToggle from './navbar/theme-toggle';
 
 interface AppNavbarProps {
   readonly isCollapsed: boolean | string;
-  // readonly onToggleMenu: () => void;
+  readonly onToggleMenu?: () => void;
 }
 
-export default function AppNavbar({ isCollapsed }: AppNavbarProps): React.JSX.Element {
+export default function AppNavbar({
+  isCollapsed,
+  onToggleMenu,
+}: AppNavbarProps): React.JSX.Element {
   const hasCollapsedCondition = Boolean(isCollapsed);
   return (
     <header className="flex h-16 w-full items-center justify-between border-b border-border bg-background px-6 select-none">

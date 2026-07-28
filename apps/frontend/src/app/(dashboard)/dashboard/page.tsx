@@ -1,11 +1,13 @@
+'use client';
+import { useCurrentUser } from '@/features/auth/hook/use-current-user';
 import { AdminDashboard } from './components/admin-dashboard';
 import { ExpertDashboard } from './components/expert-dashboard';
 import { OperatorDashboard } from './components/operator-dashboard';
 
 export default function DashboardPage() {
-  // const role = 'expert';
-  const role = 'operator';
-  // const role = 'admin';
+  const { data: user, isLoading, isFetching } = useCurrentUser();
+
+  const role = user?.role ?? 'operator';
 
   switch (role) {
     case 'expert' as string:

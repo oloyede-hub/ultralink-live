@@ -10,6 +10,7 @@ import { ConfigModule } from '@nestjs/config';
 import { join } from 'node:path';
 import { SecurityModule } from './security/security.module';
 import { AuditModule } from './audit/audit.module';
+import { WorkspaceModule } from './workspace/workspace.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { AuditModule } from './audit/audit.module';
         `.env.${process.env.NODE_ENV || 'development'}`,
       ),
     }),
+    WorkspaceModule,
   ],
   controllers: [AppController],
   providers: [AppService],

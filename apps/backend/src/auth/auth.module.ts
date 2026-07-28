@@ -17,6 +17,7 @@ import { GoogleStrategy } from './strategies/google.strategy';
 import { TokenService } from './services/token.service';
 import { SessionsModule } from 'src/sessions/sessions.module';
 import { AuditModule } from 'src/audit/audit.module';
+import { CookieService } from './services/cookie-service';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { AuditModule } from 'src/audit/audit.module';
     SessionsModule,
     AuditModule,
     MailModule,
+
     JwtModule.registerAsync({
       imports: [ConfigModule.forFeature(authConfig)],
       inject: [authConfig.KEY],
@@ -44,6 +46,7 @@ import { AuditModule } from 'src/audit/audit.module';
     AuthAccountsService,
     PasswordService,
     TokenService,
+    CookieService,
     JwtStrategy,
     GoogleStrategy,
   ],

@@ -23,7 +23,7 @@ export class UsersController {
 
   @Patch(':id/role')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.SUPER_ADMIN)
   updateRole(
     @Param('id') id: string,
     @CurrentUser()
@@ -38,21 +38,21 @@ export class UsersController {
 
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.SUPER_ADMIN)
   findAll(@Query() dto: ListUsersDto) {
     return this.usersService.findAll(dto);
   }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.SUPER_ADMIN)
   findById(@Param('id') id: string) {
     return this.usersService.findByIdForAdmin(id);
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.SUPER_ADMIN)
   softDelete(
     @Param('id') id: string,
     @CurrentUser()
@@ -66,7 +66,7 @@ export class UsersController {
 
   @Patch(':id/restore')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.SUPER_ADMIN)
   restore(@Param('id') id: string) {
     return this.usersService.restore(id);
   }
