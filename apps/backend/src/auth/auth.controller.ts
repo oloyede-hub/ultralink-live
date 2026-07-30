@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Post,
   Query,
+  Req,
   Request,
   Res,
   UseGuards,
@@ -113,8 +114,9 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  refresh(@Body() refreshTokenDto: string) {
-    return this.authService.refresh(refreshTokenDto);
+  refresh(@Req() req: express.Request) {
+    const refreshToken = req.cookies['refreshToken'] as string;
+    return this.authService.refresh(refreshToken);
   }
 
   @Post('logout')

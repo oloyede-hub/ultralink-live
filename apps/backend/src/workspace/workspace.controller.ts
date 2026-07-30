@@ -14,6 +14,7 @@ import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 import * as jwtPayloadType from 'src/auth/types/jwt-payload.type';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
 import { InviteMemberDto } from './dto/invite-member.dto';
+import { Role } from 'src/generated/prisma/enums';
 
 @Controller('workspaces')
 @UseGuards(JwtAuthGuard)
@@ -22,10 +23,16 @@ export class WorkspaceController {
 
   @Post()
   create(
-    @CurrentUser() user: jwtPayloadType.JwtPayload,
+    @CurrentUser()
+    user: {
+      userId: string;
+      sessionId: string;
+      role: Role | null;
+    },
     @Body() dto: CreateWorkspaceDto,
   ) {
-    return this.workspaceService.create(user.sub, dto);
+    console.log(user.userId);
+    return this.workspaceService.create(user.userId, dto);
   }
 
   @Get('me')

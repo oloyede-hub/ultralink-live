@@ -9,7 +9,7 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const accessToken = useAuthStore.getState().accessToken;
-
+  config.withCredentials = true;
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
