@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { Role } from 'src/generated/prisma/enums';
+// import { Role } from 'src/generated/prisma/enums';
+import { JwtPayload } from '../types/jwt-payload.type';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -14,10 +15,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: { sub: string; role: Role | null }) {
-    console.log({ payload });
+  validate(payload: JwtPayload) {
     return {
       userId: payload.sub,
+      sessionId: payload.sid,
       role: payload.role,
     };
   }

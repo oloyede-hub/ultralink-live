@@ -1,11 +1,17 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable } from '@nestjs/common';
-import { AuthProvider } from '../generated/prisma/client';
+import { AuditAction, AuthProvider } from '../generated/prisma/client';
 import type { AuthAccount, Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { AuditService } from 'src/audit/audit.service';
 
 @Injectable()
 export class AuthAccountsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
 
   async create(data: Prisma.AuthAccountCreateInput): Promise<AuthAccount> {
     return this.prisma.authAccount.create({
@@ -79,22 +85,10 @@ export class AuthAccountsService {
       },
     });
   }
-
-  async updateRefreshToken(userId: string, hashedRefreshToken: string | null) {
-    return this.prisma.authAccount.update({
-      where: {
-        userId_provider: {
-          userId,
-          provider: AuthProvider.PASSWORD,
-        },
-      },
-      data: {
-        hashedRefreshToken,
-      },
-    });
-  }
-
-  async updatePasswordHash(userId: string, passwordHash: string) {
+  async updatePasswordHash(
+    userId: string,
+    passwordHash: string,
+  ): Promise<AuthAccount> {
     return this.prisma.authAccount.update({
       where: {
         userId_provider: {
@@ -104,7 +98,6 @@ export class AuthAccountsService {
       },
       data: {
         passwordHash,
-        hashedRefreshToken: null,
       },
     });
   }
@@ -135,6 +128,57 @@ export class AuthAccountsService {
       },
       include: {
         user: true,
+      },
+    });
+  }
+
+  findGoogleAccount(providerAccountId: string) {
+    return this.prisma.authAccount.findFirst({
+      where: {
+        provider: AuthProvider.GOOGLE,
+        providerAccountId,
+      },
+      include: {
+        user: true,
+      },
+    });
+  }
+  incrementFailedLoginAttempts(id: string) {
+    return this.prisma.authAccount.update({
+      where: {
+        id,
+      },
+      data: {
+        failedLoginAttempts: {
+          increment: 1,
+        },
+      },
+    });
+  }
+
+  resetFailedLoginAttempts(id: string) {
+    return this.prisma.authAccount.update({
+      where: {
+        id,
+      },
+      data: {
+        failedLoginAttempts: 0,
+        lockedUntil: null,
+      },
+    });
+  }
+
+  async lockAccount(id: string, userId: string, lockedUntil: Date) {
+    await this.auditService.create({
+      action: AuditAction.ACCOUNT_LOCKED,
+      userId: userId,
+    });
+    return this.prisma.authAccount.update({
+      where: {
+        id,
+      },
+      data: {
+        lockedUntil,
       },
     });
   }

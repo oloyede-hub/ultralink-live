@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -14,6 +15,7 @@ import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 import { Role } from 'src/generated/prisma/enums';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { ListUsersDto } from './dto/list-users.dto';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 
 @Controller('users')
 export class UsersController {
@@ -21,22 +23,51 @@ export class UsersController {
 
   @Patch(':id/role')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.EXPERT)
-  updateRole(@Param('id') id: string, @Body() dto: UpdateUserRoleDto) {
-    return this.usersService.updateRole(id, dto.role);
+  @Roles(Role.SUPER_ADMIN)
+  updateRole(
+    @Param('id') id: string,
+    @CurrentUser()
+    user: {
+      userId: string;
+      role: Role | null;
+    },
+    @Body() dto: UpdateUserRoleDto,
+  ) {
+    return this.usersService.updateRole(id, user.userId, dto.role);
   }
 
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.SUPER_ADMIN)
   findAll(@Query() dto: ListUsersDto) {
     return this.usersService.findAll(dto);
   }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN)
+  @Roles(Role.SUPER_ADMIN)
   findById(@Param('id') id: string) {
     return this.usersService.findByIdForAdmin(id);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.SUPER_ADMIN)
+  softDelete(
+    @Param('id') id: string,
+    @CurrentUser()
+    user: {
+      userId: string;
+      role: Role | null;
+    },
+  ) {
+    return this.usersService.softDelete(id, user.userId);
+  }
+
+  @Patch(':id/restore')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.SUPER_ADMIN)
+  restore(@Param('id') id: string) {
+    return this.usersService.restore(id);
   }
 }

@@ -3,38 +3,6 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 import { formControlVariants } from './foundations/form-control';
 
-// const inputVariants = cva(
-//   "w-full rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground transition-all duration-200 ease-out outline-none shadow-sm disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-//   {
-//     variants: {
-//       variant: {
-//         default:
-//           "focus-visible:border-primary",
-
-//         success:
-//           "border-success focus-visible:border-success focus-visible:ring-success/20",
-
-//         warning:
-//           "border-warning focus-visible:border-warning focus-visible:ring-warning/20",
-
-//         destructive:
-//           "border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20",
-//       },
-
-//       size: {
-//         sm: "h-9 px-4 text-sm",
-//         md: "h-11 px-5 text-sm",
-//         lg: "h-[52px] px-6 text-base",
-//       },
-//     },
-
-//     defaultVariants: {
-//       variant: "default",
-//       size: "md",
-//     },
-//   }
-// );
-
 interface InputProps
   extends
     Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'>,

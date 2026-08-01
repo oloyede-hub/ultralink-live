@@ -1,5 +1,21 @@
 import type { NextConfig } from 'next';
+import path from 'node:path';
+import fs from 'node:fs';
+import dotenv from 'dotenv';
 
-const nextConfig: NextConfig = {/* config options here */};
+const nodeEnv = process.env.NODE_ENV ?? 'development';
+
+const envPath = path.resolve(__dirname, `../../.env.${nodeEnv}`);
+const fallbackPath = path.resolve(__dirname, '../../.env');
+
+dotenv.config({
+  path: fs.existsSync(envPath) ? envPath : fallbackPath,
+});
+
+const nextConfig: NextConfig = {
+  env: {
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+  },
+};
 
 export default nextConfig;

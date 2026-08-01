@@ -5,19 +5,22 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { ExpertsModule } from './experts/experts.module';
 import { OperatorsModule } from './operators/operators.module';
-import { SessionsModule } from './sessions/sessions.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ConfigModule } from '@nestjs/config';
 import { join } from 'node:path';
+import { SecurityModule } from './security/security.module';
+import { AuditModule } from './audit/audit.module';
+import { WorkspaceModule } from './workspace/workspace.module';
 
 @Module({
   imports: [
+    PrismaModule,
+    SecurityModule,
     AuthModule,
+    AuditModule,
     UsersModule,
     ExpertsModule,
     OperatorsModule,
-    SessionsModule,
-    PrismaModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: join(
@@ -27,6 +30,7 @@ import { join } from 'node:path';
         `.env.${process.env.NODE_ENV || 'development'}`,
       ),
     }),
+    WorkspaceModule,
   ],
   controllers: [AppController],
   providers: [AppService],

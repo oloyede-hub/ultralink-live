@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { AuthFooter } from '../layout/AuthFooter';
 import { AuthHeader } from '../layout/AuthHeader';
 import { PasswordInput } from '../inputs/PasswordInput';
@@ -9,23 +10,49 @@ import { Divider } from '../social/Divider';
 import { SocialLogin } from '../social/SocialLogin';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { loginSchema, LoginSchema } from '@/features/auth/schemas/login.schema';
+import { useLogin } from '@/features/auth/hook/use-login';
 
 export function LoginForm(): React.JSX.Element {
+  const { mutate: login, isPending, isSuccess } = useLogin();
+
+  const form = useForm<LoginSchema>({
+    resolver: zodResolver(loginSchema),
+
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
+
+  function onSubmit(values: LoginSchema) {
+    login(values);
+  }
   return (
     <div className="space-y-8">
       <AuthHeader title="Welcome back" description="Sign in to continue to your account." />
 
-      <form className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="space-y-5">
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium">
               Email
             </label>
 
-            <Input id="email" type="email" placeholder="you@example.com" />
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@example.com"
+              {...form.register('email')}
+            />
           </div>
 
-          <PasswordInput id="password" label="Password" placeholder="Enter your password" />
+          <PasswordInput
+            id="password"
+            label="Password"
+            placeholder="Enter your password"
+            {...form.register('password')}
+          />
         </div>
 
         <div className="flex items-center justify-between">
@@ -42,8 +69,8 @@ export function LoginForm(): React.JSX.Element {
           </Link>
         </div>
 
-        <Button type="submit" className="w-full">
-          Sign In
+        <Button type="submit" className="w-full" disabled={isPending}>
+          {isPending ? '..Loading' : 'Sign In'}
         </Button>
       </form>
 

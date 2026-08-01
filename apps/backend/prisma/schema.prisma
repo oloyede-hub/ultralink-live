@@ -4,56 +4,436 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
-  moduleFormat    = "cjs"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
+// ENUMS
 
 enum Role {
-  OPERATOR
-  EXPERT
-  ADMIN
+  USER
+  SUPER_ADMIN
 }
+
+// AUTHENTICATION ENUMS
 
 enum AuthProvider {
   PASSWORD
   GOOGLE
 }
 
+enum AuditAction {
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  LOGOUT
+  TOKEN_REFRESH
+  PASSWORD_CHANGED
+  PASSWORD_RESET_REQUESTED
+  PASSWORD_RESET_COMPLETED
+  EMAIL_VERIFIED
+  GOOGLE_LOGIN
+  SESSION_REVOKED
+  SESSION_REVOKED_ALL
+  ACCOUNT_LOCKED
+  REFRESH_TOKEN_REUSE
+}
+
+// WORKSPACE
+
+enum WorkspaceRole {
+  OWNER
+  MANAGER
+  EXPERT
+  OPERATOR
+}
+
+enum ClinicalCasePriority {
+  LOW
+  NORMAL
+  HIGH
+  EMERGENCY
+}
+
+enum ClinicalCaseStatus {
+  OPEN
+  ASSIGNED
+  LIVE
+  REPORTING
+  COMPLETED
+  CANCELLED
+}
+
+enum Modality {
+  ULTRASOUND
+}
+
+enum AssignmentStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  COMPLETED
+}
+
+enum LiveProvider {
+  LIVEKIT
+}
+
+enum LiveSessionStatus {
+  WAITING
+  ACTIVE
+  ENDED
+}
+
+enum LiveParticipantRole {
+  HOST
+  EXPERT
+  OPERATOR
+  OBSERVER
+}
+
+enum MessageType {
+  TEXT
+  SYSTEM
+}
+
+enum ReportStatus {
+  DRAFT
+  FINAL
+}
+
+enum PresenceStatus {
+  ONLINE
+  AWAY
+  BUSY
+  OFFLINE
+}
+
+enum NotificationType {
+  WORKSPACE_INVITATION
+
+  CASE_ASSIGNED
+  CASE_UNASSIGNED
+  CASE_UPDATED
+  CASE_CLOSED
+
+  LIVE_SESSION_STARTED
+  LIVE_SESSION_INVITATION
+  LIVE_SESSION_ENDED
+
+  NEW_CASE_MESSAGE
+  NEW_CASE_ATTACHMENT
+
+  REPORT_SUBMITTED
+  REPORT_FINALIZED
+
+  SYSTEM
+}
+
+// MODELS
+
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
-  email        String        @unique
-  firstName    String
-  lastName     String
-  role         Role?
-  emailVerified          Boolean       @default(false)
-  emailVerificationToken String?       @unique
+  id        String @id @default(uuid()) @db.Uuid
+  email     String @unique
+  firstName String
+  lastName  String
+
+  role Role @default(USER)
+
+  emailVerified              Boolean   @default(false)
+  emailVerificationToken     String?   @unique
   emailVerificationExpiresAt DateTime?
-  authAccounts AuthAccount[]
-  deletedAt    DateTime?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+
+  deletedAt DateTime?
+
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+  // Authentication
+  authAccounts             AuthAccount[]
+  sessions                 Session[]
+  auditLogs                AuditLog[]
+  ownedWorkspaces          Workspace[]              @relation("WorkspaceOwner")
+  workspaceMemberships     WorkspaceMember[]
+  sentWorkspaceInvitations WorkspaceInvitation[]    @relation("WorkspaceInvitationSender")
+  createdClinicalCases     ClinicalCase[]           @relation("ClinicalCaseCreator")
+  assignedClinicalCases    ClinicalCaseAssignment[] @relation("ClinicalCaseAssigner")
+  clinicalCaseMessages     ClinicalCaseMessage[]    @relation("ClinicalCaseMessageSender")
+  uploadedAttachments      ClinicalCaseAttachment[] @relation("AttachmentUploader")
+  reports                  Report[]                 @relation("ReportAuthor")
+  startedLiveSessions      LiveSession[]            @relation("LiveSessionStarter")
+  endedLiveSessions        LiveSession[]            @relation("LiveSessionEnder")
+  notifications            Notification[]           @relation("UserNotifications")
 }
 
 model AuthAccount {
-  id           String       @id @default(uuid()) @db.Uuid
-  provider     AuthProvider
-  passwordHash String?
-  hashedRefreshToken String?
-  providerAccountId     String?      @unique
+  id                String       @id @default(uuid()) @db.Uuid
+  provider          AuthProvider
+  passwordHash      String?
+  providerAccountId String?      @unique
 
-  passwordResetToken      String?   @unique
-  passwordResetExpiresAt  DateTime?
+  passwordResetToken     String?   @unique
+  passwordResetExpiresAt DateTime?
 
-  userId       String       @db.Uuid
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
   @@unique([userId, provider])
+}
+
+model Session {
+  id                       String    @id @default(uuid()) @db.Uuid
+  refreshTokenHash         String?
+  previousRefreshTokenHash String?
+  ipAddress                String?
+  userAgent                String?
+  lastUsedAt               DateTime  @default(now())
+  expiresAt                DateTime
+  revokedAt                DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+  userId                   String    @db.Uuid
+  user                     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id        String      @id @default(uuid()) @db.Uuid
+  action    AuditAction
+  ipAddress String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime    @default(now())
+  userId    String?     @db.Uuid
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// Workspace Models
+model Workspace {
+  id            String                @id @default(uuid()) @db.Uuid
+  name          String
+  slug          String                @unique
+  description   String?
+  logoUrl       String?
+  ownerId       String                @db.Uuid
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  owner         User                  @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  members       WorkspaceMember[]
+  invitations   WorkspaceInvitation[]
+  clinicalCases ClinicalCase[]
+
+  @@index([slug])
+}
+
+model WorkspaceMember {
+  id                      String                   @id @default(uuid()) @db.Uuid
+  workspaceId             String                   @db.Uuid
+  userId                  String                   @db.Uuid
+  role                    WorkspaceRole
+  joinedAt                DateTime                 @default(now())
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  workspace               Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user                    User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clinicalCaseAssignments ClinicalCaseAssignment[]
+  liveParticipants        LiveParticipant[]
+  presence                Presence?
+
+  @@unique([workspaceId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+model WorkspaceInvitation {
+  id          String        @id @default(uuid()) @db.Uuid
+  workspaceId String        @db.Uuid
+  invitedById String        @db.Uuid
+  email       String
+  role        WorkspaceRole
+  token       String        @unique
+  code        String        @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy   User          @relation("WorkspaceInvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId])
+  @@index([email])
+  @@index([token])
+  @@index([code])
+}
+
+model ClinicalCase {
+  id               String                   @id @default(uuid()) @db.Uuid
+  workspaceId      String                   @db.Uuid
+  createdById      String                   @db.Uuid
+  title            String
+  description      String?
+  patientReference String?
+  modality         Modality
+  priority         ClinicalCasePriority
+  status           ClinicalCaseStatus
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  closedAt         DateTime?
+  workspace        Workspace                @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy        User                     @relation("ClinicalCaseCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  assignments      ClinicalCaseAssignment[]
+  messages         ClinicalCaseMessage[]
+  attachments      ClinicalCaseAttachment[]
+  report           Report?
+  liveSession      LiveSession?
+
+  @@index([workspaceId])
+  @@index([status])
+  @@index([priority])
+  @@index([modality])
+}
+
+model ClinicalCaseAssignment {
+  id             String           @id @default(uuid()) @db.Uuid
+  clinicalCaseId String           @db.Uuid
+  memberId       String           @db.Uuid
+  assignedById   String           @db.Uuid
+  status         AssignmentStatus
+  assignedAt     DateTime         @default(now())
+  acceptedAt     DateTime?
+  declinedAt     DateTime?
+  clinicalCase   ClinicalCase     @relation(fields: [clinicalCaseId], references: [id], onDelete: Cascade)
+  member         WorkspaceMember  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  assignedBy     User             @relation("ClinicalCaseAssigner", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@unique([clinicalCaseId, memberId])
+  @@index([clinicalCaseId])
+  @@index([memberId])
+}
+
+model ClinicalCaseMessage {
+  id             String                   @id @default(uuid()) @db.Uuid
+  clinicalCaseId String                   @db.Uuid
+  senderId       String                   @db.Uuid
+  content        String
+  type           MessageType              @default(TEXT)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+  clinicalCase   ClinicalCase             @relation(fields: [clinicalCaseId], references: [id], onDelete: Cascade)
+  sender         User                     @relation("ClinicalCaseMessageSender", fields: [senderId], references: [id], onDelete: Restrict)
+  attachments    ClinicalCaseAttachment[]
+
+  @@index([clinicalCaseId])
+  @@index([senderId])
+}
+
+model ClinicalCaseAttachment {
+  id             String               @id @default(uuid()) @db.Uuid
+  clinicalCaseId String               @db.Uuid
+  messageId      String?              @db.Uuid
+  uploadedById   String               @db.Uuid
+  fileName       String
+  fileUrl        String
+  mimeType       String
+  sizeBytes      Int
+  createdAt      DateTime             @default(now())
+  clinicalCase   ClinicalCase         @relation(fields: [clinicalCaseId], references: [id], onDelete: Cascade)
+  message        ClinicalCaseMessage? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  uploadedBy     User                 @relation("AttachmentUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([clinicalCaseId])
+  @@index([messageId])
+  @@index([uploadedById])
+}
+
+model Report {
+  id              String       @id @default(uuid()) @db.Uuid
+  clinicalCaseId  String       @unique @db.Uuid
+  authorId        String       @db.Uuid
+  findings        String
+  impression      String?
+  recommendations String?
+  status          ReportStatus
+  finalizedAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  clinicalCase    ClinicalCase @relation(fields: [clinicalCaseId], references: [id], onDelete: Cascade)
+  author          User         @relation("ReportAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([authorId])
+}
+
+model LiveSession {
+  id              String            @id @default(uuid()) @db.Uuid
+  clinicalCaseId  String            @unique @db.Uuid
+  startedById     String            @db.Uuid
+  endedById       String?           @db.Uuid
+  provider        LiveProvider
+  roomId          String
+  status          LiveSessionStatus
+  startedAt       DateTime?
+  endedAt         DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  clinicalCase    ClinicalCase      @relation(fields: [clinicalCaseId], references: [id], onDelete: Cascade)
+  startedBy       User              @relation("LiveSessionStarter", fields: [startedById], references: [id], onDelete: Restrict)
+  endedBy         User?             @relation("LiveSessionEnder", fields: [endedById], references: [id], onDelete: Restrict)
+  participants    LiveParticipant[]
+  currentPresence Presence[]
+
+  @@index([status])
+}
+
+model LiveParticipant {
+  id            String              @id @default(uuid()) @db.Uuid
+  liveSessionId String              @db.Uuid
+  memberId      String              @db.Uuid
+  role          LiveParticipantRole
+  joinedAt      DateTime?
+  leftAt        DateTime?
+  liveSession   LiveSession         @relation(fields: [liveSessionId], references: [id], onDelete: Cascade)
+  member        WorkspaceMember     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([liveSessionId, memberId])
+  @@index([liveSessionId])
+  @@index([memberId])
+}
+
+model Presence {
+  id                   String          @id @default(uuid()) @db.Uuid
+  memberId             String          @unique @db.Uuid
+  status               PresenceStatus
+  lastSeenAt           DateTime        @default(now())
+  currentLiveSessionId String?         @db.Uuid
+  member               WorkspaceMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  currentLiveSession   LiveSession?    @relation(fields: [currentLiveSessionId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([lastSeenAt])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  title     String
+  body      String
+  data      Json?
+  isRead    Boolean          @default(false)
+  readAt    DateTime
+  createdAt DateTime         @default(now())
+  user      User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
 }
