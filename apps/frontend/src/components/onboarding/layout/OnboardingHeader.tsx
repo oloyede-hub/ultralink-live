@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { CircleHelp, ShieldCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import Image from 'next/image';
 
 export function OnboardingHeader() {
   return (
@@ -12,15 +13,7 @@ export function OnboardingHeader() {
         {/* Logo */}
 
         <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground font-bold text-lg shadow-sm">
-            U
-          </div>
-
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight">UltraLink</h1>
-
-            <p className="text-xs text-muted-foreground">Clinical Collaboration Platform</p>
-          </div>
+          <Image src="/core/screen.png" alt="UltraLink" width={40} height={40} />
         </Link>
 
         {/* Navigation */}

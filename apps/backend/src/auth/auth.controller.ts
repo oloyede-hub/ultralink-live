@@ -28,6 +28,7 @@ import { GoogleUserDto } from './dto/google-user.dto';
 import { Throttle } from '@nestjs/throttler';
 import { CookieService } from './services/cookie-service';
 import express from 'express';
+import { ResendVerificationEmailDto } from './dto/resend-verification-email.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -44,16 +45,11 @@ export class AuthController {
   })
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
-  async register(
-    @Body() registerDto: RegisterDto,
-    @Res({ passthrough: true }) response: express.Response,
-  ) {
-    const { tokens, user } = await this.authService.register(registerDto);
-    const resolvedTokens = await tokens;
-    this.cookieService.setRefreshToken(response, resolvedTokens.refreshToken);
+  async register(@Body() registerDto: RegisterDto) {
+    const { user } = await this.authService.register(registerDto);
     return {
-      accessToken: resolvedTokens.accessToken,
-      tokenType: resolvedTokens.tokenType,
+      message: `Account created successfully. A verification email has been sent to ${user.email}`,
+      data: `A verification email has been sent to ${user.email}`,
       user: {
         firstName: user.firstName,
         lastName: user.lastName,
@@ -133,9 +129,14 @@ export class AuthController {
     return this.authService.logout(user.sessionId);
   }
 
-  @Get('verify-email')
+  @Get('verify')
   verifyEmail(@Query('token') token: string) {
     return this.authService.verifyEmail(token);
+  }
+
+  @Post('resend-verification-email')
+  resendVerificationEmail(@Body() dto: ResendVerificationEmailDto) {
+    return this.authService.resendVerificationEmail(dto.email);
   }
 
   @UseGuards(JwtAuthGuard)

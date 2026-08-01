@@ -15,7 +15,6 @@ export function Sparkline({
   strokeWidth = 2,
   ...props
 }: SparklineProps): React.JSX.Element | null {
-  console.log('DATA: ', { data });
   if (!data || data.length < 2) return null;
 
   const width = 100;

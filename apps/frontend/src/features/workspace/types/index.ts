@@ -24,6 +24,7 @@ export interface WorkspaceSummary {
   slug: string;
   description?: string | null;
   logoUrl?: string | null;
+  ownerId: string | null;
 }
 
 export interface WorkspaceMemberSummary {

@@ -18,6 +18,10 @@ export interface LoginDto {
   password: string;
 }
 
+export interface VerifyEmailDto {
+  token: string;
+}
+
 export interface RegisterDto {
   firstName: string;
   lastName: string;

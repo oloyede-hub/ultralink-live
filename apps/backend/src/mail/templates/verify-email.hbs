@@ -1,0 +1,42 @@
+<h1>Verify your email</h1>
+
+<p>
+  Hi {{firstName}},
+</p>
+
+<p>
+  Welcome to UltraLink.
+</p>
+
+<p>
+  Before you can start collaborating with your team, please verify your email
+  address by clicking the button below.
+</p>
+
+{{> button
+    url=verificationUrl
+    label="Verify Email"}}
+
+<p>
+  This verification link expires in <strong>24 hours</strong>.
+</p>
+
+<p>
+  If the button above doesn't work, copy and paste the following link into your
+  browser:
+</p>
+
+<p>
+  <a href="{{verificationUrl}}">
+    {{verificationUrl}}
+  </a>
+</p>
+
+<p>
+  If you didn't create an UltraLink account, you can safely ignore this email.
+</p>
+
+<p>
+  Thanks,<br />
+  The UltraLink Team
+</p>

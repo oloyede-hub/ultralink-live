@@ -72,10 +72,10 @@ export class AuthService {
       expiresAt,
     );
 
-    this.mailService.sendVerificationEmail(
+    await this.mailService.sendVerifyEmail(
       user.email,
       user.firstName,
-      verificationToken,
+      `${process.env.FRONTEND_URL}/verify?token=${verificationToken}`,
     );
 
     const passwordHash = await this.passwordService.hash(password);
@@ -100,6 +100,10 @@ export class AuthService {
 
     if (user.deletedAt) {
       throw new UnauthorizedException('This account has been deactivated.');
+    }
+
+    if (user.emailVerified === false) {
+      throw new UnauthorizedException('Please verify your email address.');
     }
 
     const passwordAccount = user.authAccounts.find(
@@ -270,6 +274,47 @@ export class AuthService {
       message: 'Email verified successfully',
     };
   }
+
+  async resendVerificationEmail(email: string) {
+    const user = await this.usersService.findByEmail(email);
+
+    /**
+     * Never reveal whether the email exists.
+     */
+    if (!user) {
+      return {
+        message: 'If an account exists, a verification email has been sent.',
+      };
+    }
+
+    if (user.emailVerified) {
+      throw new BadRequestException('Email has already been verified.');
+    }
+
+    const verificationToken = generateToken();
+
+    const verificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    await this.usersService.updateEmailVerificationToken(
+      user.id,
+      verificationToken,
+      verificationExpiresAt,
+    );
+
+    const verificationUrl =
+      process.env.APP_URL + `/verify?token=${verificationToken}`;
+
+    await this.mailService.sendVerifyEmail(
+      user.email,
+      user.firstName,
+      verificationUrl,
+    );
+
+    return {
+      message: 'If an account exists, a verification email has been sent.',
+    };
+  }
+
   // ChangePassword Service
   async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
     const { currentPassword, newPassword } = changePasswordDto;

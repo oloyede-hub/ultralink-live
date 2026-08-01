@@ -31,7 +31,6 @@ export class WorkspaceController {
     },
     @Body() dto: CreateWorkspaceDto,
   ) {
-    console.log(user.userId);
     return this.workspaceService.create(user.userId, dto);
   }
 
