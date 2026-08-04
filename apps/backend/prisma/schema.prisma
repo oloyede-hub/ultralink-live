@@ -152,6 +152,27 @@ model User {
 
   createdAt                DateTime                 @default(now())
   updatedAt                DateTime                 @updatedAt
+
+  // User Profile
+
+  avatarUrl           String?
+  professionalTitle   String?
+  profession          String?
+  specialty           String?
+  hospital            String?
+  department          String?
+  country             String?
+  timezone            String?
+
+  licenseNumber       String?
+
+  // User Preferences
+  emailNotifications  Boolean @default(true)
+  desktopNotifications Boolean @default(true)
+  darkMode            Boolean @default(false)
+
+  profileCompleted    Boolean @default(false)
+
   // Authentication
   authAccounts             AuthAccount[]
   sessions                 Session[]

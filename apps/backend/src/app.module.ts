@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { SecurityModule } from './security/security.module';
 import { AuditModule } from './audit/audit.module';
 import { WorkspaceModule } from './workspace/workspace.module';
+import { ProfileModule } from './profile';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { WorkspaceModule } from './workspace/workspace.module';
     AuthModule,
     AuditModule,
     UsersModule,
+    ProfileModule,
     ExpertsModule,
     OperatorsModule,
     ConfigModule.forRoot({

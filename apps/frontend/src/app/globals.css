@@ -201,6 +201,10 @@
   @apply flex items-center justify-center;
 }
 
+@utility surface-card {
+  @apply rounded-3xl border border-border bg-card;
+}
+
 
 /* This is for debugging */
 
