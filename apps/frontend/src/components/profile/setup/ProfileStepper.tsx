@@ -2,36 +2,85 @@
 
 import { useState } from 'react';
 
+import { FormProvider, useForm } from 'react-hook-form';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+
+import {
+  completeProfileSchema,
+  CompleteProfileSchema,
+} from '@/features/profile/schema/complete-profile.schema';
+
+import { useCompleteProfile } from '@/features/profile/hooks/useCompleteProfile';
+
+import { ProfileSetupLayout } from '../layout/ProfileSetupLayout';
+
 import { ProfessionalSection } from '../sections/ProfessionalSection';
 import { OrganizationSection } from '../sections/OrganizationSection';
 import { AvatarSection } from '../sections/AvatarSection';
 import { PreferencesSection } from '../sections/PreferencesSection';
 
-import { ProfileSetupLayout } from '../layout/ProfileSetupLayout';
 import { StepNavigation } from './StepNavigation';
-
-const TOTAL_STEPS = 4;
+import { useUpdatePreferences } from '@/features/profile/hooks/useUpdatePreferences';
+import { useRouter } from 'next/navigation';
 
 const steps = [ProfessionalSection, OrganizationSection, AvatarSection, PreferencesSection];
 
 export function ProfileStepper() {
-  const [step, setStep] = useState(1);
-  const CurrentStep = steps[step - 1];
+  const router = useRouter();
+  const [step, setStep] = useState(0);
 
-  const next = () => setStep((previous) => Math.min(previous + 1, TOTAL_STEPS));
+  const CurrentStep = steps[step];
 
-  const previous = () => setStep((previous) => Math.max(previous - 1, 1));
+  const form = useForm<CompleteProfileSchema>({
+    resolver: zodResolver(completeProfileSchema),
+
+    defaultValues: {
+      emailNotifications: true,
+      desktopNotifications: true,
+      darkMode: false,
+    },
+  });
+
+  const completeProfile = useCompleteProfile();
+
+  const updatePreferences = useUpdatePreferences();
+
+  const next = () => {
+    setStep((value) => Math.min(value + 1, steps.length - 1));
+  };
+
+  const previous = () => {
+    setStep((value) => Math.max(value - 1, 0));
+  };
+
+  const finish = form.handleSubmit(async (values) => {
+    const { emailNotifications, desktopNotifications, darkMode, ...profile } = values;
+    await completeProfile.mutateAsync(profile);
+    await updatePreferences.mutateAsync({
+      emailNotifications,
+      desktopNotifications,
+      darkMode,
+    });
+    console.log('CLICKED');
+    // TODO
+    router.replace('/dashboard');
+  });
 
   return (
-    <ProfileSetupLayout currentStep={step} totalSteps={TOTAL_STEPS}>
-      <CurrentStep />
+    <FormProvider {...form}>
+      <ProfileSetupLayout currentStep={step + 1} totalSteps={steps.length}>
+        <CurrentStep />
 
-      <StepNavigation
-        currentStep={step}
-        totalSteps={TOTAL_STEPS}
-        onNext={next}
-        onPrevious={previous}
-      />
-    </ProfileSetupLayout>
+        <StepNavigation
+          currentStep={step + 1}
+          totalSteps={steps.length}
+          isLoading={completeProfile.isPending || updatePreferences.isPending}
+          onPrevious={previous}
+          onNext={next}
+          onComplete={finish}
+        />
+      </ProfileSetupLayout>
+    </FormProvider>
   );
 }

@@ -70,7 +70,7 @@ export function SignupForm(): React.JSX.Element {
         />
 
         <Button type="submit" className="w-full">
-          {isPending ? '...Registering' : 'Create Account'}
+          {isPending ? 'Registering...' : 'Create Account'}
         </Button>
       </form>
 

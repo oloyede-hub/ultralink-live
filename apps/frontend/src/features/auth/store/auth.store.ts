@@ -1,32 +1,6 @@
-// import { create } from 'zustand'
-
-// interface AuthState {
-//   accessToken: string | null;
-//   isAuthenticated: boolean;
-//   setAccessToken: (accessToken: string) => void;
-//   clearAuth: () => void;
-// }
-
-// export const useAuthStore = create<AuthState>((set) => ({
-//   accessToken: null,
-//   isAuthenticated: false,
-//   setAccessToken: (accessToken) => {
-//     set({
-//       accessToken,
-//       isAuthenticated: true,
-//     })
-//   },
-//   clearAuth: () => {
-//     set({
-//       accessToken: null,
-//       isAuthenticated: true,
-//     })
-//   },
-// }));
-
 import { create } from 'zustand';
 
-import type { AuthUser, WorkspaceSummary, WorkspaceMemberSummary } from '../types';
+import type { AuthUser, WorkspaceSummary, WorkspaceMemberSummary, Profile } from '../types';
 
 interface AuthState {
   accessToken: string | null;
@@ -37,6 +11,8 @@ interface AuthState {
 
   member: WorkspaceMemberSummary | null;
 
+  profile: Profile | null;
+
   setAccessToken: (token: string | null) => void;
 
   setUser: (user: AuthUser | null) => void;
@@ -44,6 +20,8 @@ interface AuthState {
   setWorkspace: (workspace: WorkspaceSummary | null) => void;
 
   setMember: (member: WorkspaceMemberSummary | null) => void;
+
+  setProfile: (profile: Profile | null) => void;
 
   clearAuth: () => void;
 
@@ -59,6 +37,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   member: null,
 
+  profile: null,
   setAccessToken: (accessToken) =>
     set({
       accessToken,
@@ -67,6 +46,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   setUser: (user) =>
     set({
       user,
+    }),
+
+  setProfile: (profile) =>
+    set({
+      profile,
     }),
 
   setWorkspace: (workspace) =>
