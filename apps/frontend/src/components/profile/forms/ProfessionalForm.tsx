@@ -1,16 +1,23 @@
 'use client';
 
+import { Controller, useFormContext } from 'react-hook-form';
+
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ProfessionCombobox } from '@/components/ui/profession-combobox';
 import { SpecialtyCombobox } from '@/components/ui/specialty-combobox';
-import React from 'react';
+
+import type { CompleteProfileSchema } from '@/features/profile/schema/complete-profile.schema';
 
 export function ProfessionalForm() {
-  const [profession, setProfession] = React.useState<string | undefined>(undefined);
-  const [specialty, setSpecialty] = React.useState<string | undefined>(undefined);
+  const {
+    register,
+    control,
+    formState: { errors },
+  } = useFormContext<CompleteProfileSchema>();
+
   return (
-    <form className="space-y-8">
+    <div className="space-y-8">
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="professionalTitle">Professional Title</Label>
@@ -19,31 +26,61 @@ export function ProfessionalForm() {
             id="professionalTitle"
             placeholder="Dr., Prof., Mr., Mrs..."
             className="focus-field"
+            {...register('professionalTitle')}
           />
+
+          {errors.professionalTitle && (
+            <p className="text-sm text-destructive">{errors.professionalTitle.message}</p>
+          )}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="profession">Profession</Label>
 
-          <Input id="profession" placeholder="Radiographer" className="focus-field" />
+          <Controller
+            name="profession"
+            control={control}
+            render={({ field }) => (
+              <ProfessionCombobox value={field.value ?? ''} onValueChange={field.onChange} />
+            )}
+          />
+
+          {errors.profession && (
+            <p className="text-sm text-destructive">{errors.profession.message}</p>
+          )}
         </div>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="specialty">Specialty</Label>
 
-        <Input id="specialty" placeholder="Diagnostic Radiography" className="focus-field" />
+        <Controller
+          name="specialty"
+          control={control}
+          render={({ field }) => (
+            <SpecialtyCombobox value={field.value ?? ''} onValueChange={field.onChange} />
+          )}
+        />
 
-        <SpecialtyCombobox value={specialty} onValueChange={setSpecialty} />
+        {errors.specialty && <p className="text-sm text-destructive">{errors.specialty.message}</p>}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="license">
+        <Label htmlFor="licenseNumber">
           License Number <span className="text-muted-foreground">(Optional)</span>
         </Label>
 
-        <ProfessionCombobox value={profession} onValueChange={setProfession} />
+        <Input
+          id="licenseNumber"
+          placeholder="Enter your license number"
+          className="focus-field"
+          {...register('licenseNumber')}
+        />
+
+        {errors.licenseNumber && (
+          <p className="text-sm text-destructive">{errors.licenseNumber.message}</p>
+        )}
       </div>
-    </form>
+    </div>
   );
 }

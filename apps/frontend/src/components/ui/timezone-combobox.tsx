@@ -1,6 +1,7 @@
 'use client';
 
 import { timeZonesNames } from '@vvo/tzdb';
+import { Combobox, ComboboxOption } from './combobox';
 
 interface TimezoneComboboxProps {
   value?: string;

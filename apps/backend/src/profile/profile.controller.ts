@@ -30,17 +30,17 @@ export class ProfileController {
 
   @Patch('preferences')
   updatePreferences(
-    @CurrentUser('sub') userId: string,
+    @CurrentUser('sub') user: { userId: string },
     @Body() dto: UpdatePreferencesDto,
   ) {
-    return this.profileService.updatePreferences(userId, dto);
+    return this.profileService.updatePreferences(user.userId, dto);
   }
 
   @Post('avatar')
   updateAvatar(
-    @CurrentUser('sub') userId: string,
+    @CurrentUser('sub') user: { userId: string },
     @Body() dto: UploadAvatarDto,
   ) {
-    return this.profileService.updateAvatar(userId, dto);
+    return this.profileService.updateAvatar(user.userId, dto);
   }
 }

@@ -13,7 +13,14 @@ export function OnboardingHeader() {
         {/* Logo */}
 
         <Link href="/" className="flex items-center gap-3">
-          <Image src="/core/screen.png" alt="UltraLink" width={40} height={40} />
+          <Image
+            src="/core/screen.png"
+            alt="UltraLink"
+            className="w-full"
+            width={40}
+            height={40}
+            priority
+          />
         </Link>
 
         {/* Navigation */}

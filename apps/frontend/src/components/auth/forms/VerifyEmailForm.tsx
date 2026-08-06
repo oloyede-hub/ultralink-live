@@ -28,7 +28,7 @@ export function VerifyEmailForm(): React.JSX.Element {
 
       <p className="text-sm text-muted-foreground">
         Wrong email?{' '}
-        <Link href="/signup" className="font-medium text-primary hover:underline">
+        <Link href="/register" className="font-medium text-primary hover:underline">
           Create another account
         </Link>
       </p>

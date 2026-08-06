@@ -1,6 +1,6 @@
 'use client';
 
-import { Combobox } from './timezone-combobox';
+import { Combobox } from './combobox';
 import { SPECIALTIES } from '@/constants/specialties';
 
 interface SpecialtyComboboxProps {
