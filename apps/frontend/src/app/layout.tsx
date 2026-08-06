@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 };
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryProvider } from '@/providers/QueryProvider';
+import { AppInitializer } from '@/providers/AppInitializer';
 
 export default function RootLayout({
   children,
@@ -46,6 +47,7 @@ export default function RootLayout({
       </head>
 
       <body className="min-h-full flex flex-col">
+        {/* <AppInitializer> */}
         <QueryProvider>
           <Toaster
             {...(t: Toast) => (
@@ -60,6 +62,7 @@ export default function RootLayout({
           />
           <TooltipProvider>{children}</TooltipProvider>
         </QueryProvider>
+        {/* </AppInitializer> */}
       </body>
     </html>
   );
