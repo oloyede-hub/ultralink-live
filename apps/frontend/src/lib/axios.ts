@@ -45,7 +45,9 @@ api.interceptors.response.use(
       _retry?: boolean;
     };
 
-    if (error.response?.status !== 401 || originalRequest._retry) {
+    const isRefreshRequest = originalRequest.url === '/auth/refresh';
+
+    if (error.response?.status !== 401 || originalRequest._retry || isRefreshRequest) {
       return Promise.reject(error);
     }
 

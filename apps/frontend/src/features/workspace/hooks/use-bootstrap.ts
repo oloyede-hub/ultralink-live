@@ -1,21 +1,27 @@
+'use client';
+
+import { useCallback } from 'react';
+
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { workspaceApi } from '@/features/workspace/api/workspace.api';
 import { profileApi } from '@/features/profile/api/profile.api';
 
+export type BootstrapResult = 'READY' | 'NO_WORKSPACE' | 'PROFILE_INCOMPLETE';
+
 export function useBootstrap() {
-  const setWorkspace = useAuthStore((s: ReturnType<typeof useAuthStore>) => s.setWorkspace);
-  const setMember = useAuthStore((s: ReturnType<typeof useAuthStore>) => s.setMember);
-  const setProfile = useAuthStore((s: ReturnType<typeof useAuthStore>) => s.setProfile);
+  const setWorkspace = useAuthStore((s) => s.setWorkspace);
+  const setMember = useAuthStore((s) => s.setMember);
+  const setProfile = useAuthStore((s) => s.setProfile);
 
-  async function bootstrap() {
-    const { data } = await workspaceApi.getMine();
+  const bootstrap = useCallback(async (): Promise<BootstrapResult> => {
+    const { data: workspace } = await workspaceApi.getMine();
 
-    if (!data) {
+    if (!workspace) {
       return 'NO_WORKSPACE';
     }
 
-    setWorkspace(data.workspace);
-    setMember(data.member);
+    setWorkspace(workspace.workspace);
+    setMember(workspace.member);
 
     const { data: profile } = await profileApi.getProfile();
 
@@ -26,7 +32,9 @@ export function useBootstrap() {
     }
 
     return 'READY';
-  }
+  }, [setWorkspace, setMember, setProfile]);
 
-  return { bootstrap };
+  return {
+    bootstrap,
+  };
 }

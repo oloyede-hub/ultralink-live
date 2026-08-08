@@ -71,6 +71,7 @@ export class AuthController {
     @Body() loginDto: LoginDto,
     @Res({ passthrough: true }) response: express.Response,
   ) {
+    console.log('🔑 Login attempt with email:', loginDto);
     const { tokens, user } = await this.authService.login(loginDto);
     const resolvedTokens = await tokens;
     this.cookieService.setRefreshToken(response, resolvedTokens.refreshToken);

@@ -45,6 +45,9 @@ export function LoginForm(): React.JSX.Element {
               placeholder="you@example.com"
               {...form.register('email')}
             />
+            {form.formState.errors.email && (
+              <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
+            )}
           </div>
 
           <PasswordInput
@@ -53,6 +56,9 @@ export function LoginForm(): React.JSX.Element {
             placeholder="Enter your password"
             {...form.register('password')}
           />
+          {form.formState.errors.password && (
+            <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>
+          )}
         </div>
 
         <div className="flex items-center justify-between">
@@ -70,7 +76,7 @@ export function LoginForm(): React.JSX.Element {
         </div>
 
         <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? '..Loading' : 'Sign In'}
+          {isPending ? 'Loading...' : 'Sign In'}
         </Button>
       </form>
 
