@@ -8,6 +8,9 @@ import { NotificationItem } from '@/components/dashboard/notification-item';
 import { Widget } from '@/components/dashboard/widget';
 
 import { Card } from '@/components/shared/Card';
+import { EmptyState } from '@/components/shared/EmptyState/empty-state';
+import { useCurrentUser } from '@/features/auth/hook/use-current-user';
+import { useGetWorkspace } from '@/features/workspace/hooks/use-getWorkspace';
 
 import {
   aiSuggestions,
@@ -20,11 +23,18 @@ import {
 import { greetUser } from '@/components/shared/weather/greetUsers';
 
 export function ExpertDashboard(): React.JSX.Element {
-  const user = 'Dr. Ibrahim';
+  const { data: user } = useCurrentUser();
+  const { data: workspace, isLoading: workspaceLoading } = useGetWorkspace();
+
+  const userName = `${user?.firstName} ${user?.lastName}`;
+  const workspaceName = workspace?.workspace?.name;
+
   return (
     <DashboardLayout
-      title={greetUser(user)}
-      description="You have 4 consultations scheduled today."
+      title={greetUser(userName)}
+      description={
+        workspaceName ? `Workspace: ${workspaceName}` : 'You have 4 consultations scheduled today.'
+      }
       metrics={
         <>
           {expertMetrics.map((metric) => (
@@ -70,6 +80,39 @@ export function ExpertDashboard(): React.JSX.Element {
             />
           ))}
         </div>
+      </Widget>
+
+      <Widget
+        title="Workspace Summary"
+        description="Loaded from backend workspace endpoint"
+        className="xl:col-span-5"
+      >
+        {workspaceLoading ? (
+          <EmptyState
+            title="Loading workspace"
+            description="Fetching workspace details from the backend."
+          />
+        ) : workspace?.workspace ? (
+          <div className="space-y-4">
+            <Card variant="outline" className="p-4">
+              <p className="text-sm text-muted-foreground">Workspace name</p>
+              <p className="mt-2 text-lg font-semibold">{workspace.workspace.name}</p>
+            </Card>
+            <Card variant="outline" className="p-4">
+              <p className="text-sm text-muted-foreground">Workspace slug</p>
+              <p className="mt-2 text-lg font-semibold">{workspace.workspace.slug}</p>
+            </Card>
+            <Card variant="outline" className="p-4">
+              <p className="text-sm text-muted-foreground">Your workspace role</p>
+              <p className="mt-2 text-lg font-semibold">{workspace.member?.role ?? 'Unknown'}</p>
+            </Card>
+          </div>
+        ) : (
+          <EmptyState
+            title="Workspace unavailable"
+            description="Could not load workspace details from the backend."
+          />
+        )}
       </Widget>
 
       {/* Notifications */}

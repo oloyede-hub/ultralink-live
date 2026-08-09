@@ -8,7 +8,6 @@ import { useBootstrap } from '@/features/workspace/hooks/use-bootstrap';
 import { useRestoreSession } from '@/hooks/useRestoreSession';
 
 export function AppInitializer({ children }: { children: React.ReactNode }) {
-  console.log('🔥 AppInitializer mounted');
   const router = useRouter();
 
   const { restoreSession } = useRestoreSession();
@@ -21,9 +20,7 @@ export function AppInitializer({ children }: { children: React.ReactNode }) {
 
     async function initialize() {
       try {
-        console.log('🔐 Starting session restoration');
         const authenticated = await restoreSession();
-        console.log('🔐 Authenticated:', authenticated);
         if (!authenticated) {
           router.replace('/login');
           return;

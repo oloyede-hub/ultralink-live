@@ -1,0 +1,61 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
+import { Request } from 'express';
+import { Role } from 'src/generated/prisma/enums';
+import { WorkspaceMember } from 'src/generated/prisma/client';
+import { WorkspaceMemberService } from 'src/workspace-member/workspace-member.service';
+
+interface WorkspaceRequest extends Request {
+  user?: {
+    userId: string;
+    sessionId: string;
+    role: Role;
+  };
+  params: {
+    workspaceId?: string;
+  };
+  workspaceMember?: WorkspaceMember;
+}
+
+@Injectable()
+export class WorkspaceGuard implements CanActivate {
+  constructor(
+    private readonly workspaceMemberService: WorkspaceMemberService,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<WorkspaceRequest>();
+
+    const user = request.user;
+    const workspaceId = request.params.workspaceId;
+
+    if (!user) {
+      throw new ForbiddenException('User not authenticated');
+    }
+
+    if (!workspaceId) {
+      throw new ForbiddenException('Workspace ID is required');
+    }
+
+    if (user.role === Role.SUPER_ADMIN) {
+      return true;
+    }
+
+    const membership = await this.workspaceMemberService.findMembership(
+      user.userId,
+      workspaceId,
+    );
+
+    if (!membership) {
+      throw new ForbiddenException('You are not a member of this workspace');
+    }
+
+    request.workspaceMember = membership;
+
+    return true;
+  }
+}

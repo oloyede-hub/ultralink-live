@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useBootstrap } from '@/features/workspace/hooks/use-bootstrap';
+import { ONBOARDING_STEP } from '@/constants/app';
 
 export default function BootstrapPage() {
   const router = useRouter();
@@ -21,13 +22,13 @@ export default function BootstrapPage() {
         }
 
         switch (result) {
-          case 'NO_WORKSPACE':
+          case ONBOARDING_STEP.NO_WORKSPACE:
             router.replace('/onboarding');
             break;
-          case 'PROFILE_INCOMPLETE':
+          case ONBOARDING_STEP.PROFILE_INCOMPLETE:
             router.replace('/profile/setup');
             break;
-          case 'READY':
+          case ONBOARDING_STEP.READY:
             router.replace('/dashboard');
             break;
         }

@@ -29,12 +29,14 @@ import { Throttle } from '@nestjs/throttler';
 import { CookieService } from './services/cookie-service';
 import express from 'express';
 import { ResendVerificationEmailDto } from './dto/resend-verification-email.dto';
+import { UsersService } from 'src/users/users.service';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly cookieService: CookieService,
+    private readonly UsersService: UsersService,
   ) {}
 
   @Throttle({
@@ -91,7 +93,7 @@ export class AuthController {
 
   @UseGuards(JwtAuthGuard)
   @Get('me')
-  me(
+  async me(
     @CurrentUser()
     user: {
       userId: string;
@@ -99,13 +101,13 @@ export class AuthController {
       role: Role | null;
     },
   ) {
+    const profile = await this.UsersService.findById(user.userId);
     return {
       id: user.userId,
-      email: '',
-      firstName: '',
-      lastName: '',
+      email: profile?.email,
+      firstName: profile?.firstName,
+      lastName: profile?.lastName,
       role: user.role,
-      emailVerified: false,
     };
   }
 

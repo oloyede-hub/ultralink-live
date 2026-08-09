@@ -5,8 +5,10 @@ import { useCallback } from 'react';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { workspaceApi } from '@/features/workspace/api/workspace.api';
 import { profileApi } from '@/features/profile/api/profile.api';
+import { ONBOARDING_STEP } from '@/constants/app';
 
-export type BootstrapResult = 'READY' | 'NO_WORKSPACE' | 'PROFILE_INCOMPLETE';
+export type BootstrapResult =
+  ONBOARDING_STEP.READY | ONBOARDING_STEP.NO_WORKSPACE | ONBOARDING_STEP.PROFILE_INCOMPLETE;
 
 export function useBootstrap() {
   const setWorkspace = useAuthStore((s) => s.setWorkspace);
@@ -17,7 +19,7 @@ export function useBootstrap() {
     const { data: workspace } = await workspaceApi.getMine();
 
     if (!workspace) {
-      return 'NO_WORKSPACE';
+      return ONBOARDING_STEP.NO_WORKSPACE;
     }
 
     setWorkspace(workspace.workspace);
@@ -28,10 +30,10 @@ export function useBootstrap() {
     setProfile(profile);
 
     if (!profile.profileCompleted) {
-      return 'PROFILE_INCOMPLETE';
+      return ONBOARDING_STEP.PROFILE_INCOMPLETE;
     }
 
-    return 'READY';
+    return ONBOARDING_STEP.READY;
   }, [setWorkspace, setMember, setProfile]);
 
   return {

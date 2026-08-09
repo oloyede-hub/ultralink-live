@@ -3,27 +3,36 @@ import { useCurrentUser } from '@/features/auth/hook/use-current-user';
 import { AdminDashboard } from './components/admin-dashboard';
 import { ExpertDashboard } from './components/expert-dashboard';
 import { OperatorDashboard } from './components/operator-dashboard';
+import { OwnerDashboard } from './components/owner-dashboard';
+import { ManagerDashboard } from './components/manager-dashboard';
 import { useGetWorkspace } from '@/features/workspace/hooks/use-getWorkspace';
-import { ROLE } from '@/constants/app';
+import { ROLE, WORKSPACE_ROLE } from '@/constants/app';
+
 export default function DashboardPage() {
-  const { data: user, isLoading, isFetching } = useCurrentUser();
-  const { data: workspace, isPending: loading } = useGetWorkspace();
+  const { data: user } = useCurrentUser();
+  const { data: workspace } = useGetWorkspace();
 
-  const role: ROLE = (user?.role as ROLE) ?? ROLE.SUPER_ADMIN;
-  console.log(workspace);
-  console.log('User Info', user);
+  const workspaceRole = workspace?.member?.role as WORKSPACE_ROLE | undefined;
+  const platformRole = user?.role as ROLE | undefined;
 
-  switch (role) {
-    case 'expert' as string:
-      return <ExpertDashboard />;
-
-    case 'operator' as string:
-      return <OperatorDashboard />;
-
-    case 'admin' as string:
-      return <AdminDashboard />;
-
-    default:
-      return <ExpertDashboard />;
+  if (workspaceRole) {
+    switch (workspaceRole) {
+      case WORKSPACE_ROLE.OWNER:
+        return <OwnerDashboard />;
+      case WORKSPACE_ROLE.MANAGER:
+        return <ManagerDashboard />;
+      case WORKSPACE_ROLE.EXPERT:
+        return <ExpertDashboard />;
+      case WORKSPACE_ROLE.OPERATOR:
+        return <OperatorDashboard />;
+      default:
+        return <ExpertDashboard />;
+    }
   }
+
+  if (platformRole === ROLE.SUPER_ADMIN) {
+    return <AdminDashboard />;
+  }
+
+  return <ExpertDashboard />;
 }
