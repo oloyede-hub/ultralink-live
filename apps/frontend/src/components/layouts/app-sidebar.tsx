@@ -5,12 +5,14 @@ import * as React from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { SidebarGroup } from './sidebar-group';
 import { SidebarItem } from './sidebar-item';
-import { AppLogo } from './app-logo';
+import { WorkspaceSwitcher } from './app-logo';
 import { navigation } from '@/constants/navigation';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useGetWorkspace, useGetAllWorkspaces } from '@/features/workspace/hooks/use-getWorkspace';
+import { useState } from 'react';
 
 interface AppSidebarProps {
   readonly isCollapsed: boolean;
@@ -22,6 +24,12 @@ export default function AppSidebar({
   toggleSidebar,
 }: AppSidebarProps): React.JSX.Element {
   const pathname = usePathname();
+  const { data: workspaces } = useGetAllWorkspaces();
+  const { data: currentWorkspace } = useGetWorkspace();
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState(workspaces?.[0]?.id);
+
+  const [isOpenWorkspae, setIsOpenWorkspace] = useState<boolean>(false);
+  console.log('Workspaces and currentWorkspace', { currentWorkspace, workspaces });
 
   return (
     // Changed main wrapper to h-full flex flex-col to bound the layout boundaries
@@ -32,7 +40,14 @@ export default function AppSidebar({
       */}
       <div className="flex flex-col flex-1 min-h-0 space-y-6 mb-4">
         <div className={cn('px-2 py-1 flex items-center', isCollapsed ? 'justify-center' : '')}>
-          <AppLogo collapsed={isCollapsed} />
+          <WorkspaceSwitcher
+            workspaces={workspaces || []}
+            activeWorkspaceId={activeWorkspaceId || ''}
+            onWorkspaceChange={(id) => setActiveWorkspaceId(id)}
+            isOpen={isOpenWorkspae}
+            setIsOpen={setIsOpenWorkspace}
+            collapsed={isCollapsed}
+          />
         </div>
 
         {!isCollapsed && (

@@ -103,6 +103,31 @@ export class WorkspaceService {
     }));
   }
 
+  async findMyWorkspace(userId: string) {
+    const membership = await this.prisma.workspaceMember.findFirst({
+      where: {
+        userId,
+      },
+      select: {
+        id: true,
+        role: true,
+        workspace: true,
+      },
+    });
+
+    if (!membership) {
+      return null;
+    }
+
+    return {
+      workspace: membership.workspace,
+      member: {
+        id: membership.id,
+        role: membership.role,
+      },
+    };
+  }
+
   async findById(workspaceId: string): Promise<Workspace> {
     const workspace = await this.prisma.workspace.findUnique({
       where: { id: workspaceId },

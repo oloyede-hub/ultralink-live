@@ -9,7 +9,7 @@ import { authApi } from '@/features/auth/api/auth.api';
 export function useGetWorkspace() {
   return useQuery({
     // queryKey uniquely identifies this data cache
-    queryKey: ['workspace', 'mine'],
+    queryKey: ['workspaces', 'me'],
 
     // queryFn handles the actual data fetching
     queryFn: async () => {
@@ -21,6 +21,18 @@ export function useGetWorkspace() {
       } else {
         toast(`You are welcome to ${data.data.workspace.name} workspace`);
       }
+      return data.data;
+    },
+    staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes
+    retry: 1, // Retry failed requests once before showing error
+  });
+}
+
+export function useGetAllWorkspaces() {
+  return useQuery({
+    queryKey: ['workspaces', 'all'],
+    queryFn: async () => {
+      const data = await workspaceApi.getAllWorkspace();
       return data.data;
     },
     staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes

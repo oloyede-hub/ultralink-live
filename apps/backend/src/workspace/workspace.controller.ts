@@ -42,7 +42,14 @@ export class WorkspaceController {
     return this.workspaceService.create(user.userId, dto);
   }
 
-  @Get()
+  @Get('me')
+  findWorkspace(
+    @CurrentUser() user: jwtPayloadType.JwtPayload,
+  ): Promise<WorkspaceForMember | null> {
+    return this.workspaceService.findMyWorkspace(user.sub);
+  }
+
+  @Get('all')
   findWorkspaces(
     @CurrentUser() user: jwtPayloadType.JwtPayload,
   ): Promise<Workspace[] | WorkspaceForMember[]> {

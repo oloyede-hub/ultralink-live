@@ -1,19 +1,23 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
+import * as nodemailer from 'nodemailer';
 
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import Handlebars from 'handlebars';
 
-import { SendMailOptions } from './mail.types';
+import { SendMailOptions, VerifyEmailContext } from './mail.types';
 
 @Injectable()
 export class MailService implements OnModuleInit {
   private readonly logger = new Logger(MailService.name);
-  private readonly resend: Resend;
+  private readonly resend?: Resend;
+  private readonly transporter?: nodemailer.Transporter;
+  private readonly useMailtrap: boolean;
 
   private readonly templatesPath = path.join(
     process.cwd(),
@@ -23,61 +27,112 @@ export class MailService implements OnModuleInit {
   );
 
   constructor(private readonly configService: ConfigService) {
-    this.resend = new Resend(
-      this.configService.getOrThrow<string>('RESEND_API_KEY'),
-    );
+    this.useMailtrap =
+      this.configService.get<string>('NODE_ENV') === 'development' ||
+      this.configService.get<string>('MAIL_PROVIDER') === 'mailtrap';
+
+    if (this.useMailtrap) {
+      const host = this.configService.get<string>(
+        'MAILTRAP_HOST',
+        'sandbox.smtp.mailtrap.io',
+      );
+      const port = Number(
+        this.configService.get<string>('MAILTRAP_PORT', '2525'),
+      );
+      const user = this.configService.get<string>('MAILTRAP_USER');
+      const pass = this.configService.get<string>('MAILTRAP_PASSWORD');
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+      this.transporter = nodemailer.createTransport({
+        host,
+        port,
+        auth: {
+          user,
+          pass,
+        },
+      });
+    } else {
+      this.resend = new Resend(
+        this.configService.getOrThrow<string>('RESEND_API_KEY'),
+      );
+    }
   }
 
-  async onModuleInit() {
+  async onModuleInit(): Promise<void> {
     await this.registerPartials();
   }
 
   /**
    * Public API
    */
-  async send<T>({ to, subject, template, context }: SendMailOptions<T>) {
-    const html = await this.renderTemplate(template, {
+  async send<T extends object>({
+    to,
+    subject,
+    template,
+    context,
+  }: SendMailOptions<T>): Promise<void> {
+    const html = await this.renderTemplate<T & { subject: string }>(template, {
       ...context,
       subject,
     });
 
-    const { data, error } = await this.resend.emails.send({
-      from: this.configService.getOrThrow('MAIL_FROM'),
+    const from = this.configService.getOrThrow<string>('MAIL_FROM');
+    const toAddress = Array.isArray(to)
+      ? to.map((recipient) => recipient.email).join(', ')
+      : to.email;
 
-      to: Array.isArray(to) ? to.map((user) => user.email) : to.email,
+    if (this.useMailtrap) {
+      if (!this.transporter) {
+        throw new Error('Mailtrap transporter is not configured.');
+      }
 
-      subject,
+      const info = await this.transporter.sendMail({
+        from,
+        to: toAddress,
+        subject,
+        html,
+      });
 
-      html,
-    });
+      this.logger.log(`Email sent via Mailtrap: ${info.messageId}`);
+    } else {
+      if (!this.resend) {
+        throw new Error('Resend client is not configured.');
+      }
 
-    if (error) {
-      this.logger.error(error);
+      const { data, error } = await this.resend.emails.send({
+        from,
+        to: toAddress,
+        subject,
+        html,
+      });
 
-      throw new Error(error.message);
+      if (error) {
+        this.logger.error(error);
+        throw new Error(error.message);
+      }
+
+      this.logger.log(`Email sent: ${data?.id}`);
     }
-
-    this.logger.log(`Email sent: ${data?.id}`);
 
     this.logger.log(`Email sent using template "${template}"`);
   }
+
   /**
    * Render Handlebars template
    */
-  private async renderTemplate<T>(
+  private async renderTemplate<T extends object>(
     template: string,
     context: T,
   ): Promise<string> {
     const layout = await this.loadTemplate('layouts/base.hbs');
-
     const body = await this.loadTemplate(`${template}.hbs`);
 
-    const compiledBody = Handlebars.compile(body)(context) as string;
+    const compiledBody: string = Handlebars.compile<T>(body)(context);
 
-    return Handlebars.compile(layout)({
+    return Handlebars.compile<T & { body: string }>(layout)({
       ...context,
       body: compiledBody,
-    }) as string;
+    });
   }
 
   /**
@@ -92,18 +147,18 @@ export class MailService implements OnModuleInit {
 
     for (const partial of partials) {
       const content = await this.loadTemplate(`partials/${partial}.hbs`);
-
       Handlebars.registerPartial(partial, content);
     }
-    Handlebars.registerHelper('year', () => new Date().getFullYear());
+
+    Handlebars.registerHelper('year', (): number => new Date().getFullYear());
   }
 
   async sendVerifyEmail(
     email: string,
     firstName: string,
     verificationUrl: string,
-  ) {
-    return this.send({
+  ): Promise<void> {
+    return this.send<VerifyEmailContext>({
       to: {
         email,
         name: firstName,

@@ -3,7 +3,7 @@ export interface MailAddress {
   name?: string;
 }
 
-export interface SendMailOptions<T = Record<string, unknown>> {
+export interface SendMailOptions<T extends object = Record<string, unknown>> {
   to: MailAddress | MailAddress[];
   subject: string;
   template: string;
@@ -29,10 +29,4 @@ export interface WorkspaceInvitationContext {
 
 export interface WelcomeContext {
   firstName: string;
-}
-
-export interface VerifyEmailContext {
-  firstName: string;
-  verificationUrl: string;
-  subject: string;
 }

@@ -17,6 +17,10 @@ export const workspaceApi = {
       .then((res) => res.data);
   },
   getMine() {
-    return api.get<WorkspaceBootstrapResponse>('/workspaces');
+    return api.get<WorkspaceBootstrapResponse>('/workspaces/me');
+  },
+
+  getAllWorkspace() {
+    return api.get<WorkspaceResponse[]>('/workspaces/all');
   },
 };
