@@ -104,9 +104,10 @@ export class WorkspaceService {
   }
 
   async findMyWorkspace(userId: string) {
-    const membership = await this.prisma.workspaceMember.findFirst({
+    const ownerMembership = await this.prisma.workspaceMember.findFirst({
       where: {
         userId,
+        role: WorkspaceRole.OWNER,
       },
       select: {
         id: true,
@@ -114,6 +115,22 @@ export class WorkspaceService {
         workspace: true,
       },
     });
+
+    const membership =
+      ownerMembership ||
+      (await this.prisma.workspaceMember.findFirst({
+        where: {
+          userId,
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+        select: {
+          id: true,
+          role: true,
+          workspace: true,
+        },
+      }));
 
     if (!membership) {
       return null;

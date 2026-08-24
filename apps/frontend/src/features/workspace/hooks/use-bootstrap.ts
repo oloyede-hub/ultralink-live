@@ -11,7 +11,7 @@ export type BootstrapResult =
   ONBOARDING_STEP.READY | ONBOARDING_STEP.NO_WORKSPACE | ONBOARDING_STEP.PROFILE_INCOMPLETE;
 
 export function useBootstrap() {
-  const setWorkspace = useAuthStore((s) => s.setWorkspace);
+  const setCurrentWorkspace = useAuthStore((s) => s.setCurrentWorkspace);
   const setMember = useAuthStore((s) => s.setMember);
   const setProfile = useAuthStore((s) => s.setProfile);
 
@@ -22,7 +22,7 @@ export function useBootstrap() {
       return ONBOARDING_STEP.NO_WORKSPACE;
     }
 
-    setWorkspace(workspace.workspace);
+    setCurrentWorkspace(workspace.workspace, workspace.member);
     setMember(workspace.member);
 
     const { data: profile } = await profileApi.getProfile();
@@ -34,7 +34,7 @@ export function useBootstrap() {
     }
 
     return ONBOARDING_STEP.READY;
-  }, [setWorkspace, setMember, setProfile]);
+  }, [setCurrentWorkspace, setMember, setProfile]);
 
   return {
     bootstrap,

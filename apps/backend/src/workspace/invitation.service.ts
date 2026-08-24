@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AcceptWorkspaceInvitationDto } from './dto/accept-invitation.dto';
 import { InviteMemberDto } from './dto/invite-member.dto';
 import { generateInviteCodes } from 'src/utils/generateCode';
+import { WorkspaceRole } from 'src/generated/prisma/enums';
 
 @Injectable()
 export class InvitationService {
@@ -30,14 +31,28 @@ export class InvitationService {
       throw new NotFoundException('Workspace not found.');
     }
 
-    if (workspace.ownerId !== inviterId) {
+    const inviterMembership = await this.prisma.workspaceMember.findFirst({
+      where: {
+        workspaceId,
+        userId: inviterId,
+      },
+    });
+
+    const isOwner =
+      workspace.ownerId === inviterId ||
+      inviterMembership?.role === WorkspaceRole.OWNER;
+    const isManager = inviterMembership?.role === WorkspaceRole.MANAGER;
+
+    if (!isOwner && !isManager) {
       throw new ForbiddenException('You are not allowed to invite members.');
     }
+
+    const normalizedEmail = dto.email.trim().toLowerCase();
 
     const existingInvitation = await this.prisma.workspaceInvitation.findFirst({
       where: {
         workspaceId,
-        email: dto.email,
+        email: normalizedEmail,
         acceptedAt: null,
       },
     });
@@ -48,7 +63,7 @@ export class InvitationService {
 
     const existingUser = await this.prisma.user.findUnique({
       where: {
-        email: dto.email,
+        email: normalizedEmail,
       },
     });
 
@@ -72,7 +87,7 @@ export class InvitationService {
       data: {
         workspaceId,
         invitedById: inviterId,
-        email: dto.email,
+        email: normalizedEmail,
         role: dto.role,
         token,
         code,

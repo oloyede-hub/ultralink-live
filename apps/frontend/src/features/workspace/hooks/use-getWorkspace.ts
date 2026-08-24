@@ -13,15 +13,20 @@ export function useGetWorkspace() {
 
     // queryFn handles the actual data fetching
     queryFn: async () => {
-      const userData = await authApi.getCurrentUser();
-      const data = await workspaceApi.getMine();
+      const [userData, res] = await Promise.all([
+        authApi.getCurrentUser().catch(() => null),
+        workspaceApi.getMine(),
+      ]);
 
-      if (userData?.id === data?.data.workspace.ownerId) {
-        toast.success('Welcome to your Workspace!');
-      } else {
-        toast(`You are welcome to ${data.data.workspace.name} workspace`);
+      const data = res?.data;
+      if (data?.workspace) {
+        if (userData?.id && userData.id === data.workspace.ownerId) {
+          toast.success('Welcome to your Workspace!');
+        } else {
+          toast(`You are welcome to ${data.workspace.name} workspace`);
+        }
       }
-      return data.data;
+      return data;
     },
     staleTime: 1000 * 60 * 5, // Consider data fresh for 5 minutes
     retry: 1, // Retry failed requests once before showing error

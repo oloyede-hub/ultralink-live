@@ -15,6 +15,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { JoinWorkspaceDialog } from '../onboarding/cards/JoinWorkspaceCard';
+import { WorkspaceWithMembership } from '@/features/workspace/types';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 
 export interface Workspace {
   id: string;
@@ -26,7 +28,7 @@ export interface Workspace {
 }
 
 interface WorkspaceSwitcherProps {
-  workspaces: Workspace[];
+  workspaces: WorkspaceWithMembership[];
   activeWorkspaceId: string;
   onWorkspaceChange: (workspaceId: string) => void;
   isOpen?: boolean;
@@ -44,8 +46,7 @@ export function WorkspaceSwitcher({
   collapsed = false,
   className,
 }: WorkspaceSwitcherProps) {
-  const activeWorkspace =
-    workspaces.find((workspace) => workspace.id === activeWorkspaceId) ?? workspaces[0];
+  const activeWorkspace = useAuthStore((state) => state.currentWorkspace);
 
   const handleOpenWorkspace = () => {
     setIsOpen(true);
@@ -70,7 +71,9 @@ export function WorkspaceSwitcher({
           )}
         >
           <Image
-            src={activeWorkspace.logo ?? '/core/screen.png'}
+            // TODO: Store real workspace images url in the cloud and retrive from there
+            // src={activeWorkspace?.logoUrl ?? '/core/screen.png'}
+            src={'/core/screen.png'}
             alt={activeWorkspace.slug || 'logo'}
             width={40}
             height={40}
@@ -85,7 +88,8 @@ export function WorkspaceSwitcher({
                   {activeWorkspace.name}
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {activeWorkspace.plan ?? 'Healthcare Intelligence'}
+                  {/* {activeWorkspace.plan ?? 'Healthcare Intelligence'} */}
+                  {'Healthcare Intelligence'}
                 </span>
               </div>
 
@@ -105,11 +109,12 @@ export function WorkspaceSwitcher({
         {workspaces.map((workspace) => (
           <DropdownMenuItem
             key={workspace?.workspace?.id}
-            onClick={() => onWorkspaceChange(workspace.id)}
+            onClick={() => onWorkspaceChange(workspace.workspace?.id)}
             className="gap-2"
           >
             <Image
-              src={workspace?.workspace?.logo ?? '/core/screen.png'}
+              src={'/core/screen.png'}
+              // src={workspace?.workspace?.logoUrl ?? '/core/screen.png'}
               alt={workspace?.workspace?.name || 'logo'}
               width={28}
               height={28}
@@ -118,12 +123,16 @@ export function WorkspaceSwitcher({
 
             <div className="flex min-w-0 flex-1 flex-col leading-tight">
               <span className="truncate text-sm font-medium">{workspace?.workspace?.name}</span>
-              {workspace.plan && (
-                <span className="truncate text-xs text-muted-foreground">{workspace.plan}</span>
+              {workspace?.workspace.slug && (
+                <span className="truncate text-xs text-muted-foreground">
+                  {workspace.workspace?.slug}
+                </span>
               )}
             </div>
 
-            {workspace.id === activeWorkspaceId && <Check className="h-4 w-4 shrink-0" />}
+            {workspace?.workspace?.id === activeWorkspaceId && (
+              <Check className="h-4 w-4 shrink-0" />
+            )}
           </DropdownMenuItem>
         ))}
         <>

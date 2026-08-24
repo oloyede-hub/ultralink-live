@@ -5,6 +5,9 @@ import type {
   JoinWorkspaceDto,
   WorkspaceBootstrapResponse,
   WorkspaceResponse,
+  CreateWorkspaceInvitationResponse,
+  InviteMemberDto,
+  WorkspaceWithMembership,
 } from '../types';
 
 export const workspaceApi = {
@@ -21,6 +24,13 @@ export const workspaceApi = {
   },
 
   getAllWorkspace() {
-    return api.get<WorkspaceResponse[]>('/workspaces/all');
+    return api.get<WorkspaceWithMembership[]>('/workspaces/all');
+  },
+
+  inviteMemberToWorkspace(workspaceId: string, data: InviteMemberDto) {
+    return api.post<CreateWorkspaceInvitationResponse>(
+      `/workspaces/${workspaceId}/invitations`,
+      data,
+    );
   },
 };

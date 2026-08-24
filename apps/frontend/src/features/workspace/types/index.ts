@@ -1,3 +1,5 @@
+import { WORKSPACE_ROLE } from '@/constants/app';
+
 export interface CreateWorkspaceDto {
   name: string;
   slug?: string;
@@ -34,5 +36,23 @@ export interface WorkspaceMemberSummary {
 
 export interface WorkspaceBootstrapResponse {
   workspace: WorkspaceSummary;
+  member: WorkspaceMemberSummary;
+}
+
+export interface InviteMemberDto {
+  email: string;
+  role: WORKSPACE_ROLE.MANAGER | WORKSPACE_ROLE.OPERATOR | WORKSPACE_ROLE.EXPERT;
+}
+
+export interface CreateWorkspaceInvitationResponse {
+  id: string;
+  email: string;
+  role: WORKSPACE_ROLE.MANAGER | WORKSPACE_ROLE.OPERATOR | WORKSPACE_ROLE.EXPERT;
+  expiresAt: string;
+  code?: string;
+}
+
+export interface WorkspaceWithMembership {
+  workspace: WorkspaceResponse;
   member: WorkspaceMemberSummary;
 }

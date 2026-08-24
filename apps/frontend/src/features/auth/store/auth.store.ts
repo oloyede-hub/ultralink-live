@@ -1,15 +1,19 @@
 import { create } from 'zustand';
 
 import type { AuthUser, WorkspaceSummary, WorkspaceMemberSummary, Profile } from '../types';
+import { Workspace } from '@/components/layouts/app-logo';
+import { WorkspaceResponse, WorkspaceWithMembership } from '@/features/workspace/types';
 
 interface AuthState {
   accessToken: string | null;
 
   user: AuthUser | null;
 
-  workspace: WorkspaceSummary | null;
+  workspaces: WorkspaceWithMembership[] | null;
+  currentWorkspace: WorkspaceResponse | null;
 
   member: WorkspaceMemberSummary | null;
+  currentMember: WorkspaceMemberSummary | null;
 
   profile: Profile | null;
 
@@ -17,7 +21,8 @@ interface AuthState {
 
   setUser: (user: AuthUser | null) => void;
 
-  setWorkspace: (workspace: WorkspaceSummary | null) => void;
+  setWorkspaces: (workspaces: WorkspaceWithMembership[]) => void;
+  setCurrentWorkspace: (workspace: WorkspaceResponse, member: WorkspaceMemberSummary) => void;
 
   setMember: (member: WorkspaceMemberSummary | null) => void;
 
@@ -28,16 +33,30 @@ interface AuthState {
   logout: () => void;
 }
 
+const initialAuthState = {
+  accessToken: null,
+  user: null,
+  workspaces: null,
+  currentWorkspace: null,
+  member: null,
+  currentMember: null,
+  profile: null,
+};
+
 export const useAuthStore = create<AuthState>((set) => ({
   accessToken: null,
 
   user: null,
 
-  workspace: null,
-
+  workspaces: null,
   member: null,
 
+  currentWorkspace: null,
+
+  currentMember: null,
+
   profile: null,
+
   setAccessToken: (accessToken) =>
     set({
       accessToken,
@@ -53,9 +72,15 @@ export const useAuthStore = create<AuthState>((set) => ({
       profile,
     }),
 
-  setWorkspace: (workspace) =>
+  setWorkspaces: (workspaces) =>
     set({
-      workspace,
+      workspaces,
+    }),
+
+  setCurrentWorkspace: (currentWorkspace, currentMember) =>
+    set({
+      currentWorkspace,
+      currentMember,
     }),
 
   setMember: (member) =>
@@ -63,19 +88,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       member,
     }),
 
-  clearAuth: () =>
-    set({
-      accessToken: null,
-      user: null,
-      workspace: null,
-      member: null,
-    }),
+  clearAuth: () => set(initialAuthState),
 
-  logout: () =>
-    set({
-      accessToken: null,
-      user: null,
-      workspace: null,
-      member: null,
-    }),
+  logout: () => set(initialAuthState),
 }));

@@ -1,3 +1,5 @@
+import { WorkspaceResponse } from '../workspace';
+
 export interface User {
   id: string;
   email: string;
@@ -49,6 +51,7 @@ export interface AuthUser {
 export interface WorkspaceSummary {
   id: string;
   name: string;
+  logoUrl: string;
   slug: string;
 }
 

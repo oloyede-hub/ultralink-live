@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useGetWorkspace, useGetAllWorkspaces } from '@/features/workspace/hooks/use-getWorkspace';
 import { useState } from 'react';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 
 interface AppSidebarProps {
   readonly isCollapsed: boolean;
@@ -24,12 +25,29 @@ export default function AppSidebar({
   toggleSidebar,
 }: AppSidebarProps): React.JSX.Element {
   const pathname = usePathname();
-  const { data: workspaces } = useGetAllWorkspaces();
-  const { data: currentWorkspace } = useGetWorkspace();
-  const [activeWorkspaceId, setActiveWorkspaceId] = useState(workspaces?.[0]?.id);
 
-  const [isOpenWorkspae, setIsOpenWorkspace] = useState<boolean>(false);
-  console.log('Workspaces and currentWorkspace', { currentWorkspace, workspaces });
+  const { data: fetchedWorkspaces } = useGetAllWorkspaces();
+
+  const workspaces = useAuthStore((state) => state.workspaces);
+  const currentWorkspace = useAuthStore((state) => state.currentWorkspace);
+  const setWorkspaces = useAuthStore((state) => state.setWorkspaces);
+  const setCurrentWorkspace = useAuthStore((state) => state.setCurrentWorkspace);
+
+  React.useEffect(() => {
+    if (fetchedWorkspaces) {
+      setWorkspaces(fetchedWorkspaces);
+    }
+  }, [fetchedWorkspaces, setWorkspaces]);
+
+  const [isOpenWorkspace, setIsOpenWorkspace] = useState<boolean>(false);
+
+  async function handleWorkspaceChange(workspaceId: string) {
+    const selected = workspaces?.find((item) => item.workspace.id === workspaceId);
+
+    if (!selected) return;
+
+    setCurrentWorkspace(selected.workspace, selected.member);
+  }
 
   return (
     // Changed main wrapper to h-full flex flex-col to bound the layout boundaries
@@ -42,9 +60,9 @@ export default function AppSidebar({
         <div className={cn('px-2 py-1 flex items-center', isCollapsed ? 'justify-center' : '')}>
           <WorkspaceSwitcher
             workspaces={workspaces || []}
-            activeWorkspaceId={activeWorkspaceId || ''}
-            onWorkspaceChange={(id) => setActiveWorkspaceId(id)}
-            isOpen={isOpenWorkspae}
+            activeWorkspaceId={currentWorkspace?.id ?? ''}
+            onWorkspaceChange={handleWorkspaceChange}
+            isOpen={isOpenWorkspace}
             setIsOpen={setIsOpenWorkspace}
             collapsed={isCollapsed}
           />

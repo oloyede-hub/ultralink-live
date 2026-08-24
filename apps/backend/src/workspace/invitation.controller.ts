@@ -2,8 +2,7 @@ import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import * as jwtPayloadType from 'src/auth/types/jwt-payload.type';
-
+import { Role } from 'src/generated/prisma/enums';
 import { InvitationService } from './invitation.service';
 import { AcceptWorkspaceInvitationDto } from './dto/accept-invitation.dto';
 
@@ -14,9 +13,14 @@ export class InvitationController {
 
   @Post('accept')
   accept(
-    @CurrentUser() user: jwtPayloadType.JwtPayload,
+    @CurrentUser()
+    user: {
+      userId: string;
+      sessionId: string;
+      role: Role | null;
+    },
     @Body() dto: AcceptWorkspaceInvitationDto,
   ) {
-    return this.invitationService.acceptInvitation(user.sub, dto);
+    return this.invitationService.acceptInvitation(user.userId, dto);
   }
 }

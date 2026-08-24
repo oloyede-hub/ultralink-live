@@ -8,17 +8,22 @@ interface InviteMemberButtonProps extends ButtonProps {
   icon?: React.ElementType;
   showSparkles?: boolean;
   children?: React.ReactNode;
+  open: boolean;
+  onOpen: (open: boolean) => void;
 }
 
 export function InviteMemberButton({
   children = 'Invite Member',
   icon: Icon = UserPlus,
   showSparkles = true,
+  onOpen,
+  open,
   className,
   ...props
 }: InviteMemberButtonProps) {
   return (
     <Button
+      onClick={() => (open ? onOpen(false) : onOpen(true))}
       {...props}
       className={cn(
         'group gap-2',

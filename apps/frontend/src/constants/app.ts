@@ -3,10 +3,10 @@ export const APP_SHORT_NAME = 'UltraLink';
 export const APP_TAGLINE = 'Connect. Care. Heal.';
 
 export enum WORKSPACE_ROLE {
-  OWNER = 'owner',
-  MANAGER = 'manager',
-  EXPERT = 'expert',
-  OPERATOR = 'operator',
+  OWNER = 'OWNER',
+  MANAGER = 'MANAGER',
+  EXPERT = 'EXPERT',
+  OPERATOR = 'OPERATOR',
   ADMINISTRATOR = 'superAdmin',
 }
 

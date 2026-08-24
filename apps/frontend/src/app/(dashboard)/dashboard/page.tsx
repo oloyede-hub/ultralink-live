@@ -7,10 +7,15 @@ import { OwnerDashboard } from './components/owner-dashboard';
 import { ManagerDashboard } from './components/manager-dashboard';
 import { useGetWorkspace } from '@/features/workspace/hooks/use-getWorkspace';
 import { ROLE, WORKSPACE_ROLE } from '@/constants/app';
+import { AppLoading } from '@/components/common/loader';
 
 export default function DashboardPage() {
-  const { data: user } = useCurrentUser();
-  const { data: workspace } = useGetWorkspace();
+  const { data: user, isLoading: isUserLoading } = useCurrentUser();
+  const { data: workspace, isLoading: isWorkspaceLoading } = useGetWorkspace();
+
+  if (isUserLoading || isWorkspaceLoading) {
+    return <AppLoading message="Loading dashboard..." status="Fetching your workspace details" />;
+  }
 
   const workspaceRole = workspace?.member?.role as WORKSPACE_ROLE | undefined;
   const platformRole = user?.role as ROLE | undefined;
@@ -26,7 +31,7 @@ export default function DashboardPage() {
       case WORKSPACE_ROLE.OPERATOR:
         return <OperatorDashboard />;
       default:
-        return <ExpertDashboard />;
+        return <OwnerDashboard />;
     }
   }
 
@@ -34,5 +39,5 @@ export default function DashboardPage() {
     return <AdminDashboard />;
   }
 
-  return <ExpertDashboard />;
+  return <OwnerDashboard />;
 }
