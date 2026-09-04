@@ -12,6 +12,8 @@ import { SecurityModule } from './security/security.module';
 import { AuditModule } from './audit/audit.module';
 import { WorkspaceModule } from './workspace/workspace.module';
 import { ProfileModule } from './profile';
+import { RealtimeModule } from './realtime/realtime.module';
+import { WorkspaceMessageModule } from './workspace-message/workspace-message.module';
 
 @Module({
   imports: [
@@ -33,6 +35,8 @@ import { ProfileModule } from './profile';
       ),
     }),
     WorkspaceModule,
+    RealtimeModule,
+    WorkspaceMessageModule,
   ],
   controllers: [AppController],
   providers: [AppService],

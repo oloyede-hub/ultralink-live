@@ -34,6 +34,18 @@ export interface WorkspaceMemberSummary {
   role: string;
 }
 
+export interface WorkspaceMember {
+  id: string;
+  userId: string;
+  role: string;
+  user: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    professionalTitle: string | null;
+  };
+}
+
 export interface WorkspaceBootstrapResponse {
   workspace: WorkspaceSummary;
   member: WorkspaceMemberSummary;

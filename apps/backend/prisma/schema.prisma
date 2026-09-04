@@ -150,44 +150,46 @@ model User {
 
   deletedAt DateTime?
 
-  createdAt                DateTime                 @default(now())
-  updatedAt                DateTime                 @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // User Profile
 
-  avatarUrl           String?
-  professionalTitle   String?
-  profession          String?
-  specialty           String?
-  hospital            String?
-  department          String?
-  country             String?
-  timezone            String?
+  avatarUrl         String?
+  professionalTitle String?
+  profession        String?
+  specialty         String?
+  hospital          String?
+  department        String?
+  country           String?
+  timezone          String?
 
-  licenseNumber       String?
+  licenseNumber String?
 
   // User Preferences
-  emailNotifications  Boolean @default(true)
+  emailNotifications   Boolean @default(true)
   desktopNotifications Boolean @default(true)
-  darkMode            Boolean @default(false)
+  darkMode             Boolean @default(false)
 
-  profileCompleted    Boolean @default(false)
+  profileCompleted Boolean @default(false)
 
   // Authentication
-  authAccounts             AuthAccount[]
-  sessions                 Session[]
-  auditLogs                AuditLog[]
-  ownedWorkspaces          Workspace[]              @relation("WorkspaceOwner")
-  workspaceMemberships     WorkspaceMember[]
-  sentWorkspaceInvitations WorkspaceInvitation[]    @relation("WorkspaceInvitationSender")
-  createdClinicalCases     ClinicalCase[]           @relation("ClinicalCaseCreator")
-  assignedClinicalCases    ClinicalCaseAssignment[] @relation("ClinicalCaseAssigner")
-  clinicalCaseMessages     ClinicalCaseMessage[]    @relation("ClinicalCaseMessageSender")
-  uploadedAttachments      ClinicalCaseAttachment[] @relation("AttachmentUploader")
-  reports                  Report[]                 @relation("ReportAuthor")
-  startedLiveSessions      LiveSession[]            @relation("LiveSessionStarter")
-  endedLiveSessions        LiveSession[]            @relation("LiveSessionEnder")
-  notifications            Notification[]           @relation("UserNotifications")
+  authAccounts              AuthAccount[]
+  sessions                  Session[]
+  auditLogs                 AuditLog[]
+  ownedWorkspaces           Workspace[]              @relation("WorkspaceOwner")
+  workspaceMemberships      WorkspaceMember[]
+  sentWorkspaceInvitations  WorkspaceInvitation[]    @relation("WorkspaceInvitationSender")
+  createdClinicalCases      ClinicalCase[]           @relation("ClinicalCaseCreator")
+  assignedClinicalCases     ClinicalCaseAssignment[] @relation("ClinicalCaseAssigner")
+  clinicalCaseMessages      ClinicalCaseMessage[]    @relation("ClinicalCaseMessageSender")
+  uploadedAttachments       ClinicalCaseAttachment[] @relation("AttachmentUploader")
+  reports                   Report[]                 @relation("ReportAuthor")
+  startedLiveSessions       LiveSession[]            @relation("LiveSessionStarter")
+  endedLiveSessions         LiveSession[]            @relation("LiveSessionEnder")
+  notifications             Notification[]           @relation("UserNotifications")
+  sentWorkspaceMessages     WorkspaceMessage[]       @relation("WorkspaceMessageSender")
+  receivedWorkspaceMessages WorkspaceMessage[]       @relation("WorkspaceMessageRecipient")
 }
 
 model AuthAccount {
@@ -256,6 +258,7 @@ model Workspace {
   members       WorkspaceMember[]
   invitations   WorkspaceInvitation[]
   clinicalCases ClinicalCase[]
+  messages      WorkspaceMessage[]
 
   @@index([slug])
 }
@@ -454,7 +457,24 @@ model Notification {
   body      String
   data      Json?
   isRead    Boolean          @default(false)
-  readAt    DateTime
+  readAt    DateTime?
   createdAt DateTime         @default(now())
   user      User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WorkspaceMessage {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @db.Uuid
+  senderId    String    @db.Uuid
+  recipientId String?   @db.Uuid
+  content     String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sender      User      @relation("WorkspaceMessageSender", fields: [senderId], references: [id], onDelete: Restrict)
+  recipient   User?     @relation("WorkspaceMessageRecipient", fields: [recipientId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, createdAt])
+  @@index([senderId])
+  @@index([recipientId])
 }

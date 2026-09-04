@@ -20,6 +20,16 @@ export class WorkspaceMemberService {
   async listMembers(workspaceId: string) {
     return this.prisma.workspaceMember.findMany({
       where: { workspaceId },
+      include: {
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            professionalTitle: true,
+          },
+        },
+      },
     });
   }
 

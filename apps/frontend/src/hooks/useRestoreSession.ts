@@ -31,8 +31,7 @@ export function useRestoreSession() {
     refreshing.current = (async () => {
       try {
         const tokens = await authApi.refresh();
-        console.log('🔄 Session restored with new access token:', tokens);
-        // setAccessToken(accessToken);
+        setAccessToken(tokens.accessToken);
 
         return true;
       } catch {

@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 
 import { WorkspaceService, WorkspaceForMember } from './workspace.service';
-import { InvitationService } from 'src/workspace/invitation.service';
+
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { WorkspaceGuard } from 'src/auth/guards/workspace.guard';
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
@@ -19,13 +19,14 @@ import { InviteMemberDto } from './dto/invite-member.dto';
 import { UpdateWorkspaceDto } from './dto/update-workspace.dto';
 import { Role } from 'src/generated/prisma/enums';
 import type { Workspace } from 'src/generated/prisma/client';
+import { InvitationService } from './invitation.service';
 
 @Controller('workspaces')
 @UseGuards(JwtAuthGuard)
 export class WorkspaceController {
   constructor(
     private readonly workspaceService: WorkspaceService,
-    private readonly invitationService: InvitationService,
+    private readonly InvitationService: InvitationService,
   ) {}
 
   @Post()
@@ -98,7 +99,7 @@ export class WorkspaceController {
     },
     @Body() dto: InviteMemberDto,
   ) {
-    return this.invitationService.createInvitation(
+    return this.InvitationService.createInvitation(
       workspaceId,
       user.userId,
       dto,

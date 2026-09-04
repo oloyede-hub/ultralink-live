@@ -7,9 +7,13 @@ import { useAuthStore } from '../store/auth.store';
 export function useLogin() {
   const router = useRouter();
   const setAccessToken = useAuthStore((state) => state.setAccessToken);
+  const clearAuth = useAuthStore((state) => state.clearAuth);
 
   return useMutation({
-    mutationFn: (data: LoginDto) => authApi.login(data),
+    mutationFn: async (data: LoginDto) => {
+      clearAuth();
+      return authApi.login(data);
+    },
 
     onSuccess: async ({ accessToken }) => {
       setAccessToken(accessToken);

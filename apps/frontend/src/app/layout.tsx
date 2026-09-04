@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { Montserrat } from 'next/font/google';
 import './globals.css';
-import { Toast, ToastBar, Toaster } from 'react-hot-toast';
 import { APP_NAME, APP_TAGLINE } from '@/constants/app';
+import { ToasterProvider } from '@/providers/ToasterProvider';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { QueryProvider } from '@/providers/QueryProvider';
+import { SocketProvider } from '@/providers/SocketProvider';
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -15,8 +18,6 @@ export const metadata: Metadata = {
   title: APP_NAME,
   description: APP_TAGLINE,
 };
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { QueryProvider } from '@/providers/QueryProvider';
 
 export default function RootLayout({
   children,
@@ -47,18 +48,10 @@ export default function RootLayout({
 
       <body className="min-h-full flex flex-col">
         <QueryProvider>
-          <Toaster
-            {...(t: Toast) => (
-              <ToastBar
-                toast={t}
-                style={{
-                  ...t.style,
-                  animation: t.visible ? 'custom-enter 1s ease' : 'custom-exit 1s ease forwards',
-                }}
-              />
-            )}
-          />
-          <TooltipProvider>{children}</TooltipProvider>
+          <SocketProvider>
+            <ToasterProvider />
+            <TooltipProvider>{children}</TooltipProvider>
+          </SocketProvider>
         </QueryProvider>
       </body>
     </html>

@@ -1,4 +1,4 @@
-import type { ComboboxOption } from '@/components/ui/timezone-combobox';
+import type { ComboboxOption } from '@/components/ui/combobox';
 
 export const SPECIALTIES: ComboboxOption[] = [
   {

@@ -13,6 +13,10 @@ dotenv.config({
 });
 
 const nextConfig: NextConfig = {
+  transpilePackages: ['react-hot-toast'],
+  turbopack: {
+    root: path.resolve(__dirname, '../../'),
+  },
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   },

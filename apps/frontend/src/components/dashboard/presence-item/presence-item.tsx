@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { StatusDot } from '@/components/shared/StatusDot';
 import { StatusBadge } from '@/components/shared/StatusBadge';
-import { ROLE } from '@/constants/app';
+import { WORKSPACE_ROLE } from '@/constants/app';
 
 type PresenceStatus = 'online' | 'busy' | 'offline' | 'away' | 'consulting';
 
@@ -35,7 +35,7 @@ const statusLabelMap = {
 
 function PresenceItem({
   name,
-  role = ROLE.OPERATOR,
+  role = WORKSPACE_ROLE.OPERATOR,
   organization,
   avatar,
   status,

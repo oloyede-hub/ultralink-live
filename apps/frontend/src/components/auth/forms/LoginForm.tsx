@@ -14,7 +14,15 @@ import { loginSchema, LoginSchema } from '@/features/auth/schemas/login.schema';
 import { useLogin } from '@/features/auth/hook/use-login';
 
 export function LoginForm(): React.JSX.Element {
-  const { mutate: login, isPending, isSuccess } = useLogin();
+  const { mutate: login, isPending, error } = useLogin();
+
+  const errorMessage =
+    error instanceof Error && 'response' in error
+      ? ((error as { response?: { data?: { message?: string | string[] } } }).response?.data
+          ?.message ?? 'Unable to sign in.')
+      : error instanceof Error
+        ? error.message
+        : null;
 
   const form = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
@@ -78,6 +86,11 @@ export function LoginForm(): React.JSX.Element {
         <Button type="submit" className="w-full" disabled={isPending}>
           {isPending ? 'Loading...' : 'Sign In'}
         </Button>
+        {errorMessage && (
+          <p role="alert" className="text-sm text-destructive">
+            {Array.isArray(errorMessage) ? errorMessage.join(', ') : errorMessage}
+          </p>
+        )}
       </form>
 
       <Divider />

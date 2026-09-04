@@ -1,0 +1,37 @@
+<h1>You're invited to join {{workspaceName}}</h1>
+<p>
+  Hi there,
+</p>
+<p>
+  <strong>{{inviterName}}</strong> has invited you to join the
+  <strong>{{workspaceName}}</strong> workspace on UltraLink as an <strong>{{role}}</strong>.
+</p>
+
+<p>
+  Click the button below to accept the invitation and join your team:
+</p>
+{{> button
+    url=invitationUrl
+    label="Accept Invitation"}}
+<p>
+  Alternatively, you can enter this invitation code on the onboarding page:
+  <br />
+  <strong style="font-size: 18px; letter-spacing: 2px; color: #2563eb;">{{invitationCode}}</strong>
+</p>
+<p>
+  If the button above doesn't work, copy and paste the following link into your browser:
+</p>
+<p>
+  <a href="{{invitationUrl}}">
+    {{invitationUrl}}
+  </a>
+</p>
+<p>
+  If you were not expecting this invitation, you can safely ignore this email.
+</p>
+
+<p>
+  Thanks,<br />
+  The UltraLink Team
+</p>
+
