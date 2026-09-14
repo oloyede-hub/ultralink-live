@@ -13,6 +13,7 @@ export interface JoinWorkspaceDto {
 }
 
 export interface WorkspaceResponse {
+  ownerId?: string | null;
   id: string;
   name: string;
   slug: string;

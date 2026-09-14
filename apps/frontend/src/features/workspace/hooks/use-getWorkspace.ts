@@ -4,15 +4,26 @@ import { useQuery } from '@tanstack/react-query';
 import { workspaceApi } from '../api/workspace.api';
 import toast from 'react-hot-toast';
 import { authApi } from '@/features/auth/api/auth.api';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 // import { useBootstrap } from './use-bootstrap';
 
 export function useGetWorkspace() {
+  const currentWorkspace = useAuthStore((state) => state.currentWorkspace);
+  const currentMember = useAuthStore((state) => state.currentMember);
+
   return useQuery({
     // queryKey uniquely identifies this data cache
-    queryKey: ['workspaces', 'me'],
+    queryKey: ['workspaces', 'me', currentWorkspace?.id],
 
     // queryFn handles the actual data fetching
     queryFn: async () => {
+      if (currentWorkspace && currentMember) {
+        return {
+          workspace: currentWorkspace,
+          member: currentMember,
+        };
+      }
+
       const [userData, res] = await Promise.all([
         authApi.getCurrentUser().catch(() => null),
         workspaceApi.getMine(),

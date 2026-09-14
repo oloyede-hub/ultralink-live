@@ -6,12 +6,12 @@ import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { SidebarGroup } from './sidebar-group';
 import { SidebarItem } from './sidebar-item';
 import { WorkspaceSwitcher } from './app-logo';
-import { navigation } from '@/constants/navigation';
-import { usePathname, useRouter } from 'next/navigation';
+import { useWorkspaceNavigation } from '@/features/workspace/hooks/use-workspace-navigation';
+import { usePathname } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { useGetWorkspace, useGetAllWorkspaces } from '@/features/workspace/hooks/use-getWorkspace';
+import { useGetAllWorkspaces } from '@/features/workspace/hooks/use-getWorkspace';
 import { useState } from 'react';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 
@@ -25,6 +25,7 @@ export default function AppSidebar({
   toggleSidebar,
 }: AppSidebarProps): React.JSX.Element {
   const pathname = usePathname();
+  const navigation = useWorkspaceNavigation();
 
   const { data: fetchedWorkspaces } = useGetAllWorkspaces();
 
@@ -92,7 +93,11 @@ export default function AppSidebar({
           {navigation.map((group) => (
             <SidebarGroup key={group.title} title={group.title} isCollapsed={isCollapsed}>
               {group.items.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive =
+                  pathname === item.href ||
+                  (item.href === '/dashboard/cases' && pathname.startsWith('/dashboard/cases/')) ||
+                  (item.href === '/dashboard/create-case' &&
+                    pathname.startsWith('/dashboard/create-case/'));
                 return (
                   <SidebarItem
                     key={item.href}

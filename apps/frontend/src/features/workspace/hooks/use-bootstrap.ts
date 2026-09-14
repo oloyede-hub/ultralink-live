@@ -3,6 +3,7 @@
 import { useCallback } from 'react';
 
 import { useAuthStore } from '@/features/auth/store/auth.store';
+import { authApi } from '@/features/auth/api/auth.api';
 import { workspaceApi } from '@/features/workspace/api/workspace.api';
 import { profileApi } from '@/features/profile/api/profile.api';
 import { ONBOARDING_STEP } from '@/constants/app';
@@ -11,12 +12,18 @@ export type BootstrapResult =
   ONBOARDING_STEP.READY | ONBOARDING_STEP.NO_WORKSPACE | ONBOARDING_STEP.PROFILE_INCOMPLETE;
 
 export function useBootstrap() {
+  const setUser = useAuthStore((s) => s.setUser);
   const setCurrentWorkspace = useAuthStore((s) => s.setCurrentWorkspace);
   const setMember = useAuthStore((s) => s.setMember);
   const setProfile = useAuthStore((s) => s.setProfile);
 
   const bootstrap = useCallback(async (): Promise<BootstrapResult> => {
-    const { data: workspace } = await workspaceApi.getMine();
+    const [user, { data: workspace }] = await Promise.all([
+      authApi.getCurrentUser(),
+      workspaceApi.getMine(),
+    ]);
+
+    setUser(user);
 
     if (!workspace) {
       return ONBOARDING_STEP.NO_WORKSPACE;
@@ -34,7 +41,7 @@ export function useBootstrap() {
     }
 
     return ONBOARDING_STEP.READY;
-  }, [setCurrentWorkspace, setMember, setProfile]);
+  }, [setUser, setCurrentWorkspace, setMember, setProfile]);
 
   return {
     bootstrap,

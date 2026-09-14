@@ -163,6 +163,14 @@ export default function NotificationButton() {
                       if (!notification.isRead) {
                         markAsRead(notification.id);
                       }
+                      const href = notification.data?.href;
+                      if (
+                        typeof href === 'string' &&
+                        href.startsWith('/dashboard/') &&
+                        !href.includes('\\')
+                      ) {
+                        router.push(href);
+                      }
                     }}
                   >
                     <span className="flex items-start gap-2">

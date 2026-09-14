@@ -1,3 +1,7 @@
+import { CollaborationModule } from './collaboration/collaboration.module';
+import { CalendarModule } from './calendar/calendar.module';
+import { LiveExpertModule } from './live-expert/live-expert.module';
+import { ClinicalCaseModule } from './clinical-case/clinical-case.module';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -37,6 +41,10 @@ import { WorkspaceMessageModule } from './workspace-message/workspace-message.mo
     WorkspaceModule,
     RealtimeModule,
     WorkspaceMessageModule,
+    ClinicalCaseModule,
+    LiveExpertModule,
+    CollaborationModule,
+    CalendarModule,
   ],
   controllers: [AppController],
   providers: [AppService],

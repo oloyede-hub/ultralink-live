@@ -20,6 +20,7 @@ import { UpdateWorkspaceDto } from './dto/update-workspace.dto';
 import { Role } from 'src/generated/prisma/enums';
 import type { Workspace } from 'src/generated/prisma/client';
 import { InvitationService } from './invitation.service';
+import { WorkspaceRoles } from '../auth/decorators/workspace-roles.decorator';
 
 @Controller('workspaces')
 @UseGuards(JwtAuthGuard)
@@ -73,6 +74,7 @@ export class WorkspaceController {
   }
 
   @Patch(':workspaceId')
+  @WorkspaceRoles('OWNER')
   @UseGuards(WorkspaceGuard)
   update(
     @Param('workspaceId') workspaceId: string,
@@ -82,6 +84,7 @@ export class WorkspaceController {
   }
 
   @Delete(':workspaceId')
+  @WorkspaceRoles('OWNER')
   @UseGuards(WorkspaceGuard)
   delete(@Param('workspaceId') workspaceId: string): Promise<Workspace> {
     return this.workspaceService.deleteWorkspace(workspaceId);

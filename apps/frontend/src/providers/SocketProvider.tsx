@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { Socket } from 'socket.io-client';
@@ -34,13 +34,20 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     setSocket(nextSocket);
     setIsConnected(nextSocket.connected);
 
-    const handleConnect = () => setIsConnected(true);
+    const handleConnect = () => {
+      setIsConnected(true);
+      nextSocket.emit('presence:heartbeat');
+    };
+    const heartbeat = window.setInterval(() => {
+      if (nextSocket.connected) nextSocket.emit('presence:heartbeat');
+    }, 25_000);
     const handleDisconnect = () => setIsConnected(false);
 
     nextSocket.on('connect', handleConnect);
     nextSocket.on('disconnect', handleDisconnect);
 
     return () => {
+      window.clearInterval(heartbeat);
       nextSocket.off('connect', handleConnect);
       nextSocket.off('disconnect', handleDisconnect);
       disconnectSocket();

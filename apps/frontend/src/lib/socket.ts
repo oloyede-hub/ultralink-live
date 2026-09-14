@@ -1,4 +1,4 @@
-import { io, Socket } from 'socket.io-client';
+﻿import { io, Socket } from 'socket.io-client';
 
 let socket: Socket | null = null;
 
@@ -11,8 +11,6 @@ export function connectSocket(accessToken: string): Socket {
   }
 
   socket.auth = { token: accessToken };
-
-  console.log('SOCKET: ', socket.auth);
 
   if (!socket.connected) {
     socket.connect();

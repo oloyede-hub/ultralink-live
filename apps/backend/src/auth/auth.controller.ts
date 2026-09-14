@@ -27,7 +27,7 @@ import { GoogleAuthGuard } from './guards/google-auth.guard';
 import { GoogleUserDto } from './dto/google-user.dto';
 import { Throttle } from '@nestjs/throttler';
 import { CookieService } from './services/cookie-service';
-import express from 'express';
+import type express from 'express';
 import { ResendVerificationEmailDto } from './dto/resend-verification-email.dto';
 import { UsersService } from 'src/users/users.service';
 

@@ -28,6 +28,10 @@ export function useNotifications() {
     }
 
     const handleNewNotification = (notification: Notification) => {
+      if (!notification.id || !notification.type || !notification.createdAt) {
+        void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
+        return;
+      }
       queryClient.setQueryData<Notification[]>(NOTIFICATIONS_KEY, (old = []) => {
         if (old.some((item) => item.id === notification.id)) {
           return old;
@@ -102,6 +106,8 @@ export function useNotifications() {
   return {
     notifications: query.data ?? [],
     isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
     unreadCount,
     markAsRead: markAsRead.mutate,
     markAllAsRead: markAllAsRead.mutate,

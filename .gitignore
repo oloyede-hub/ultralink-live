@@ -23,3 +23,5 @@ __pycache__
 .venv
 
 .turbo
+# Private clinical case attachments
+/apps/backend/storage/

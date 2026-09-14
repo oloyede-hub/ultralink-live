@@ -70,6 +70,10 @@ enum ClinicalCaseStatus {
 
 enum Modality {
   ULTRASOUND
+  XRAY
+  CT
+  MRI
+  OTHER
 }
 
 enum AssignmentStatus {
@@ -81,6 +85,7 @@ enum AssignmentStatus {
 
 enum LiveProvider {
   LIVEKIT
+  TEXT
 }
 
 enum LiveSessionStatus {
@@ -264,6 +269,10 @@ model Workspace {
 }
 
 model WorkspaceMember {
+  requestedCollaborations ScheduledCollaboration[] @relation("CollaborationRequester")
+  expertCollaborations ScheduledCollaboration[] @relation("CollaborationExpert")
+  sentLiveRequests LiveExpertRequest[] @relation("LiveRequestSender")
+  receivedLiveRequests LiveExpertRequest[] @relation("LiveRequestExpert")
   id                      String                   @id @default(uuid()) @db.Uuid
   workspaceId             String                   @db.Uuid
   userId                  String                   @db.Uuid
@@ -304,6 +313,16 @@ model WorkspaceInvitation {
 }
 
 model ClinicalCase {
+  collaborations ScheduledCollaboration[]
+  reference        String?                  @unique
+  creationRequestId String?                 @unique @db.Uuid
+  study            String?
+  bodyRegion       String?
+  laterality       String?
+  reason           String?
+  clinicalQuestion String?
+  relevantFindings String?
+  attachmentNote   String?
   id               String                   @id @default(uuid()) @db.Uuid
   workspaceId      String                   @db.Uuid
   createdById      String                   @db.Uuid
@@ -322,8 +341,8 @@ model ClinicalCase {
   messages         ClinicalCaseMessage[]
   attachments      ClinicalCaseAttachment[]
   report           Report?
-  liveSession      LiveSession?
-
+  liveSessions LiveSession[]
+  liveRequests LiveExpertRequest[]
   @@index([workspaceId])
   @@index([status])
   @@index([priority])
@@ -331,6 +350,9 @@ model ClinicalCase {
 }
 
 model ClinicalCaseAssignment {
+  role           String           @default("expert-reviewer")
+  message        String?
+  requestId      String?          @db.Uuid
   id             String           @id @default(uuid()) @db.Uuid
   clinicalCaseId String           @db.Uuid
   memberId       String           @db.Uuid
@@ -349,6 +371,9 @@ model ClinicalCaseAssignment {
 }
 
 model ClinicalCaseMessage {
+  liveSessionId String? @db.Uuid
+  liveSession LiveSession? @relation(fields: [liveSessionId], references: [id], onDelete: Cascade)
+  @@index([liveSessionId, createdAt])
   id             String                   @id @default(uuid()) @db.Uuid
   clinicalCaseId String                   @db.Uuid
   senderId       String                   @db.Uuid
@@ -401,8 +426,12 @@ model Report {
 }
 
 model LiveSession {
+  collaboration ScheduledCollaboration?
+  requests LiveExpertRequest[]
+  messages ClinicalCaseMessage[]
+  @@index([clinicalCaseId])
   id              String            @id @default(uuid()) @db.Uuid
-  clinicalCaseId  String            @unique @db.Uuid
+  clinicalCaseId  String            @db.Uuid
   startedById     String            @db.Uuid
   endedById       String?           @db.Uuid
   provider        LiveProvider
@@ -477,4 +506,68 @@ model WorkspaceMessage {
   @@index([workspaceId, createdAt])
   @@index([senderId])
   @@index([recipientId])
+}
+
+
+enum LiveExpertRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
+model LiveExpertRequest {
+  id                String @id @default(uuid()) @db.Uuid
+  clientRequestId   String @unique @db.Uuid
+  clinicalCaseId    String @db.Uuid
+  requesterMemberId String @db.Uuid
+  expertMemberId    String @db.Uuid
+  expertise         String
+  requestType       String
+  message           String @default("")
+  status            LiveExpertRequestStatus @default(PENDING)
+  liveSessionId     String? @db.Uuid
+  createdAt         DateTime @default(now())
+  expiresAt         DateTime
+  respondedAt       DateTime?
+  clinicalCase      ClinicalCase @relation(fields: [clinicalCaseId], references: [id], onDelete: Cascade)
+  requester         WorkspaceMember @relation("LiveRequestSender", fields: [requesterMemberId], references: [id], onDelete: Cascade)
+  expert            WorkspaceMember @relation("LiveRequestExpert", fields: [expertMemberId], references: [id], onDelete: Cascade)
+  liveSession       LiveSession? @relation(fields: [liveSessionId], references: [id], onDelete: SetNull)
+  @@index([clinicalCaseId, status])
+  @@index([expertMemberId, status])
+}
+
+enum CollaborationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
+model ScheduledCollaboration {
+  id String @id @default(uuid()) @db.Uuid
+  clientRequestId String @unique @db.Uuid
+  clinicalCaseId String @db.Uuid
+  requesterMemberId String @db.Uuid
+  expertMemberId String @db.Uuid
+  startsAt DateTime
+  endsAt DateTime
+  timezone String @default("Africa/Lagos")
+  message String @default("")
+  status CollaborationStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  respondedAt DateTime?
+  reminderSentAt DateTime?
+  liveSessionId String? @unique @db.Uuid
+  clinicalCase ClinicalCase @relation(fields: [clinicalCaseId], references: [id], onDelete: Cascade)
+  requester WorkspaceMember @relation("CollaborationRequester", fields: [requesterMemberId], references: [id], onDelete: Cascade)
+  expert WorkspaceMember @relation("CollaborationExpert", fields: [expertMemberId], references: [id], onDelete: Cascade)
+  liveSession LiveSession? @relation(fields: [liveSessionId], references: [id], onDelete: SetNull)
+  @@index([expertMemberId, status, startsAt])
+  @@index([requesterMemberId, status, startsAt])
+  @@index([clinicalCaseId, startsAt])
+  @@index([status, startsAt, reminderSentAt])
 }

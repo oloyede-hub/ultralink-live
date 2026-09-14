@@ -1,9 +1,10 @@
-﻿import {
+import {
   WebSocketGateway,
   WebSocketServer,
   OnGatewayConnection,
   OnGatewayDisconnect,
   OnGatewayInit,
+  SubscribeMessage,
 } from '@nestjs/websockets';
 import { Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
@@ -90,11 +91,12 @@ export class RealtimeGateway
         select: { workspaceId: true },
       });
       await Promise.all(
-        memberships.map(({ workspaceId }) =>
+        memberships.map(async ({ workspaceId }) =>
           client.join(`workspace:${workspaceId}`),
         ),
       );
 
+      await this.heartbeat(client);
       this.logger.log(
         `Socket connected: ${client.id} (User: ${payload.sub}) joined ${userRoom}`,
       );
@@ -105,11 +107,50 @@ export class RealtimeGateway
     }
   }
 
-  handleDisconnect(client: Socket) {
-    const socketData = client.data as { userId?: string };
-    this.logger.log(
-      `Socket disconnected: ${client.id} (User: ${socketData.userId ?? 'unknown'})`,
+  @SubscribeMessage('presence:heartbeat')
+  async heartbeat(client: Socket) {
+    const userId = (client.data as { userId?: string }).userId;
+    if (!userId) return;
+    const members = await this.prisma.workspaceMember.findMany({
+      where: { userId },
+      select: { id: true, workspaceId: true },
+    });
+    await Promise.all(
+      members.map(async (member) => {
+        await this.prisma.presence.upsert({
+          where: { memberId: member.id },
+          create: { memberId: member.id, status: 'ONLINE' },
+          update: {},
+        });
+        await this.prisma.presence.updateMany({
+          where: { memberId: member.id, currentLiveSessionId: null },
+          data: { status: 'ONLINE', lastSeenAt: new Date() },
+        });
+        await this.prisma.presence.updateMany({
+          where: { memberId: member.id, currentLiveSessionId: { not: null } },
+          data: { status: 'BUSY', lastSeenAt: new Date() },
+        });
+        this.server
+          ?.to('workspace:' + member.workspaceId)
+          .emit('presence:updated', { workspaceId: member.workspaceId });
+      }),
     );
+  }
+
+  async handleDisconnect(client: Socket) {
+    const userId = (client.data as { userId?: string }).userId;
+    if (!userId) return;
+    try {
+      const remaining = await this.server.in('user:' + userId).fetchSockets();
+      if (!remaining.length) {
+        await this.prisma.presence.updateMany({
+          where: { member: { userId } },
+          data: { status: 'OFFLINE', lastSeenAt: new Date() },
+        });
+      }
+    } catch {
+      this.logger.warn('Unable to update disconnected user presence.');
+    }
   }
 
   sendToUser(userId: string, event: string, data: unknown) {

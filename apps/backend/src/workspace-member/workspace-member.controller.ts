@@ -11,6 +11,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { WorkspaceGuard } from 'src/auth/guards/workspace.guard';
 import { WorkspaceMemberService } from './workspace-member.service';
 import { UpdateWorkspaceMemberDto } from './dto/update-workspace-member.dto';
+import { WorkspaceRoles } from '../auth/decorators/workspace-roles.decorator';
 
 @Controller('workspaces/:workspaceId/members')
 @UseGuards(JwtAuthGuard, WorkspaceGuard)
@@ -33,6 +34,7 @@ export class WorkspaceMemberController {
   }
 
   @Patch(':userId')
+  @WorkspaceRoles('OWNER')
   updateMemberRole(
     @Param('workspaceId') workspaceId: string,
     @Param('userId') userId: string,
@@ -46,6 +48,7 @@ export class WorkspaceMemberController {
   }
 
   @Delete(':userId')
+  @WorkspaceRoles('OWNER')
   removeMember(
     @Param('workspaceId') workspaceId: string,
     @Param('userId') userId: string,

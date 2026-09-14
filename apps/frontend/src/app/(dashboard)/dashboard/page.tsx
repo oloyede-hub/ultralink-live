@@ -8,16 +8,19 @@ import { ManagerDashboard } from './components/manager-dashboard';
 import { useGetWorkspace } from '@/features/workspace/hooks/use-getWorkspace';
 import { ROLE, WORKSPACE_ROLE } from '@/constants/app';
 import { AppLoading } from '@/components/common/loader';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 
 export default function DashboardPage() {
   const { data: user, isLoading: isUserLoading } = useCurrentUser();
   const { data: workspace, isLoading: isWorkspaceLoading } = useGetWorkspace();
+  const currentMember = useAuthStore((state) => state.currentMember);
 
   if (isUserLoading || isWorkspaceLoading) {
     return <AppLoading message="Loading dashboard..." status="Fetching your workspace details" />;
   }
 
-  const workspaceRole = workspace?.member?.role as WORKSPACE_ROLE | undefined;
+  const workspaceRole = (currentMember?.role ?? workspace?.member?.role) as
+    WORKSPACE_ROLE | undefined;
   const platformRole = user?.role as ROLE | undefined;
 
   if (workspaceRole) {

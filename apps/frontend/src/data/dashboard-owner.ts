@@ -1,6 +1,7 @@
 import {
   Activity,
   BarChart3,
+  BriefcaseMedical,
   Crown,
   LayoutList,
   Settings,
@@ -59,18 +60,25 @@ export const ownerMetrics = [
 export const ownerQuickActions = [
   {
     ownerActionId: 1,
-    title: 'Manage Members',
-    description: 'View and update team roles',
-    href: '#',
-    icon: UserCheck,
+    title: 'Create Case',
+    description: 'Create a clinical case and collaborate',
+    href: '/dashboard/create-case',
+    icon: BriefcaseMedical,
   },
   {
     ownerActionId: 2,
-    title: 'Invite Member',
-    description: 'Add a new expert or operator',
-    href: '#',
-    icon: Crown,
+    title: 'Manage Members',
+    description: 'View and update team roles',
+    href: 'dashboard/manage-members',
+    icon: UserCheck,
   },
+  // {
+  //   ownerActionId: 3,
+  //   title: 'Invite Member',
+  //   description: 'Add a new expert or operator',
+  //   href: '#',
+  //   icon: Crown,
+  // },
   {
     ownerActionId: 3,
     title: 'Workspace Settings',
