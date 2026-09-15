@@ -16,7 +16,6 @@ import { PasswordService } from './password.service';
 
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-// import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { generateToken } from './utils/generate-token';
 import { MailService } from 'src/mail/mail.service';
 import { ChangePasswordDto } from './dto/change-password.dto';

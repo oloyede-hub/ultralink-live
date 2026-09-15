@@ -2,10 +2,8 @@ import {
   Activity,
   BarChart3,
   BriefcaseMedical,
-  Crown,
   LayoutList,
   Settings,
-  ShieldCheck,
   UserCheck,
   Users,
 } from 'lucide-react';

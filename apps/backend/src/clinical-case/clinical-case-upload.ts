@@ -6,7 +6,7 @@
   type NestInterceptor,
 } from '@nestjs/common';
 import { rm } from 'node:fs/promises';
-import { extname, join } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { defer, lastValueFrom } from 'rxjs';
 
@@ -68,3 +68,9 @@ export class CaseUploadCleanupInterceptor implements NestInterceptor {
     });
   }
 }
+
+export const caseStorageDirectory = () =>
+  resolve(
+    process.env.CASE_UPLOAD_DIRECTORY ||
+      join(process.cwd(), 'storage', 'clinical-cases'),
+  );

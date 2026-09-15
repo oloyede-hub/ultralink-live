@@ -10,6 +10,7 @@ export function useLiveUpdates(workspaceId?: string) {
   useEffect(() => {
     if (!socket || !workspaceId) return;
     const refreshRequests = () => {
+      void client.invalidateQueries({ queryKey: ['collaboration-hub', workspaceId] });
       void client.invalidateQueries({ queryKey: ['live-request', workspaceId] });
     };
     const refreshExperts = () => {

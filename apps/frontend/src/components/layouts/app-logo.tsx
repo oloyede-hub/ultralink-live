@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { ChevronsUpDown, Plus, Check } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import { APP_SHORT_NAME } from '@/constants/app';
+
 import {
   DropdownMenu,
   DropdownMenuContent,

@@ -4,7 +4,7 @@ import { Mail } from 'lucide-react';
 import Link from 'next/link';
 
 import { AuthHeader } from '../layout/AuthHeader';
-import { Button } from '@/components/ui/button';
+
 import { useEffect } from 'react';
 import { useVerifyEmail } from '@/features/auth/hook/use-register';
 

@@ -93,7 +93,8 @@ export class ClinicalCaseController {
     return this.cases.get(workspaceId, caseId);
   }
 
-  @UseGuards(WorkspaceGuard)
+  @CollaborationAccess('case')
+  @UseGuards(WorkspaceOrCollaborationGuard)
   @Get(':caseId/attachments/:attachmentId')
   download(
     @Param('workspaceId', ParseUUIDPipe) workspaceId: string,

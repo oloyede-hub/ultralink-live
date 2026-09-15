@@ -126,6 +126,17 @@ export class LiveExpertController {
   }
   @CollaborationAccess('session')
   @UseGuards(WorkspaceOrCollaborationGuard)
+  @Post('live-sessions/:sessionId/leave')
+  leave(
+    @Param('workspaceId', ParseUUIDPipe) workspaceId: string,
+    @Param('sessionId', ParseUUIDPipe) sessionId: string,
+    @CurrentUser() user: { userId: string },
+  ) {
+    return this.rooms.leave(workspaceId, sessionId, user.userId);
+  }
+
+  @CollaborationAccess('session')
+  @UseGuards(WorkspaceOrCollaborationGuard)
   @Get('live-sessions/:sessionId/messages')
   messages(
     @Param('workspaceId', ParseUUIDPipe) workspaceId: string,

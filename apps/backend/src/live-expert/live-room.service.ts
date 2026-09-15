@@ -1,3 +1,4 @@
+import { LiveKitService } from '../live-media/livekit.service';
 import {
   ConflictException,
   ForbiddenException,
@@ -6,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { ClinicalCaseAccessService } from '../auth/clinical-case-access.service';
 import { userSelect } from './live-expert.present';
 
 @Injectable()
@@ -13,13 +15,24 @@ export class LiveRoomService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeService,
+    private readonly caseAccess: ClinicalCaseAccessService,
+    private readonly livekit: LiveKitService,
   ) {}
 
   private async authorized(workspaceId: string, id: string, userId: string) {
     const session = await this.prisma.liveSession.findFirst({
       where: { id, clinicalCase: { workspaceId } },
       include: {
-        clinicalCase: { select: { id: true, reference: true, title: true } },
+        clinicalCase: {
+          select: {
+            id: true,
+            reference: true,
+            title: true,
+            patientReference: true,
+            priority: true,
+            status: true,
+          },
+        },
         participants: {
           include: {
             member: {
@@ -38,6 +51,13 @@ export class LiveRoomService {
       throw new ForbiddenException(
         'You are not a participant in this session.',
       );
+    await this.caseAccess.assert(
+      workspaceId,
+      userId,
+      'clinicalCase:read',
+      session.clinicalCaseId,
+      true,
+    );
     return session;
   }
 
@@ -47,6 +67,8 @@ export class LiveRoomService {
       id: session.id,
       caseId: session.clinicalCaseId,
       title: session.clinicalCase.title,
+      patientReference: session.clinicalCase.patientReference,
+      priority: session.clinicalCase.priority,
       reference: session.clinicalCase.reference || session.clinicalCase.id,
       status: session.status,
       startedAt: session.startedAt,
@@ -88,6 +110,8 @@ export class LiveRoomService {
     const participant = session.participants.find(
       (entry) => entry.member.userId === userId,
     )!;
+    if (['COMPLETED', 'CANCELLED'].includes(session.clinicalCase.status))
+      throw new ConflictException('This case is closed.');
     await this.prisma.$transaction(async (tx) => {
       await tx.liveSession.updateMany({
         where: { id, status: 'WAITING' },
@@ -120,6 +144,19 @@ export class LiveRoomService {
         where: { id: participant.id },
         data: { joinedAt: participant.joinedAt || new Date(), leftAt: null },
       });
+      if (!participant.joinedAt || participant.leftAt)
+        await tx.auditLog.create({
+          data: {
+            action: 'LIVE_SESSION_EVENT',
+            userId,
+            metadata: {
+              event: 'PARTICIPANT_JOINED',
+              workspaceId,
+              sessionId: id,
+              role: participant.role,
+            },
+          },
+        });
       await tx.clinicalCase.update({
         where: { id: session.clinicalCaseId },
         data: { status: 'LIVE' },
@@ -144,6 +181,17 @@ export class LiveRoomService {
         data: { status: 'ENDED', endedAt: new Date(), endedById: userId },
       });
       if (!ended.count) return;
+      await tx.auditLog.create({
+        data: {
+          action: 'LIVE_SESSION_EVENT',
+          userId,
+          metadata: { event: 'SESSION_ENDED', workspaceId, sessionId: id },
+        },
+      });
+      await tx.liveCameraPairing.updateMany({
+        where: { liveSessionId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
       await tx.liveParticipant.updateMany({
         where: { liveSessionId: id },
         data: { leftAt: new Date() },
@@ -157,8 +205,37 @@ export class LiveRoomService {
         data: { status: 'ASSIGNED' },
       });
     });
+    await this.livekit.end(workspaceId, id);
     this.publish(session);
     return this.get(workspaceId, id, userId);
+  }
+
+  async leave(workspaceId: string, id: string, userId: string) {
+    const session = await this.authorized(workspaceId, id, userId);
+    const participant = session.participants.find(
+      (p) => p.member.userId === userId,
+    )!;
+    await this.prisma.$transaction([
+      this.prisma.liveParticipant.update({
+        where: { id: participant.id },
+        data: { leftAt: new Date() },
+      }),
+      this.prisma.presence.updateMany({
+        where: { memberId: participant.memberId, currentLiveSessionId: id },
+        data: { currentLiveSessionId: null, status: 'ONLINE' },
+      }),
+    ]);
+    if (participant.joinedAt && !participant.leftAt)
+      await this.prisma.auditLog.create({
+        data: {
+          action: 'LIVE_SESSION_EVENT',
+          userId,
+          metadata: { event: 'PARTICIPANT_LEFT', workspaceId, sessionId: id },
+        },
+      });
+    await this.livekit.remove(workspaceId, id, userId);
+    this.publish(session);
+    return { left: true };
   }
 
   async messages(workspaceId: string, id: string, userId: string) {

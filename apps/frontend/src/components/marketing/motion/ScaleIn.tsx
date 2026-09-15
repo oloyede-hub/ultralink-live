@@ -9,7 +9,7 @@ interface ScaleInProps {
   delay?: number;
 }
 
-export function ScaleIn({ children, className, delay }: ScaleInProps): React.JSX.Element {
+export function ScaleIn({ children, className }: ScaleInProps): React.JSX.Element {
   return (
     <motion.div
       variants={scaleIn}

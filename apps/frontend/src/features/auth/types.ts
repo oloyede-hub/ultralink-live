@@ -1,5 +1,3 @@
-import { WorkspaceResponse } from '../workspace';
-
 export interface User {
   id: string;
   email: string;

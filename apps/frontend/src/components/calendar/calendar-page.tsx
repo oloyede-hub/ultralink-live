@@ -18,7 +18,7 @@ import { CalendarViews } from './calendar-views';
 import { CalendarSidebar } from './calendar-sidebar';
 import { CalendarStats, CalendarExtras } from './calendar-extras';
 import { CalendarEventDialog } from './calendar-event-dialog';
-import { CalendarCasePicker } from './calendar-case-picker';
+import { CollaborationCasePicker } from '@/components/clinical-cases/collaboration-case-picker';
 
 const subscribeMobile = (callback: () => void) => {
   const media = window.matchMedia('(max-width: 767px)');
@@ -179,7 +179,7 @@ function WorkspaceCalendar({
         />
       )}
       {picker && canCreate && (
-        <CalendarCasePicker
+        <CollaborationCasePicker
           workspaceId={workspaceId}
           action={picker}
           onClose={() => setPicker(null)}

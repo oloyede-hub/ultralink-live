@@ -65,6 +65,7 @@ for (const role of ['OWNER', 'MANAGER', 'OPERATOR', 'EXPERT']) {
       '/messages',
       '/meetings',
       '/calendar',
+      '/dashboard/live-collaboration',
       '/people',
     ]) {
       assert.equal(hrefs.includes(href), true);

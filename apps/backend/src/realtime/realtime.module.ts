@@ -1,11 +1,12 @@
-﻿import { Module } from '@nestjs/common';
+﻿import { LiveMediaModule } from '../live-media/live-media.module';
+import { Module } from '@nestjs/common';
 import { RealtimeGateway } from './realtime.gateway';
 import { RealtimeService } from './realtime.service';
 import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
-  imports: [AuthModule, PrismaModule],
+  imports: [AuthModule, PrismaModule, LiveMediaModule],
   providers: [RealtimeGateway, RealtimeService],
   exports: [RealtimeService],
 })

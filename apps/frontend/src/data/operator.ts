@@ -1,13 +1,4 @@
-import {
-  CalendarDays,
-  Upload,
-  UserPlus,
-  Users,
-  Video,
-  UserCheck,
-  Clock,
-  FolderOpen,
-} from 'lucide-react';
+import { CalendarDays, Upload, UserPlus, Video, UserCheck, Clock, FolderOpen } from 'lucide-react';
 
 export const operatorMetrics = [
   {

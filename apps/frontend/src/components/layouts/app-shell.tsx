@@ -1,4 +1,5 @@
 'use client';
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 
 import * as React from 'react';
 
@@ -33,23 +34,24 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
         <AppSidebar toggleSidebar={toggleSidebar} isCollapsed={isCollapsed} />
       </aside>
 
-      {isMobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity lg:hidden"
-          onClick={() => setIsMobileOpen(false)}
-          aria-hidden="true"
-        >
-          <div
-            className="h-full w-64 bg-sidebar border-r border-border animate-in slide-in-from-left duration-200 ease-out lg:flex"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <AppSidebar toggleSidebar={toggleSidebar} isCollapsed={false} />
-          </div>
-        </div>
-      )}
+      <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+        <SheetContent side="left" className="w-72 bg-sidebar p-0 pt-8 sm:max-w-72">
+          <SheetTitle className="sr-only">Workspace navigation</SheetTitle>
+          <SheetDescription className="sr-only">Choose a workspace page.</SheetDescription>
+          <AppSidebar
+            toggleSidebar={toggleSidebar}
+            isCollapsed={false}
+            onNavigate={() => setIsMobileOpen(false)}
+          />
+        </SheetContent>
+      </Sheet>
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        <AppNavbar isCollapsed={isCollapsed} onToggleMenu={toggleSidebar} />
+        <AppNavbar
+          isCollapsed={isCollapsed}
+          onToggleMenu={toggleSidebar}
+          isMobileOpen={isMobileOpen}
+        />
         <main className="flex-1 overflow-y-auto overflow-x-hidden page-container page-section no-scrollbar">
           {children}
         </main>

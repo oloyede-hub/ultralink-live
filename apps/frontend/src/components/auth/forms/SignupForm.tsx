@@ -14,7 +14,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 
 export function SignupForm(): React.JSX.Element {
-  const { mutate: registerUser, isPending, isSuccess } = useRegister();
+  const { mutate: registerUser, isPending } = useRegister();
 
   const [confirmPassword, setConfirmPassword] = useState<string>('');
   const { handleSubmit, register } = useForm<RegisterSchema>({

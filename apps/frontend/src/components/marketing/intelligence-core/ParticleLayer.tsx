@@ -3,13 +3,6 @@
 import * as React from 'react';
 import { motion } from 'framer-motion';
 
-interface Particle {
-  left: number;
-  top: number;
-  duration: number;
-  delay: number;
-}
-
 export function ParticleLayer(): React.JSX.Element {
   const particles = [
     { left: 8, top: 15, duration: 3.2, delay: 0.2 },

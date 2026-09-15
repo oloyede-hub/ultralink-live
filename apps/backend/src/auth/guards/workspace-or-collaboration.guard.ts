@@ -8,6 +8,7 @@ import { Reflector } from '@nestjs/core';
 import { isUUID } from 'class-validator';
 import { WorkspaceGuard } from './workspace.guard';
 import { WorkspaceMemberService } from '../../workspace-member/workspace-member.service';
+import { caseParticipation } from '../clinical-case-access.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
 type Scope = 'request' | 'case' | 'session';
@@ -48,12 +49,9 @@ export class WorkspaceOrCollaborationGuard extends WorkspaceGuard {
         isUUID(caseId || '')
       ) {
         permitted = Boolean(
-          await this.prisma.scheduledCollaboration.findFirst({
+          await this.prisma.clinicalCase.findFirst({
             where: {
-              clinicalCaseId: caseId,
-              clinicalCase: { workspaceId },
-              expert: { userId },
-              status: { in: ['PENDING', 'ACCEPTED'] },
+              AND: [{ id: caseId, workspaceId }, caseParticipation(userId)],
             },
             select: { id: true },
           }),
@@ -87,8 +85,9 @@ export class WorkspaceOrCollaborationGuard extends WorkspaceGuard {
           await this.prisma.liveSession.findFirst({
             where: {
               id: sessionId,
-              clinicalCase: { workspaceId },
-              collaboration: { is: { status: 'ACCEPTED', expert: { userId } } },
+              clinicalCase: {
+                AND: [{ workspaceId }, caseParticipation(userId)],
+              },
               participants: { some: { member: { userId } } },
             },
             select: { id: true },

@@ -7,4 +7,3 @@ export * from './GlowLayer';
 export * from './OrbitRing';
 export * from './ParticleLayer';
 export * from './NodeData';
-export * from './types';

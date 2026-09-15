@@ -1,4 +1,5 @@
 ﻿import { api } from '@/lib/axios';
+import type { Annotation } from '@/components/live-collaboration/annotation.types';
 import type { CaseValues } from './schema';
 
 export interface SavedAttachment {
@@ -6,6 +7,18 @@ export interface SavedAttachment {
   fileName: string;
   mimeType: string;
   sizeBytes: number;
+  liveSessionId?: string | null;
+  captureMetadata?: {
+    source: string;
+    width: number;
+    height: number;
+    capturedAt: string;
+    label: string;
+    note: string;
+    annotations: Annotation[];
+    calibration: string;
+    pairedAttachmentId?: string | null;
+  } | null;
 }
 
 export interface ClinicalCaseRecord extends CaseValues {

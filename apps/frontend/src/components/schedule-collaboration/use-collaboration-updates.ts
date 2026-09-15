@@ -8,6 +8,7 @@ export function useCollaborationUpdates(workspaceId?: string) {
   useEffect(() => {
     if (!socket || !workspaceId) return;
     const refresh = () => {
+      void client.invalidateQueries({ queryKey: ['collaboration-hub', workspaceId] });
       void client.invalidateQueries({ queryKey: ['calendar', workspaceId] });
       void client.invalidateQueries({ queryKey: ['collaborations', workspaceId] });
       void client.invalidateQueries({ queryKey: ['collaboration-slots', workspaceId] });

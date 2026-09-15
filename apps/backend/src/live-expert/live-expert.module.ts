@@ -1,3 +1,4 @@
+import { LiveMediaModule } from '../live-media/live-media.module';
 import { ClinicalCaseAuthorizationModule } from '../auth/clinical-case-authorization.module';
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module';
@@ -9,6 +10,7 @@ import { LiveRoomService } from './live-room.service';
 
 @Module({
   imports: [
+    LiveMediaModule,
     ClinicalCaseAuthorizationModule,
     PrismaModule,
     WorkspaceMemberModule,

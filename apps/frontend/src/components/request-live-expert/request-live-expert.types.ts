@@ -37,6 +37,8 @@ export interface CreateLiveExpertRequestInput {
   message: string;
 }
 export interface LiveSessionRoom {
+  patientReference?: string | null;
+  priority?: string;
   id: string;
   caseId: string;
   title: string;

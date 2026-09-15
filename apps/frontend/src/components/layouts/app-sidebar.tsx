@@ -18,11 +18,13 @@ import { useAuthStore } from '@/features/auth/store/auth.store';
 interface AppSidebarProps {
   readonly isCollapsed: boolean;
   readonly toggleSidebar: () => void;
+  readonly onNavigate?: () => void;
 }
 
 export default function AppSidebar({
   isCollapsed,
   toggleSidebar,
+  onNavigate,
 }: AppSidebarProps): React.JSX.Element {
   const pathname = usePathname();
   const navigation = useWorkspaceNavigation();
@@ -89,12 +91,21 @@ export default function AppSidebar({
         <nav
           className="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-4 px-2"
           aria-label="Main Platform Navigation Layout"
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest('a')) onNavigate?.();
+          }}
         >
           {navigation.map((group) => (
             <SidebarGroup key={group.title} title={group.title} isCollapsed={isCollapsed}>
               {group.items.map((item) => {
                 const isActive =
                   pathname === item.href ||
+                  (item.href === '/dashboard/live-collaboration' &&
+                    [
+                      '/dashboard/live-collaboration/',
+                      '/dashboard/live-sessions/',
+                      '/dashboard/live-requests',
+                    ].some((path) => pathname.startsWith(path))) ||
                   (item.href === '/dashboard/cases' && pathname.startsWith('/dashboard/cases/')) ||
                   (item.href === '/dashboard/create-case' &&
                     pathname.startsWith('/dashboard/create-case/'));

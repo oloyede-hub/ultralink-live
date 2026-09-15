@@ -28,6 +28,7 @@ enum AuthProvider {
 }
 
 enum AuditAction {
+  LIVE_SESSION_EVENT
   LOGIN_SUCCESS
   LOGIN_FAILED
   LOGOUT
@@ -390,6 +391,10 @@ model ClinicalCaseMessage {
 }
 
 model ClinicalCaseAttachment {
+  liveSessionId String? @db.Uuid
+  liveSession LiveSession? @relation(fields: [liveSessionId], references: [id], onDelete: SetNull)
+  captureRequestId String? @unique @db.Uuid
+  captureMetadata Json?
   id             String               @id @default(uuid()) @db.Uuid
   clinicalCaseId String               @db.Uuid
   messageId      String?              @db.Uuid
@@ -426,6 +431,8 @@ model Report {
 }
 
 model LiveSession {
+  cameraPairings LiveCameraPairing[]
+  capturedAttachments ClinicalCaseAttachment[]
   collaboration ScheduledCollaboration?
   requests LiveExpertRequest[]
   messages ClinicalCaseMessage[]
@@ -570,4 +577,19 @@ model ScheduledCollaboration {
   @@index([requesterMemberId, status, startsAt])
   @@index([clinicalCaseId, startsAt])
   @@index([status, startsAt, reminderSentAt])
+}
+
+model LiveCameraPairing {
+  id String @id @default(uuid()) @db.Uuid
+  liveSessionId String @db.Uuid
+  createdById String @db.Uuid
+  tokenHash String @unique
+  credentialHash String? @unique
+  expiresAt DateTime
+  credentialExpiresAt DateTime?
+  redeemedAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  liveSession LiveSession @relation(fields: [liveSessionId], references: [id], onDelete: Cascade)
+  @@index([liveSessionId, revokedAt])
 }

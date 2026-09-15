@@ -6,7 +6,7 @@
 } from '@nestjs/common';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { copyFile, mkdir, open, rm } from 'node:fs/promises';
-import { basename, extname, join, resolve } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   type ClinicalCase,
@@ -16,7 +16,10 @@ import {
   Prisma,
 } from '../generated/prisma/client';
 import { CreateClinicalCaseDto } from './create-clinical-case.dto';
-import type { UploadedCaseFile } from './clinical-case-upload';
+import {
+  caseStorageDirectory,
+  type UploadedCaseFile,
+} from './clinical-case-upload';
 
 const modalities: Record<string, Modality> = {
   ultrasound: 'ULTRASOUND',
@@ -51,10 +54,7 @@ export class ClinicalCaseService {
   constructor(private readonly prisma: PrismaService) {}
 
   private get storageDirectory() {
-    return resolve(
-      process.env.CASE_UPLOAD_DIRECTORY ||
-        join(process.cwd(), 'storage', 'clinical-cases'),
-    );
+    return caseStorageDirectory();
   }
 
   private present(record: CaseWithAttachments) {
@@ -90,6 +90,8 @@ export class ClinicalCaseService {
         fileName: file.fileName,
         mimeType: file.mimeType,
         sizeBytes: file.sizeBytes,
+        liveSessionId: file.liveSessionId,
+        captureMetadata: file.captureMetadata,
       })),
     };
   }

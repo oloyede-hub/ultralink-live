@@ -5,7 +5,7 @@ interface AuthLayoutProps {
   readonly illustration?: React.ReactNode;
 }
 
-export function AuthLayout({ children, illustration }: AuthLayoutProps): React.JSX.Element {
+export function AuthLayout({ children }: AuthLayoutProps): React.JSX.Element {
   return (
     <main className="min-h-screen bg-background">
       <div className="grid min-h-screen lg:grid-cols-2">

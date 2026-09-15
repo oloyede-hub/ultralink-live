@@ -17,6 +17,7 @@ import { casesApi, type SavedAttachment } from '@/features/clinical-case/cases.a
 import { CaseCollaborations } from '@/components/schedule-collaboration/case-collaborations';
 import { ReviewStep } from '@/components/create-case/review-step';
 import { CaseAssignments } from '@/components/assign-case/case-assignments';
+import { CaseCapturePreview } from '@/components/live-collaboration/case-capture-preview';
 import { CaseDiscussion } from '@/components/assign-case/case-discussion';
 import { useCasePermissions } from '@/features/clinical-case/use-case-permissions';
 
@@ -103,14 +104,24 @@ function CaseDetailsContent() {
         {clinicalCase.attachments.length ? (
           <ul className="divide-y divide-border">
             {clinicalCase.attachments.map((file) => (
-              <li key={file.id} className="flex items-center gap-3 py-3">
+              <li key={file.id} className="flex flex-wrap items-center gap-3 py-3">
                 <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                <span className="min-w-0 flex-1 break-all text-sm">{file.fileName}</span>
+                <span className="min-w-0 flex-1 break-all text-sm">
+                  {file.fileName}
+                  {file.captureMetadata?.label && (
+                    <span className="block text-xs text-muted-foreground">
+                      {file.captureMetadata.label}
+                    </span>
+                  )}
+                </span>
+                {file.captureMetadata && query.workspaceId && (
+                  <CaseCapturePreview file={file} workspaceId={query.workspaceId} caseId={caseId} />
+                )}
                 <Button
                   variant="outline"
                   size="sm"
                   leftIcon={<Download />}
-                  disabled={!hasWorkspaceAccess || downloadingId !== null}
+                  disabled={downloadingId !== null}
                   onClick={() => void download(file)}
                 >
                   {downloadingId === file.id ? 'Downloading...' : 'Download'}

@@ -6,6 +6,8 @@ import {
   OnGatewayInit,
   SubscribeMessage,
 } from '@nestjs/websockets';
+import { LiveCameraService } from '../live-media/live-camera.service';
+import { LiveMediaService } from '../live-media/live-media.service';
 import { Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
@@ -41,16 +43,30 @@ export class RealtimeGateway
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly prisma: PrismaService,
+    private readonly media: LiveMediaService,
+    private readonly camera: LiveCameraService,
   ) {}
 
   afterInit(server: Server) {
     this.server = server;
+    this.media.initialize(server);
     this.logger.log('Realtime WebSocket Gateway initialized');
   }
 
   async handleConnection(client: Socket) {
+    const ready = this.authenticate(client);
+    (client.data as { authReady?: Promise<void> }).authReady = ready;
+    await ready;
+  }
+
+  private async authenticate(client: Socket) {
     try {
       const handshakeAuth = client.handshake.auth as Record<string, unknown>;
+      if (typeof handshakeAuth.cameraToken === 'string') {
+        const camera = await this.camera.credential(handshakeAuth.cameraToken);
+        (client.data as { camera?: typeof camera }).camera = camera;
+        return;
+      }
       const authToken = handshakeAuth.token;
       const headerToken = client.handshake.headers?.authorization;
       const rawToken =
@@ -138,6 +154,7 @@ export class RealtimeGateway
   }
 
   async handleDisconnect(client: Socket) {
+    this.media.leave(client);
     const userId = (client.data as { userId?: string }).userId;
     if (!userId) return;
     try {
@@ -151,6 +168,26 @@ export class RealtimeGateway
     } catch {
       this.logger.warn('Unable to update disconnected user presence.');
     }
+  }
+
+  @SubscribeMessage('live-media:join')
+  async mediaJoin(
+    client: Socket,
+    payload: Parameters<LiveMediaService['join']>[1],
+  ) {
+    await (client.data as { authReady?: Promise<void> }).authReady;
+    return this.media.join(client, payload);
+  }
+  @SubscribeMessage('live-media:control')
+  mediaControl(
+    client: Socket,
+    payload: Parameters<LiveMediaService['control']>[1],
+  ) {
+    return this.media.control(client, payload);
+  }
+  @SubscribeMessage('live-media:leave')
+  mediaLeave(client: Socket) {
+    return this.media.leave(client);
   }
 
   sendToUser(userId: string, event: string, data: unknown) {

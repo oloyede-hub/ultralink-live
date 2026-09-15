@@ -59,7 +59,7 @@ export const navigation: NavigationGroup[] = [
   },
 
   {
-    title: 'Collaboration',
+    title: 'Clinical',
     items: [
       {
         label: 'Clinical Cases',
@@ -69,12 +69,31 @@ export const navigation: NavigationGroup[] = [
         roles: allMembers,
       },
       {
+        label: 'Live Collaboration',
+        description: 'Sessions and expert collaboration',
+        href: '/dashboard/live-collaboration',
+        icon: Video,
+        roles: allMembers,
+      },
+      {
+        label: 'Calendar',
+        description: 'Upcoming events',
+        href: '/calendar',
+        icon: CalendarDays,
+        roles: allMembers,
+      },
+      {
         label: 'Create Clinical Case',
         description: 'Create a case in this workspace',
         href: '/dashboard/create-case',
         icon: FilePlus2,
         roles: caseCreators,
       },
+    ],
+  },
+  {
+    title: 'Collaboration',
+    items: [
       {
         label: 'Messages',
         description: 'Team conversations',
@@ -90,16 +109,8 @@ export const navigation: NavigationGroup[] = [
         icon: Video,
         roles: allMembers,
       },
-      {
-        label: 'Calendar',
-        description: 'Upcoming events',
-        href: '/calendar',
-        icon: CalendarDays,
-        roles: allMembers,
-      },
     ],
   },
-
   {
     title: 'Workspace',
     items: [

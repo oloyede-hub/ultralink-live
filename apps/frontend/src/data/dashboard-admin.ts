@@ -1,14 +1,12 @@
 import {
   Activity,
   Building2,
-  Database,
   ShieldCheck,
   UserPlus,
   Building,
   Users,
   BarChart3,
   Settings,
-  FileSearch,
 } from 'lucide-react';
 
 export const adminMetrics = [

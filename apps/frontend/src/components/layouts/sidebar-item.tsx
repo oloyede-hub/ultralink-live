@@ -20,12 +20,14 @@ export function SidebarItem({
   return (
     <Link
       href={href}
+      aria-label={label}
+      aria-current={active ? 'page' : undefined}
       title={isCollapsed ? label : undefined}
       className={cn(
-        'flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+        'flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         isCollapsed ? 'w-11 justify-center p-0 mx-auto' : 'w-full',
         active
-          ? 'bg-[oklch(0.95_0.02_145)] text-[oklch(0.45_0.15_145)] dark:bg-primary/10 dark:text-primary'
+          ? 'bg-primary/10 text-primary dark:bg-sidebar-primary/15 dark:text-sidebar-primary'
           : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
       )}
     >

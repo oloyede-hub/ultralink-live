@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
-import type { AuthUser, WorkspaceSummary, WorkspaceMemberSummary, Profile } from '../types';
-import { Workspace } from '@/components/layouts/app-logo';
+import type { AuthUser, WorkspaceMemberSummary, Profile } from '../types';
+
 import { WorkspaceResponse, WorkspaceWithMembership } from '@/features/workspace/types';
 
 interface AuthState {

@@ -1,7 +1,7 @@
 'use client';
 
 import { Section } from '../../layout';
-import { FadeIn, FadeInStagger, ScaleIn, SectionTransition, SlideUp } from '../../motion';
+import { FadeIn, FadeInStagger, SectionTransition, SlideUp } from '../../motion';
 import { trustItems } from './trust.data';
 import { TrustBadge } from './TrustBadge';
 
