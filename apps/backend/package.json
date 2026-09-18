@@ -10,7 +10,7 @@
     "start": "nest start",
     "dev": "cross-env NODE_ENV=development nest start --watch",
     "start:staging": "cross-env NODE_ENV=staging nest start",
-    "start:prod": "cross-env NODE_ENV=production node dist/main",
+    "start:prod": "cross-env NODE_ENV=production node dist/src/main",
     "start:debug": "cross-env NODE_ENV=development nest start --debug --watch",
     "lint": "eslint . --fix",
     "test": "jest",
