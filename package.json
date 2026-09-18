@@ -13,6 +13,9 @@
     "prepare": "husky",
     "clean": "turbo clean"
   },
+  "engines": {
+    "node": "22.x"
+  },
   "type": "module",
   "devDependencies": {
     "@commitlint/cli": "^21.2.1",
