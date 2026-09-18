@@ -1,13 +1,14 @@
-﻿import {
+import {
   BadRequestException,
   Injectable,
   NotFoundException,
   StreamableFile,
 } from '@nestjs/common';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { copyFile, mkdir, open, rm } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { basename, extname } from 'node:path';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 import {
   type ClinicalCase,
   type ClinicalCaseAttachment,
@@ -16,10 +17,7 @@ import {
   Prisma,
 } from '../generated/prisma/client';
 import { CreateClinicalCaseDto } from './create-clinical-case.dto';
-import {
-  caseStorageDirectory,
-  type UploadedCaseFile,
-} from './clinical-case-upload';
+import { type UploadedCaseFile } from './clinical-case-upload';
 
 const modalities: Record<string, Modality> = {
   ultrasound: 'ULTRASOUND',
@@ -51,11 +49,10 @@ type CaseWithAttachments = ClinicalCase & {
 
 @Injectable()
 export class ClinicalCaseService {
-  constructor(private readonly prisma: PrismaService) {}
-
-  private get storageDirectory() {
-    return caseStorageDirectory();
-  }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
 
   private present(record: CaseWithAttachments) {
     return {
@@ -125,9 +122,8 @@ export class ClinicalCaseService {
     });
     if (existing) return this.present(existing);
 
-    const copiedPaths: string[] = [];
+    const uploadedKeys: string[] = [];
     try {
-      await mkdir(this.storageDirectory, { recursive: true });
       const attachments: Prisma.ClinicalCaseAttachmentUncheckedCreateWithoutClinicalCaseInput[] =
         [];
       for (const file of files) {
@@ -139,9 +135,14 @@ export class ClinicalCaseService {
           );
         }
         const storageName = randomUUID() + extension;
-        const target = join(this.storageDirectory, storageName);
-        copiedPaths.push(target);
-        await copyFile(file.path, target);
+        const buffer = file.path
+          ? await readFile(file.path)
+          : (file as { buffer?: Buffer }).buffer;
+        if (!buffer) {
+          throw new BadRequestException('Could not read uploaded attachment.');
+        }
+        await this.storage.upload(storageName, buffer, mimeType);
+        uploadedKeys.push(storageName);
         attachments.push({
           uploadedById: userId,
           fileName: basename(file.originalname.replaceAll('\\', '/')),
@@ -175,9 +176,7 @@ export class ClinicalCaseService {
       });
       return this.present(record);
     } catch (error) {
-      await Promise.allSettled(
-        copiedPaths.map((path) => rm(path, { force: true })),
-      );
+      await this.storage.deleteMany(uploadedKeys);
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
@@ -202,14 +201,13 @@ export class ClinicalCaseService {
     });
     if (!file || basename(file.fileUrl) !== file.fileUrl)
       throw new NotFoundException('Attachment not found.');
-    const path = join(this.storageDirectory, file.fileUrl);
     try {
-      const handle = await open(path, 'r');
-      return new StreamableFile(handle.createReadStream(), {
-        type: file.mimeType,
+      const stored = await this.storage.download(file.fileUrl);
+      return new StreamableFile(stored.buffer, {
+        type: file.mimeType || stored.mimeType || 'application/octet-stream',
         disposition:
           "attachment; filename*=UTF-8''" + encodeURIComponent(file.fileName),
-        length: file.sizeBytes,
+        length: stored.buffer.length,
       });
     } catch {
       throw new NotFoundException('Attachment file not found.');

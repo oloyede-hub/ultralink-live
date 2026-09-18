@@ -8,7 +8,12 @@ import {
   type RemoteTrackPublication,
 } from 'livekit-client';
 import { LiveKitPublisher, remoteSource } from './livekit-tracks';
-import type { LocalSources, MediaState, NetworkStats, RemoteSource } from './media.types';
+import type {
+  LocalSources,
+  MediaState,
+  NetworkStats,
+  RemoteSource,
+} from '@/features/live-collaboration/types/media.types';
 export interface LiveKitGrant {
   serverUrl: string;
   token: string;

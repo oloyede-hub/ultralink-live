@@ -5,7 +5,7 @@ import type {
   LiveExpertRequest,
   LiveSessionMessage,
   LiveSessionRoom,
-} from './request-live-expert.types';
+} from '@/features/live-collaboration/types/live-expert.types';
 
 export const liveExpertApi = {
   available: (workspaceId: string, caseId: string) =>

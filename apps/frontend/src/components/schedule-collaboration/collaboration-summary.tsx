@@ -2,9 +2,9 @@
 import { Card } from '@/components/shared/Card/card';
 import { CaseSummary } from '@/components/request-live-expert/request-cards';
 import type { ClinicalCaseRecord } from '@/features/clinical-case/cases.api';
-import type { ExpertProfile } from '@/components/request-live-expert/request-live-expert.types';
+import type { ExpertProfile } from '@/features/live-collaboration/types/live-expert.types';
 import { expertDescription } from './scheduling-expert-card';
-import { watDate, watTime } from './collaboration.api';
+import { watDate, watTime } from '@/features/live-collaboration/lib/collaboration.utils';
 export function CollaborationSummary({
   startsAt,
   expert,

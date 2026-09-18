@@ -1,50 +1,21 @@
 ﻿'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
+import { useLiveRequestInbox } from '@/features/live-collaboration/hooks/use-live-request-inbox';
+import { requestError } from '@/features/live-collaboration/lib/collaboration.utils';
 import { AppLoading } from '@/components/common/loader';
 import { EmptyState } from '@/components/shared/EmptyState/empty-state';
 import { SectionHeader } from '@/components/shared/SectionHeader/section-header';
 import { Card } from '@/components/shared/Card/card';
 import { Button } from '@/components/ui/button';
-import { useAuthStore } from '@/features/auth/store/auth.store';
-import { liveExpertApi } from './request-live-expert.adapter';
-import { useLiveUpdates } from './use-live-updates';
 
 export function LiveRequestInbox() {
-  const currentWorkspace = useAuthStore((state) => state.currentWorkspace?.id);
-  const params = useSearchParams();
-  const workspaceId = params.get('workspace') || currentWorkspace;
-  const client = useQueryClient();
-  const router = useRouter();
-  useLiveUpdates(workspaceId);
-  const requests = useQuery({
-    queryKey: ['live-request', workspaceId, 'incoming'],
-    queryFn: () => liveExpertApi.incoming(workspaceId!),
-    enabled: Boolean(workspaceId),
-    refetchInterval: 5000,
-  });
-  const respond = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: 'accepted' | 'declined' }) =>
-      liveExpertApi.respond(workspaceId!, id, status),
-    onSuccess: (request) => {
-      client.setQueryData(['live-request', workspaceId, request.id], request);
-      if (request.status === 'accepted' && request.sessionId)
-        router.push(`/dashboard/live-sessions/${request.sessionId}?workspace=${workspaceId}`);
-    },
-    onSettled: () => {
-      void requests.refetch();
-    },
-  });
+  const { workspaceId, requests, respond } = useLiveRequestInbox();
   if (requests.isPending) return <AppLoading message="Loading incoming requests..." />;
   const visible = (requests.data || []).filter(
     (request) => request.status === 'pending' || request.sessionStatus !== 'ENDED',
   );
-  const responseError = isAxiosError<{ message?: string }>(respond.error)
-    ? respond.error.response?.data.message
-    : undefined;
+  const responseError = respond.error ? requestError(respond.error) : undefined;
   return (
     <section className="mx-auto w-full max-w-lg space-y-6 py-4 sm:py-8">
       <SectionHeader

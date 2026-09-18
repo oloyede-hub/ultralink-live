@@ -20,6 +20,9 @@ export class CaseAssignmentService {
   ) {}
 
   async experts(workspaceId: string, caseId: string) {
+    console.log('workspaceId:', workspaceId);
+    console.log('caseId:', caseId);
+    console.log('CASE ASSIGNMENT IS ABOUT TAKING PLACE');
     const clinicalCase = await this.prisma.clinicalCase.findFirst({
       where: { id: caseId, workspaceId },
     });

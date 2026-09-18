@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/shared/Card/card';
-import { watTime } from '@/components/schedule-collaboration/collaboration.api';
-import { hubDate, type HubItem } from './hub.api';
+import { watTime } from '@/features/live-collaboration/lib/collaboration.utils';
+import { hubDate, type HubItem } from './hub.utils';
 import { HubItemActions } from './hub-item-actions';
 const statuses: Record<HubItem['status'], string> = {
   ACTIVE: 'Live',

@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/shared/EmptyState/empty-state';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner/loading-spiner';
 import { useClinicalCase } from '@/features/clinical-case/use-clinical-case';
 import { useCasePermissions } from '@/features/clinical-case/use-case-permissions';
-import { collaborationError } from '@/components/schedule-collaboration/collaboration.api';
+import { collaborationError } from '@/features/live-collaboration/lib/collaboration.utils';
 import {
   assignmentApi,
   assignmentUrl,

@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card } from '@/components/shared/Card/card';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner/loading-spiner';
-import { collaborationError } from '@/components/schedule-collaboration/collaboration.api';
+import { collaborationError } from '@/features/live-collaboration/lib/collaboration.utils';
 import { assignmentApi } from './assignment.api';
 
 export function CaseDiscussion({ workspaceId, caseId }: { workspaceId: string; caseId: string }) {

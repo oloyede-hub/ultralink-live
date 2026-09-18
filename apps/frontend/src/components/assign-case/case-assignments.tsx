@@ -7,7 +7,7 @@ import { LoadingSpinner } from '@/components/shared/LoadingSpinner/loading-spine
 import { StatusBadge } from '@/components/shared/StatusBadge/status-badge';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import { useCasePermissions } from '@/features/clinical-case/use-case-permissions';
-import { collaborationError } from '@/components/schedule-collaboration/collaboration.api';
+import { collaborationError } from '@/features/live-collaboration/lib/collaboration.utils';
 import { assignmentApi, assignmentRoles, assignmentUrl } from './assignment.api';
 import { ExpertIdentity } from './expert-identity';
 

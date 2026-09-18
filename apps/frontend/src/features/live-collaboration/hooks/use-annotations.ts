@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
-import type { Annotation, Point } from './annotation.types';
+import type { Annotation, Point } from '@/features/live-collaboration/types/annotation.types';
 export function useAnnotations(socket: Socket | null, enabled: boolean) {
   const [items, setItems] = useState<Annotation[]>([]);
   const [pointer, setPointer] = useState<Point | null>(null);

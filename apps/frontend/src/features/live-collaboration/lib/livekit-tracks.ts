@@ -5,7 +5,11 @@ import {
   type RemoteParticipant,
   type RemoteTrackPublication,
 } from 'livekit-client';
-import type { LocalSources, MediaKind, RemoteSource } from './media.types';
+import type {
+  LocalSources,
+  MediaKind,
+  RemoteSource,
+} from '@/features/live-collaboration/types/media.types';
 export const sourceFor = (kind: MediaKind) =>
   kind === 'audio' ? Track.Source.Microphone : Track.Source.Camera;
 export function remoteSource(

@@ -1,24 +1,15 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { api } from '@/lib/axios';
-import { collaborationError } from '@/components/schedule-collaboration/collaboration.api';
-import { frameBlob } from './capture-frame';
+import { CaptureFields } from './capture-fields';
+import { useSaveCapture } from '@/features/live-collaboration/hooks/use-session-captures';
+import { collaborationError } from '@/features/live-collaboration/lib/collaboration.utils';
 import { CapturedFrame } from './captured-frame';
 import { AnnotationOverlay } from './annotation-overlay';
-import { pixelDistance, type Annotation, type FramePair } from './annotation.types';
-const labels = [
-  'Gallbladder',
-  'Liver',
-  'Right kidney',
-  'Pancreas',
-  'Aorta',
-  'IVC',
-  'Spleen',
-  'Other',
-];
+import {
+  pixelDistance,
+  type Annotation,
+  type FramePair,
+} from '@/features/live-collaboration/types/annotation.types';
 export function ClinicalCapturePanel({
   pair,
   items,
@@ -36,38 +27,12 @@ export function ClinicalCapturePanel({
 }) {
   const [label, setLabel] = useState(''),
     [note, setNote] = useState('');
-  const client = useQueryClient();
-  const save = useMutation({
-    mutationFn: async () => {
-      const data = new FormData();
-      data.append('requestId', pair.requestId);
-      data.append(
-        'metadata',
-        JSON.stringify({
-          capturedAt: pair.ultrasound.capturedAt,
-          probeCapturedAt: pair.probe?.capturedAt,
-          label,
-          note,
-          annotations: items,
-        }),
-      );
-      data.append('frames', await frameBlob(pair.ultrasound), 'ultrasound.png');
-      if (pair.probe) data.append('frames', await frameBlob(pair.probe), 'probe.png');
-      return api.post(
-        '/workspaces/' + workspaceId + '/live-sessions/' + sessionId + '/captures',
-        data,
-      );
-    },
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ['clinical-captures', workspaceId, sessionId] });
-      void client.invalidateQueries({ queryKey: ['clinical-case'] });
-    },
-  });
+  const save = useSaveCapture(workspaceId, sessionId);
   const { width, height } = pair.ultrasound.canvas;
   return (
-    <section className="space-y-3 rounded-lg border bg-card p-3 text-card-foreground">
+    <section className="clinical-paper space-y-3 rounded-lg border border-border bg-card p-3 text-card-foreground">
       <h2 className="text-sm font-semibold">Frame Capture</h2>
-      <div className="relative overflow-hidden rounded-md">
+      <div className="relative max-w-32 overflow-hidden rounded-md">
         <CapturedFrame frame={pair.ultrasound} />
         <AnnotationOverlay items={items} width={width} height={height} />
       </div>
@@ -76,31 +41,13 @@ export function ClinicalCapturePanel({
         <br />
         Browser video frame{pair.probe ? ' with probe-camera snapshot' : ''}
       </p>
-      <fieldset disabled={!save.isIdle} className="space-y-2">
-        <legend className="text-sm font-medium">Quick labels</legend>
-        <div className="flex flex-wrap gap-1">
-          {labels.map((value) => (
-            <Button
-              key={value}
-              size="xs"
-              variant={label === value ? 'primary' : 'secondary'}
-              aria-pressed={label === value}
-              onClick={() => setLabel(value)}
-            >
-              {value}
-            </Button>
-          ))}
-        </div>
-        <Label htmlFor="capture-note">Clinical note</Label>
-        <Textarea
-          id="capture-note"
-          value={note}
-          maxLength={500}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Add a note about this finding..."
-        />
-        <p className="text-right text-xs text-muted-foreground">{note.length}/500</p>
-      </fieldset>
+      <CaptureFields
+        label={label}
+        note={note}
+        onLabel={setLabel}
+        onNote={setNote}
+        disabled={!save.isIdle}
+      />
       {items.some((item) => item.type === 'measure') && (
         <div className="space-y-1 text-xs">
           <h3 className="font-semibold">Measurements (uncalibrated)</h3>
@@ -123,7 +70,7 @@ export function ClinicalCapturePanel({
         disabled={!enabled || save.isPending || save.isSuccess}
         onClick={() => {
           onLock();
-          save.mutate();
+          save.mutate({ pair, items, label, note });
         }}
       >
         {save.isSuccess ? 'Saved to Clinical Case' : save.isPending ? 'Saving...' : 'Save to Case'}

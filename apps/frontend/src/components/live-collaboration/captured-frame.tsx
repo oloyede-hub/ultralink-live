@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { CapturedFrame as Frame } from './annotation.types';
+import type { CapturedFrame as Frame } from '@/features/live-collaboration/types/annotation.types';
 export function CapturedFrame({ frame }: { frame: Frame }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {

@@ -13,10 +13,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-  collaborationApi,
-  collaborationError,
-} from '@/components/schedule-collaboration/collaboration.api';
+import { collaborationApi } from '@/features/live-collaboration/api/scheduling.api';
+import { collaborationError } from '@/features/live-collaboration/lib/collaboration.utils';
 import { type CalendarEvent, eventTypes, eventStatuses } from './calendar.api';
 import { dateLabel, timeLabel } from './calendar-dates';
 

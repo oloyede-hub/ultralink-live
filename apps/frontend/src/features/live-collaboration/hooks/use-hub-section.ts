@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { getHubSection, type HubSectionName } from './hub.api';
+import { getHubSection, type HubSectionName } from '@/features/live-collaboration/api/hub.api';
 export function useHubSection(workspaceId: string, section: HubSectionName, page: number) {
   return useQuery({
     queryKey: ['collaboration-hub', workspaceId, section, page],

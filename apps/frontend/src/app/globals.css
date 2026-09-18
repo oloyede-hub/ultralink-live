@@ -186,7 +186,7 @@
 }
 
 @utility page-container {
-  @apply  w-full lg:px-10 px-6;
+  @apply w-full lg:px-10 px-6;
 }
 
 @utility page-section {
@@ -205,11 +205,10 @@
   @apply rounded-3xl border border-border bg-card;
 }
 
-
 /* This is for debugging */
 
 @utility border-debug {
-  @apply border-2 border-red-500
+  @apply border-2 border-red-500;
 }
 
 /* ==========================
@@ -232,7 +231,6 @@
          focus-visible:ring-primary/20;
 }
 
-
 @layer utilities {
   /* Hide scrollbar for Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
@@ -240,16 +238,16 @@
   }
   /* Hide scrollbar for IE, Edge and Firefox */
   .no-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
   }
 }
 
-
 @keyframes logo-breath {
-  0%,100% {
+  0%,
+  100% {
     transform: scale(1);
-    opacity: .95;
+    opacity: 0.95;
   }
 
   50% {
@@ -259,7 +257,8 @@
 }
 
 @keyframes ambient-breath {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1) rotate(0deg);
     opacity: 0.6;
   }
@@ -279,7 +278,6 @@
   }
 }
 
-
 @keyframes scan {
   from {
     transform: translateX(-120%);
@@ -288,4 +286,54 @@
   to {
     transform: translateX(600%);
   }
+}
+/* Clinical viewing surfaces share the application's semantic palette. */
+:root,
+.dark {
+  --live-background: color-mix(in oklab, var(--foreground) 92%, var(--primary));
+  --live-card: color-mix(in oklab, var(--foreground) 84%, var(--primary));
+  --live-muted: color-mix(in oklab, var(--foreground) 74%, var(--primary));
+  --live-text: var(--primary-foreground);
+  --live-subtle: color-mix(in oklab, var(--primary-foreground) 65%, var(--foreground));
+  --live-border: color-mix(in oklab, var(--primary-foreground) 18%, var(--foreground));
+  --live-paper: var(--card);
+  --live-paper-text: var(--card-foreground);
+  --live-paper-muted: var(--muted-foreground);
+  --live-paper-border: var(--border);
+  --live-paper-secondary: var(--secondary);
+  --live-paper-secondary-text: var(--secondary-foreground);
+  --live-paper-input: var(--input);
+  --live-paper-muted-bg: var(--muted);
+}
+.dark {
+  --live-background: var(--background);
+  --live-card: var(--card);
+  --live-muted: var(--muted);
+  --live-text: var(--foreground);
+  --live-subtle: var(--muted-foreground);
+  --live-border: var(--border);
+}
+.clinical-console {
+  --background: var(--live-background);
+  --card: var(--live-card);
+  --foreground: var(--live-text);
+  --card-foreground: var(--live-text);
+  --secondary: var(--live-muted);
+  --secondary-foreground: var(--live-text);
+  --muted: var(--live-muted);
+  --muted-foreground: var(--live-subtle);
+  --border: var(--live-border);
+  --input: var(--live-border);
+}
+.clinical-paper {
+  --background: var(--live-paper);
+  --card: var(--live-paper);
+  --foreground: var(--live-paper-text);
+  --card-foreground: var(--live-paper-text);
+  --muted-foreground: var(--live-paper-muted);
+  --border: var(--live-paper-border);
+  --secondary: var(--live-paper-secondary);
+  --secondary-foreground: var(--live-paper-secondary-text);
+  --muted: var(--live-paper-muted-bg);
+  --input: var(--live-paper-input);
 }

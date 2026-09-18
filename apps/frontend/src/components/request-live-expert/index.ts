@@ -1,3 +1,6 @@
 ﻿export { RequestLiveExpertFlow } from './request-live-expert-flow';
-export { liveExpertApi } from './request-live-expert.adapter';
-export type { ExpertProfile, LiveExpertRequest, RequestType } from './request-live-expert.types';
+export type {
+  ExpertProfile,
+  LiveExpertRequest,
+  RequestType,
+} from '@/features/live-collaboration/types/live-expert.types';

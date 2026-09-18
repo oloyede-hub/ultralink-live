@@ -1,12 +1,11 @@
 'use client';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { useCaseCollaborations } from '@/features/live-collaboration/hooks/use-case-collaborations';
 import { CalendarDays } from 'lucide-react';
 import { Card } from '@/components/shared/Card/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { collaborationApi, watDate, watTime } from './collaboration.api';
-import { useCollaborationUpdates } from './use-collaboration-updates';
+import { watDate, watTime } from '@/features/live-collaboration/lib/collaboration.utils';
 export function CaseCollaborations({
   workspaceId,
   caseId,
@@ -16,12 +15,7 @@ export function CaseCollaborations({
   caseId: string;
   canSchedule?: boolean;
 }) {
-  useCollaborationUpdates(workspaceId);
-  const query = useQuery({
-    queryKey: ['collaborations', workspaceId, 'case', caseId],
-    queryFn: () => collaborationApi.list(workspaceId, caseId),
-    refetchInterval: 15000,
-  });
+  const query = useCaseCollaborations(workspaceId, caseId);
   return (
     <Card variant="outline" className="space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">

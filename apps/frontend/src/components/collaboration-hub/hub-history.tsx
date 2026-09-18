@@ -12,9 +12,9 @@ import {
   TableRow,
   TableCell,
 } from '@/components/ui/table';
-import { watTime } from '@/components/schedule-collaboration/collaboration.api';
-import { hubDate, type HubItem } from './hub.api';
-import { useHubSection } from './use-hub-section';
+import { watTime } from '@/features/live-collaboration/lib/collaboration.utils';
+import { hubDate, type HubItem } from './hub.utils';
+import { useHubSection } from '@/features/live-collaboration/hooks/use-hub-section';
 import { HubSkeleton, HubPagination } from './hub-section';
 import { HubStatus, HubSessionCard } from './hub-session-card';
 import { HubItemActions } from './hub-item-actions';

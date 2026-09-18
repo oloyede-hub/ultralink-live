@@ -1,11 +1,20 @@
 import { useState, type ReactNode } from 'react';
 import type { Socket } from 'socket.io-client';
-import type { LocalSources, RemoteSource } from './media.types';
-import type { Annotation, FramePair, Point } from './annotation.types';
-import { useAnnotations } from './use-annotations';
+import type { LocalSources, RemoteSource } from '@/features/live-collaboration/types/media.types';
+import type {
+  Annotation,
+  FramePair,
+  Point,
+} from '@/features/live-collaboration/types/annotation.types';
+import { useAnnotations } from '@/features/live-collaboration/hooks/use-annotations';
 import { UltrasoundViewer } from './ultrasound-viewer';
 import { ClinicalCapturePanel } from './clinical-capture-panel';
-import { SavedCaptures } from './saved-captures';
+import { SessionPanel } from './session-panel';
+import { CapturePlaceholder } from './capture-placeholder';
+import { MeasurementPanel } from './measurement-panel';
+import type { LiveSessionRoom } from '@/features/live-collaboration/types/live-expert.types';
+import type { NetworkStats } from '@/features/live-collaboration/types/media.types';
+import type { Tool } from '@/features/live-collaboration/types/annotation.types';
 import { OperatorWorkspace } from './operator-workspace';
 import { ExpertWorkspace } from './expert-workspace';
 export function ClinicalWorkspace({
@@ -15,7 +24,9 @@ export function ClinicalWorkspace({
   remote,
   preflight,
   controls,
-  panel,
+  session,
+  userId,
+  network,
   socket,
   joined,
   workspaceId,
@@ -27,12 +38,16 @@ export function ClinicalWorkspace({
   remote: RemoteSource[];
   preflight: ReactNode;
   controls: ReactNode;
-  panel: ReactNode;
+  session: LiveSessionRoom;
+  userId: string;
+  network: NetworkStats;
   socket: Socket | null;
   joined: boolean;
   workspaceId: string;
   sessionId: string;
 }) {
+  const [tool, setTool] = useState<Tool>('pointer');
+  const [dimensions, setDimensions] = useState({ width: 1280, height: 720 });
   const annotations = useAnnotations(socket, joined);
   const [captureLocked, setCaptureLocked] = useState(false);
   const [frozen, setFrozen] = useState<FramePair | null>(null),
@@ -56,6 +71,12 @@ export function ClinicalWorkspace({
   }
   const viewer = (
     <UltrasoundViewer
+      showTools={expert}
+      tool={tool}
+      onTool={setTool}
+      onDimensions={setDimensions}
+      operator={operator}
+      canCapture={joined}
       stream={ultrasound}
       probe={probe}
       items={frozen ? frozenItems : annotations.items}
@@ -71,33 +92,45 @@ export function ClinicalWorkspace({
       onCommand={command}
     />
   );
+  const capture = frozen ? (
+    <ClinicalCapturePanel
+      key={frozen.requestId}
+      pair={frozen}
+      items={frozenItems}
+      workspaceId={workspaceId}
+      sessionId={sessionId}
+      enabled={joined}
+      onLock={() => setCaptureLocked(true)}
+    />
+  ) : (
+    <CapturePlaceholder />
+  );
   const clinicalPanel = (
-    <div className="space-y-3">
-      {frozen && (
-        <ClinicalCapturePanel
-          key={frozen.requestId}
-          pair={frozen}
-          items={frozenItems}
-          workspaceId={workspaceId}
-          sessionId={sessionId}
-          enabled={joined}
-          onLock={() => setCaptureLocked(true)}
-        />
-      )}
-      {expert && !frozen && (
-        <p className="rounded-lg bg-slate-800 p-3 text-xs text-slate-300">
-          Freeze or capture the ultrasound to add a clinical note and save key frames. Measurements
-          are uncalibrated pixels.
-        </p>
-      )}
-      {annotations.error && (
-        <p role="alert" className="text-xs text-red-300">
-          {annotations.error}
-        </p>
-      )}
-      {panel}
-      <SavedCaptures workspaceId={workspaceId} sessionId={sessionId} />
-    </div>
+    <SessionPanel
+      session={session}
+      workspaceId={workspaceId}
+      joined={joined}
+      network={network}
+      userId={userId}
+      expert={expert}
+      capture={capture}
+      measurements={
+        <>
+          <MeasurementPanel
+            items={frozen ? frozenItems : annotations.items}
+            width={frozen?.ultrasound.canvas.width || dimensions.width}
+            height={frozen?.ultrasound.canvas.height || dimensions.height}
+            onMeasure={() => setTool('measure')}
+            enabled={expert && joined && !!ultrasound && !captureLocked}
+          />
+          {annotations.error && (
+            <p role="alert" className="text-xs text-destructive">
+              {annotations.error}
+            </p>
+          )}
+        </>
+      }
+    />
   );
   return operator ? (
     <OperatorWorkspace
@@ -106,11 +139,25 @@ export function ClinicalWorkspace({
       viewer={viewer}
       preflight={preflight}
       controls={controls}
-      panel={clinicalPanel}
+      panel={
+        <div className="space-y-2">
+          {clinicalPanel}
+          {frozen && capture}
+        </div>
+      }
     />
   ) : (
     <>
-      <div className="mb-3 max-w-sm">{preflight}</div>
+      <div className="px-2 pt-2">
+        {preflight && (
+          <details className="rounded-lg border border-border bg-card p-3">
+            <summary className="cursor-pointer text-sm font-medium">
+              Prepare your camera and microphone to join
+            </summary>
+            <div className="mt-3 max-w-sm">{preflight}</div>
+          </details>
+        )}
+      </div>
       <ExpertWorkspace
         sources={sources}
         remote={remote}

@@ -4,7 +4,7 @@ const ts = require('typescript');
 const fs = require('node:fs');
 const path = require('node:path');
 const file = fs.readFileSync(
-  path.join(__dirname, '../src/components/live-collaboration/livekit-tracks.ts'),
+  path.join(__dirname, '../src/features/live-collaboration/lib/livekit-tracks.ts'),
   'utf8',
 );
 const transpiled = ts.transpileModule(file, {

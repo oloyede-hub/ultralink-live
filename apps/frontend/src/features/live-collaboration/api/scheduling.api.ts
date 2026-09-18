@@ -1,29 +1,5 @@
-﻿import { api } from '@/lib/axios';
-import { isAxiosError } from 'axios';
-import type { ExpertProfile } from '@/components/request-live-expert/request-live-expert.types';
-export interface SchedulingExpert extends ExpertProfile {
-  assigned: boolean;
-}
-export interface Collaboration {
-  id: string;
-  caseId: string;
-  workspaceId: string;
-  caseTitle: string;
-  caseReference: string;
-  requesterUserId: string;
-  requesterName: string;
-  expert: ExpertProfile;
-  startsAt: string;
-  endsAt: string;
-  message: string;
-  timezone: string;
-  status: 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired';
-  canJoin: boolean;
-  canCancel: boolean;
-  createdAt: string;
-  sessionId: string | null;
-  sessionStatus?: string;
-}
+import { api } from '@/lib/axios';
+import type { Collaboration, SchedulingExpert } from '../types/scheduling.types';
 export const collaborationApi = {
   experts: (w: string, c: string) =>
     api
@@ -70,30 +46,3 @@ export const collaborationApi = {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
 };
-export function collaborationError(error: unknown) {
-  const message = isAxiosError<{ message?: string | string[] }>(error)
-    ? error.response?.data.message
-    : undefined;
-  return Array.isArray(message)
-    ? message.join(' ')
-    : typeof message === 'string'
-      ? message
-      : 'Unable to complete this action. Please try again.';
-}
-export const watDay = (date = new Date()) =>
-  new Date(date.getTime() + 3600_000).toISOString().slice(0, 10);
-export const watDate = (date: string) =>
-  new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Africa/Lagos',
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date(date));
-export const watTime = (date: string) =>
-  new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Africa/Lagos',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  }).format(new Date(date));

@@ -1,9 +1,6 @@
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import QRCode from 'qrcode';
 import { Button } from '@/components/ui/button';
-import { api } from '@/lib/axios';
+import { usePhonePairing } from '@/features/live-collaboration/hooks/use-phone-pairing';
 export function PhoneCameraPairing({
   workspaceId,
   sessionId,
@@ -13,31 +10,7 @@ export function PhoneCameraPairing({
   sessionId: string;
   onReady?: (ready: boolean) => void;
 }) {
-  const [qr, setQr] = useState(''),
-    [expires, setExpires] = useState('');
-  const root = '/workspaces/' + workspaceId + '/live-sessions/' + sessionId + '/media/phone';
-  const status = useQuery({
-    queryKey: ['phone-pairing', workspaceId, sessionId],
-    queryFn: () => api.get<{ paired: boolean }>(root).then((r) => r.data),
-    refetchInterval: 15000,
-  });
-  useEffect(() => onReady?.(Boolean(status.data?.paired)), [status.data?.paired, onReady]);
-  const create = useMutation({
-    mutationFn: async () => {
-      const { data } = await api.post<{ token: string; expiresAt: string }>(root);
-      const link = window.location.origin + '/live-camera#' + data.token;
-      setQr(await QRCode.toDataURL(link));
-      setExpires(data.expiresAt);
-    },
-    onSuccess: () => void status.refetch(),
-  });
-  const revoke = useMutation({
-    mutationFn: () => api.delete(root),
-    onSuccess: () => {
-      setQr('');
-      void status.refetch();
-    },
-  });
+  const { qr, expires, status, create, revoke } = usePhonePairing(workspaceId, sessionId, onReady);
   return (
     <div className="space-y-2 rounded-lg border p-3">
       <p className="text-xs font-semibold">Use a phone as the probe camera</p>

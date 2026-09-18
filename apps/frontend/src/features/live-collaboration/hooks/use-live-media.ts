@@ -1,10 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
-import { api } from '@/lib/axios';
-import { collaborationError } from '@/components/schedule-collaboration/collaboration.api';
-import { LiveKitMedia, type LiveKitGrant } from './livekit-media';
-import type { LocalSources, MediaState, NetworkStats, RemoteSource } from './media.types';
+import { liveSessionApi } from '../api/live-session.api';
+import { collaborationError } from '@/features/live-collaboration/lib/collaboration.utils';
+import { LiveKitMedia, type LiveKitGrant } from '@/features/live-collaboration/lib/livekit-media';
+import type {
+  LocalSources,
+  MediaState,
+  NetworkStats,
+  RemoteSource,
+} from '@/features/live-collaboration/types/media.types';
 export function useLiveMedia(
   socket: Socket | null,
   workspaceId: string,
@@ -38,13 +43,7 @@ export function useLiveMedia(
         })) as LiveKitGrant & { ok: boolean; message?: string };
         if (!control.ok) throw new Error(control.message || 'Unable to join session controls.');
         if (stopped || transport.current) return;
-        const data = auxiliary
-          ? control
-          : (
-              await api.get<LiveKitGrant>(
-                '/workspaces/' + workspaceId + '/live-sessions/' + sessionId + '/media/token',
-              )
-            ).data;
+        const data = auxiliary ? control : await liveSessionApi.token(workspaceId, sessionId);
         if (stopped) return;
         if (transport.current) return;
         const next = new LiveKitMedia(setRemote, setState, setNetwork, setError);

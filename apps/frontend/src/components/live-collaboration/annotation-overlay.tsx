@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import type { Annotation, Point } from './annotation.types';
-import { pixelDistance } from './annotation.types';
+import type { Annotation, Point } from '@/features/live-collaboration/types/annotation.types';
+import { pixelDistance } from '@/features/live-collaboration/types/annotation.types';
 export function AnnotationOverlay({
   items,
   pointer,
@@ -22,7 +22,7 @@ export function AnnotationOverlay({
     >
       <defs>
         <marker id={arrowId} markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-          <path d="M0,0 L0,6 L7,3 z" fill="#4ade80" />
+          <path d="M0,0 L0,6 L7,3 z" fill="var(--destructive)" />
         </marker>
       </defs>
       {items.map((item) => {
@@ -33,7 +33,11 @@ export function AnnotationOverlay({
           y = a.y * height,
           x2 = b.x * width,
           y2 = b.y * height;
-        const shared = { stroke: '#4ade80', strokeWidth: 2 * scale, fill: 'none' };
+        const shared = {
+          stroke: item.type === 'arrow' ? 'var(--destructive)' : 'var(--success)',
+          strokeWidth: 2 * scale,
+          fill: 'none',
+        };
         return (
           <g key={item.id}>
             {item.type === 'draw' && (
@@ -66,6 +70,7 @@ export function AnnotationOverlay({
                 y1={y}
                 x2={x2}
                 y2={y2}
+                strokeDasharray={item.type === 'measure' ? String(4 * scale) : undefined}
                 markerEnd={item.type === 'arrow' ? 'url(#' + arrowId + ')' : undefined}
                 {...shared}
               />
@@ -74,8 +79,8 @@ export function AnnotationOverlay({
               <text
                 x={x}
                 y={Math.max(20 * scale, y - 8 * scale)}
-                fill="#4ade80"
-                stroke="#020617"
+                fill="var(--success)"
+                stroke="var(--live-background)"
                 strokeWidth={3 * scale}
                 paintOrder="stroke"
                 fontSize={15 * scale}
@@ -93,8 +98,8 @@ export function AnnotationOverlay({
           cx={pointer.x * width}
           cy={pointer.y * height}
           r={8 * scale}
-          fill="#3b82f6"
-          stroke="white"
+          fill="var(--primary)"
+          stroke="var(--primary-foreground)"
           strokeWidth={2 * scale}
         />
       )}

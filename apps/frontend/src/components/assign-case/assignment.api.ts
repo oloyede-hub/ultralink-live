@@ -1,5 +1,5 @@
 import { api } from '@/lib/axios';
-import type { ExpertProfile } from '@/components/request-live-expert/request-live-expert.types';
+import type { ExpertProfile } from '@/features/live-collaboration/types/live-expert.types';
 
 export interface AssignmentExpert extends ExpertProfile {
   hospital: string | null;

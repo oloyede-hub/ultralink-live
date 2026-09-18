@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { LocalSources, MediaKind } from './media.types';
+import type { LocalSources, MediaKind } from '@/features/live-collaboration/types/media.types';
 export function useMediaDevices() {
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]),
     [sources, setSources] = useState<LocalSources>({});

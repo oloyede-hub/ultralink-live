@@ -1,13 +1,24 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import type { Annotation, FramePair, Point, Tool } from './annotation.types';
-import { normalizedPoint } from './annotation.types';
+import type {
+  Annotation,
+  FramePair,
+  Point,
+  Tool,
+} from '@/features/live-collaboration/types/annotation.types';
+import { normalizedPoint } from '@/features/live-collaboration/types/annotation.types';
 import { AnnotationOverlay } from './annotation-overlay';
 import { AnnotationToolbar } from './annotation-toolbar';
 import { CapturedFrame } from './captured-frame';
-import { captureFrame } from './capture-frame';
+import { captureFrame } from '@/features/live-collaboration/lib/capture-frame';
 import { Button } from '@/components/ui/button';
 export function UltrasoundViewer({
+  showTools = false,
+  tool,
+  onTool,
+  onDimensions,
+  operator = false,
+  canCapture = false,
   stream,
   probe,
   items,
@@ -18,6 +29,12 @@ export function UltrasoundViewer({
   onCapture,
   onCommand,
 }: {
+  showTools?: boolean;
+  tool: Tool;
+  onTool: (tool: Tool) => void;
+  onDimensions: (size: { width: number; height: number }) => void;
+  operator?: boolean;
+  canCapture?: boolean;
   stream?: MediaStream;
   probe?: MediaStream;
   items: Annotation[];
@@ -31,8 +48,7 @@ export function UltrasoundViewer({
   const video = useRef<HTMLVideoElement>(null),
     probeVideo = useRef<HTMLVideoElement>(null);
   const [dimensions, setDimensions] = useState({ width: 1280, height: 720 });
-  const [tool, setTool] = useState<Tool>('pointer'),
-    [text, setText] = useState('');
+  const [text, setText] = useState('');
   const [draft, setDraft] = useState<Annotation | null>(null),
     [error, setError] = useState('');
   const [playRequired, setPlayRequired] = useState(false);
@@ -75,14 +91,15 @@ export function UltrasoundViewer({
     ? { width: frozen.ultrasound.canvas.width, height: frozen.ultrasound.canvas.height }
     : dimensions;
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-700 bg-black text-slate-100">
-      <div className="flex items-center justify-between gap-2 bg-slate-900 px-3 py-2 text-xs">
-        <strong>Ultrasound Feed</strong>
-        <span>
-          {frozen ? 'Frozen browser frame' : stream ? 'Live video' : 'Waiting for ultrasound'}
-        </span>
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-background text-foreground">
+      <div className="flex items-center justify-between gap-2 bg-card px-3 py-2 text-xs">
+        <strong>Ultrasound Feed{operator ? '' : ' (Operator)'}</strong>
+        <span>{frozen ? 'Frozen frame' : stream ? 'LIVE' : 'No signal'}</span>
       </div>
-      <div className="relative w-full" style={{ aspectRatio: size.width + '/' + size.height }}>
+      <div
+        className="relative my-auto w-full"
+        style={{ aspectRatio: size.width + '/' + size.height }}
+      >
         <video
           ref={video}
           autoPlay
@@ -90,13 +107,16 @@ export function UltrasoundViewer({
           muted
           className={'h-full w-full ' + (frozen ? 'invisible absolute' : '')}
           onLoadedMetadata={() => {
-            if (video.current?.videoWidth)
-              setDimensions({ width: video.current.videoWidth, height: video.current.videoHeight });
+            if (video.current?.videoWidth) {
+              const size = { width: video.current.videoWidth, height: video.current.videoHeight };
+              setDimensions(size);
+              onDimensions(size);
+            }
           }}
         />
         {frozen && <CapturedFrame frame={frozen.ultrasound} />}
         {!stream && !frozen && (
-          <p className="absolute inset-0 grid place-items-center text-sm text-slate-400">
+          <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">
             No ultrasound signal
           </p>
         )}
@@ -164,21 +184,31 @@ export function UltrasoundViewer({
         )}
       </div>
       <video ref={probeVideo} autoPlay muted playsInline className="hidden" aria-hidden="true" />
-      {canAnnotate && (
+      {operator && canCapture && (
+        <div className="flex gap-2 border-t border-border bg-card p-2">
+          <Button size="xs" variant="secondary" disabled={!stream} onClick={freeze}>
+            {frozen ? 'Resume feed' : 'Snapshot'}
+          </Button>
+          <span className="self-center text-xs text-muted-foreground">
+            {frozen ? 'Captured frame ready to save' : 'Capture a key frame for this case'}
+          </span>
+        </div>
+      )}
+      {showTools && (
         <AnnotationToolbar
           tool={tool}
-          onTool={setTool}
+          onTool={onTool}
           text={text}
           onText={setText}
           frozen={Boolean(frozen)}
           onFreeze={freeze}
           onUndo={() => onCommand('undo')}
           onClear={() => onCommand('clear')}
-          disabled={!stream || locked}
+          disabled={!canAnnotate || !stream || locked}
         />
       )}
       {error && (
-        <p role="alert" className="p-3 text-sm text-red-300">
+        <p role="alert" className="p-3 text-sm text-destructive">
           {error}
         </p>
       )}

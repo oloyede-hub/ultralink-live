@@ -10,7 +10,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { SPECIALTIES } from '@/constants/specialties';
-import type { ExpertProfile } from '@/components/request-live-expert/request-live-expert.types';
+import type { ExpertProfile } from '@/features/live-collaboration/types/live-expert.types';
 import type { AssignmentExpert } from './assignment.api';
 
 export const specialtyLabel = (value: string) =>

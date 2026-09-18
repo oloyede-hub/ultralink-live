@@ -1,5 +1,5 @@
 ﻿import { api } from '@/lib/axios';
-import type { Annotation } from '@/components/live-collaboration/annotation.types';
+import type { Annotation } from '@/features/live-collaboration/types/annotation.types';
 import type { CaseValues } from './schema';
 
 export interface SavedAttachment {

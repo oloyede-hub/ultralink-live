@@ -17,7 +17,7 @@ const url = process.env.LIVEKIT_URL;
 if (!url || !process.env.LIVEKIT_API_KEY || !process.env.LIVEKIT_API_SECRET) throw Error('Configure backend LiveKit credentials first.');
 const cloud = new RoomServiceClient(url.replace(/^ws/, 'http'), process.env.LIVEKIT_API_KEY, process.env.LIVEKIT_API_SECRET, { requestTimeout: 10 });
 const bundle = ['livekit-tracks', 'livekit-media'].map(name => {
-  const compiled = ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src/components/live-collaboration/' + name + '.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const compiled = ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src/features/live-collaboration/lib/' + name + '.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   return '(function(){const exports={}; const require=n=>n==="livekit-client"?window.LivekitClient:window.modules[n];\n' + compiled + '\nwindow.modules["./' + name + '"]=exports;})();';
 }).join('\n');
 const sdk = path.join(path.dirname(require.resolve('livekit-client')), 'livekit-client.umd.js');

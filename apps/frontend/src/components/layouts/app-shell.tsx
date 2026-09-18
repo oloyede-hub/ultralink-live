@@ -2,6 +2,7 @@
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 
 import * as React from 'react';
+import { usePathname } from 'next/navigation';
 
 import { cn } from '@/lib/utils';
 import AppSidebar from './app-sidebar';
@@ -15,6 +16,8 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
   const [isCollapsed, setIsCollapsed] = React.useState<boolean>(false);
   const [isMobileOpen, setIsMobileOpen] = React.useState<boolean>(false);
 
+  const clinicalRoom = usePathname().startsWith('/dashboard/live-sessions/');
+
   const toggleSidebar = (): void => {
     if (window.innerWidth < 1024) {
       setIsMobileOpen((prev) => !prev);
@@ -22,6 +25,8 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
       setIsCollapsed((prev) => !prev);
     }
   };
+
+  if (clinicalRoom) return <main className="min-h-dvh bg-background">{children}</main>;
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background">

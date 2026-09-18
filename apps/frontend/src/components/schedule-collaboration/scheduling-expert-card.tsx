@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Card } from '@/components/shared/Card/card';
 import { SPECIALTIES } from '@/constants/specialties';
-import type { ExpertProfile } from '@/components/request-live-expert/request-live-expert.types';
+import type { ExpertProfile } from '@/features/live-collaboration/types/live-expert.types';
 export function expertDescription(expert: ExpertProfile) {
   return [
     (expert.profession || expert.title).replaceAll('-', ' '),

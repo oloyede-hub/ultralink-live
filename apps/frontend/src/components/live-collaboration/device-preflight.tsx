@@ -1,16 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { CheckCircle2, Headphones } from 'lucide-react';
+import { Headphones, Wifi } from 'lucide-react';
 import { Card } from '@/components/shared/Card/card';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Label } from '@/components/ui/label';
-import type { useMediaDevices } from './use-media-devices';
+import { DeviceSourceRow } from './device-source-row';
+import type { useMediaDevices } from '@/features/live-collaboration/hooks/use-media-devices';
 export function DevicePreflight({
   devices,
   operator,
@@ -70,7 +63,7 @@ export function DevicePreflight({
     ? (['ultrasound', 'probe', 'camera', 'audio'] as const)
     : (['camera', 'audio'] as const);
   return (
-    <Card variant="outline" className="space-y-4 p-4">
+    <Card variant="outline" className="space-y-3 p-3">
       <div>
         <h2 className="text-base font-semibold">
           {settings ? 'Device settings' : 'Prepare for Live Session'}
@@ -81,74 +74,19 @@ export function DevicePreflight({
             : 'Check your devices before joining.'}
         </p>
       </div>
-      {kinds.map((kind) => (
-        <div key={kind} className="space-y-2 border-b pb-3">
-          <Label htmlFor={'device-' + kind} className="flex items-center gap-2">
-            {devices.sources[kind] && <CheckCircle2 className="size-4 text-success" />}
-            {kind === 'audio'
-              ? 'Microphone'
-              : kind === 'ultrasound'
-                ? 'Ultrasound feed'
-                : kind === 'probe'
-                  ? 'Probe camera'
-                  : 'Your camera (optional)'}
-          </Label>
-          <Select
-            disabled={Boolean(devices.pending)}
-            value={devices.sources[kind]?.getTracks()[0]?.getSettings().deviceId || ''}
-            onValueChange={(id) => void devices.select(kind, id)}
-          >
-            <SelectTrigger id={'device-' + kind}>
-              <SelectValue placeholder="Choose source" />
-            </SelectTrigger>
-            <SelectContent>
-              {devices.devices
-                .filter(
-                  (device) => device.kind === (kind === 'audio' ? 'audioinput' : 'videoinput'),
-                )
-                .map((device, index) => (
-                  <SelectItem key={device.deviceId || index} value={device.deviceId || 'default'}>
-                    {device.label || 'Device ' + (index + 1)}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-          {!devices.devices.some(
-            (device) => device.kind === (kind === 'audio' ? 'audioinput' : 'videoinput'),
-          ) && (
-            <Button variant="outline" size="sm" onClick={() => void devices.select(kind)}>
-              Enable {kind === 'audio' ? 'microphone' : 'camera'} access
-            </Button>
-          )}
-          {devices.sources[kind] && (
-            <p className="text-[10px] text-muted-foreground">
-              {kind === 'audio'
-                ? 'Microphone connected'
-                : (() => {
-                    const settings = devices.sources[kind]!.getVideoTracks()[0].getSettings();
-                    return [
-                      settings.width && settings.height
-                        ? settings.width + ' x ' + settings.height
-                        : null,
-                      settings.frameRate ? Math.round(settings.frameRate) + ' FPS' : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' - ');
-                  })()}
-            </p>
-          )}
-          {kind === 'audio' && (
-            <meter
-              min={0}
-              max={100}
-              value={level}
-              aria-label="Microphone input level"
-              className="w-full"
-            />
-          )}
-        </div>
-      ))}
-      {phone}
+      <div>
+        {kinds.map((kind) => (
+          <DeviceSourceRow key={kind} devices={devices} kind={kind} level={level} />
+        ))}
+      </div>
+      {phone && (
+        <details className="text-xs">
+          <summary className="cursor-pointer py-2 font-medium">
+            Use a phone camera{phoneReady ? ' (Connected)' : ''}
+          </summary>
+          <div className="pt-2">{phone}</div>
+        </details>
+      )}
       <Button
         variant="outline"
         size="sm"
@@ -157,7 +95,8 @@ export function DevicePreflight({
       >
         {speaker ? 'Play speaker test again' : 'Test speaker'}
       </Button>
-      <p className="text-xs">
+      <p className="flex items-center gap-2 text-xs">
+        <Wifi className="size-4 text-muted-foreground" />
         Network:{' '}
         <span className={connected ? 'text-success' : 'text-destructive'}>
           {connected ? 'Signaling connected' : 'Disconnected'}

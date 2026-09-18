@@ -26,6 +26,13 @@ function fixture(url) {
     const item = section === 'active' ? { ...base, kind: 'session', status: 'ACTIVE' } : section === 'upcoming' ? { ...base, id: 'test-appointment', kind: 'scheduled', status: 'ACCEPTED', startsAt: new Date(Date.now() + 3600000).toISOString(), sessionId: null, canJoin: false } : section === 'requests' ? { ...base, id: 'test-request', kind: 'request', status: 'PENDING', canJoin: false, incoming: role === 'EXPERT', canRespond: role === 'EXPERT' } : { ...base, id: 'test-ended', kind: 'session', status: 'ENDED', endsAt: new Date().toISOString(), canJoin: false };
     return { items: empty ? [] : [item], total: empty ? 0 : 1, page: 1, pageSize: section === 'recent' ? 6 : 3 };
   }
+  const expert={id:'test-expert',userId:'expert-user',name:'Dr. Test Expert',title:'Radiologist',profession:'Radiologist',specialty:'Abdominal Imaging',online:true,assigned:true};
+  const startsAt=new Date(Date.now()+7200000).toISOString();
+  if(p.endsWith('/cases/'+caseId)) return {id:caseId,workspaceId,title:'Ultrasound test case',reference:'UL-TEST',status:'OPEN',priority:'urgent',modality:'ultrasound',attachments:[],patientReference:'TEST-ONLY'};
+  if(p.endsWith('/available-experts') || p.endsWith('/collaboration-experts')) return [expert];
+  if(p.endsWith('/collaboration-slots')) return [{startsAt,available:true}];
+  if(p.endsWith('/live-expert-requests') || p.endsWith('/live-expert-requests/test-request')) return {id:'test-request',caseId,workspaceId,expert,status:'pending',expiresAt:new Date(Date.now()+600000).toISOString(),caseTitle:'Ultrasound test case',caseReference:'UL-TEST',createdAt:new Date().toISOString()};
+  if(p.endsWith('/collaborations') || p.endsWith('/collaborations/test-schedule')) return {id:'test-schedule',caseId,workspaceId,expert,status:'pending',startsAt,endsAt:new Date(Date.now()+9000000).toISOString(),caseTitle:'Ultrasound test case',caseReference:'UL-TEST',requesterUserId:'test-user',requesterName:'Test Operator',canCancel:true,canJoin:false,createdAt:new Date().toISOString(),message:'',timezone:'Africa/Lagos'};
   if (p.endsWith('/cases')) return { items: [{ id: caseId, title: 'Ultrasound test case', reference: 'UL-TEST', status: 'OPEN' }], total: 1, page: 1, pageSize: 10 };
   return {};
 }
@@ -67,7 +74,14 @@ async function run() {
     const screenshot = await call('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(os.tmpdir(), 'ultralink-hub-desktop.png'), Buffer.from(screenshot.data, 'base64'));
     await click('Request Live Expert'); await until('document.body.innerText.includes("Choose a clinical case")'); await until('document.body.innerText.includes("Ultrasound test case")');
     await evaluate('Array.from(document.querySelectorAll("button")).find(e=>e.textContent.includes("Ultrasound test case"))?.click()'); await until('location.pathname.endsWith("/request-live-expert")');
+    await until('!!document.getElementById("live-expertise")');
+    const press=async expression=>{const point=await evaluate('(()=>{const e='+expression+';e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});};
+    await press('document.getElementById("live-expertise")');await until('!!document.querySelector("[role=option]")');await press('Array.from(document.querySelectorAll("[role=option]")).find(e=>e.textContent==="Abdominal Imaging")');
+    await click('Find Available Experts');await until('document.body.innerText.includes("Dr. Test Expert")');await click('Request');await until('document.body.innerText.includes("Confirm Request")');await click('Send Request');await until('document.body.innerText.includes("Request sent")');
     await navigate(); await click('Schedule Collaboration'); await until('document.body.innerText.includes("Ultrasound test case")'); await evaluate('Array.from(document.querySelectorAll("button")).find(e=>e.textContent.includes("Ultrasound test case"))?.click()'); await until('location.pathname.endsWith("/schedule-collaboration")');
+    await until('document.body.innerText.includes("Use an assigned expert")');await click('Continue');await until('document.body.innerText.includes("Available times (WAT)")');
+    await until('Array.from(document.querySelectorAll("fieldset")).some(e=>e.textContent.includes("Available times") && e.querySelector("button:not(:disabled)"))');
+    await evaluate('Array.from(document.querySelectorAll("fieldset")).find(e=>e.textContent.includes("Available times")).querySelector("button:not(:disabled)").click()');await click('Continue');await until('document.body.innerText.includes("Review Collaboration")');await click('Request Session');await until('document.body.innerText.includes("Request Sent")');
     role = 'EXPERT'; await navigate(); await until('document.body.innerText.includes("Incoming Requests")');
     assert.equal(await evaluate('Array.from(document.querySelectorAll("button")).some(e=>e.textContent.trim()==="Request Live Expert")'), false);
     assert.equal(await evaluate('Array.from(document.querySelectorAll("button")).some(e=>e.textContent.trim()==="Accept")'), true);
@@ -81,7 +95,7 @@ async function run() {
     assert.equal(await evaluate('document.body.innerText.includes("UL-TEST")'), true, 'Other sections survive a failed request');
     failUpcoming = false; empty = true; await navigate(); await until('document.body.innerText.includes("No active collaborations")');
     assert.equal(calls.some(request => /\/media\/token|\/join$/.test(request.path)), false, 'Viewing the hub never starts media or joins a session');
-    console.log('Passed hub browser checks: desktop/mobile layout, active navigation, case-picker routing, expert actions, mobile keyboard navigation, empty/error states and no automatic media connection.');
+    console.log('Passed hub browser checks: desktop/mobile layout, active navigation, case-picker routing, live-request submission, scheduling submission, expert actions, mobile keyboard navigation, empty/error states and no automatic media connection.');
   } finally {
     if (call && ws?.readyState === WebSocket.OPEN) await call('Browser.close').catch(() => {});
     ws?.close(); chrome?.kill(); await pause(500);

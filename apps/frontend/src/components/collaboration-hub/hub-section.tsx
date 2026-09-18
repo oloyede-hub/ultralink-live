@@ -3,8 +3,8 @@ import { Card } from '@/components/shared/Card/card';
 import { EmptyState } from '@/components/shared/EmptyState/empty-state';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import type { HubPage, HubSectionName } from './hub.api';
-import { useHubSection } from './use-hub-section';
+import type { HubPage, HubSectionName } from './hub.utils';
+import { useHubSection } from '@/features/live-collaboration/hooks/use-hub-section';
 import { HubSessionCard } from './hub-session-card';
 export function HubSkeleton({ rows = 2 }: { rows?: number }) {
   return (

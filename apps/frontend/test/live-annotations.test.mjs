@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 const root = new URL('../src/components/live-collaboration/', import.meta.url);
 const loaded = { exports: {} };
-vm.runInNewContext(ts.transpileModule(readFileSync(new URL('annotation.types.ts', root), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: loaded.exports });
+vm.runInNewContext(ts.transpileModule(readFileSync(new URL('../src/features/live-collaboration/types/annotation.types.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: loaded.exports });
 const { normalizedPoint, pixelDistance } = loaded.exports;
 test('pointer maps consistently between differently sized image viewers', () => {
   const a = normalizedPoint(330, 170, { left: 10, top: 10, width: 640, height: 320 });

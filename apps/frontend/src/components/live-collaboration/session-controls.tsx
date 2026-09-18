@@ -8,7 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import type { LocalSources } from './media.types';
+import type { LocalSources } from '@/features/live-collaboration/types/media.types';
 export function SessionControls({
   sources,
   deviceSettings,
@@ -17,6 +17,7 @@ export function SessionControls({
   muted,
   onMute,
   pending,
+  enabled = true,
 }: {
   sources: LocalSources;
   deviceSettings?: ReactNode;
@@ -25,6 +26,7 @@ export function SessionControls({
   muted: boolean;
   onMute: () => void;
   pending: boolean;
+  enabled?: boolean;
 }) {
   const [mic, setMic] = useState(true),
     [camera, setCamera] = useState(true),
@@ -42,8 +44,14 @@ export function SessionControls({
     setCamera(!camera);
   };
   return (
-    <div className="flex flex-wrap gap-2 rounded-lg border border-slate-700 bg-slate-900 p-3">
-      <Button size="sm" variant="outline" leftIcon={mic ? <Mic /> : <MicOff />} onClick={toggleMic}>
+    <div className="flex flex-wrap gap-2 rounded-lg border border-border bg-card p-3">
+      <Button
+        size="sm"
+        variant="outline"
+        leftIcon={mic ? <Mic /> : <MicOff />}
+        onClick={toggleMic}
+        disabled={!sources.audio}
+      >
         {' '}
         {mic ? 'Mute' : 'Unmute'}
       </Button>
@@ -67,7 +75,12 @@ export function SessionControls({
       </Button>
       {deviceSettings}
       {canEnd && (
-        <Button size="sm" variant="destructive" onClick={() => setConfirm(true)}>
+        <Button
+          size="sm"
+          variant="destructive"
+          onClick={() => setConfirm(true)}
+          disabled={!enabled || pending}
+        >
           End Session
         </Button>
       )}

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { LiveSessionMessage } from './request-live-expert.types';
+import type { LiveSessionMessage } from '@/features/live-collaboration/types/live-expert.types';
 import { useSocket } from '@/providers/SocketProvider';
 
 export function useLiveUpdates(workspaceId?: string) {

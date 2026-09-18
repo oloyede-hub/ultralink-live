@@ -14,22 +14,22 @@ import {
 } from 'class-validator';
 
 export class CaseExpertDto {
-  @IsUUID() expertId: string;
-  @IsIn(['expert-reviewer', 'consulting-expert']) role: string;
+  @IsUUID() expertId!: string;
+  @IsIn(['expert-reviewer', 'consulting-expert']) role!: string;
   @IsOptional() @IsString() @MaxLength(500) message?: string;
 }
 export class AssignExpertsDto {
-  @IsUUID() requestId: string;
+  @IsUUID() requestId!: string;
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(20)
   @ArrayUnique((entry: CaseExpertDto) => entry.expertId)
   @ValidateNested({ each: true })
   @Type(() => CaseExpertDto)
-  experts: CaseExpertDto[];
+  experts!: CaseExpertDto[];
 }
 export class AssignmentResponseDto {
-  @IsIn(['ACCEPTED', 'DECLINED']) status: 'ACCEPTED' | 'DECLINED';
+  @IsIn(['ACCEPTED', 'DECLINED']) status!: 'ACCEPTED' | 'DECLINED';
 }
 export class CaseMessageDto {
   @Transform(({ value }: { value: unknown }) =>
@@ -38,5 +38,5 @@ export class CaseMessageDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
-  content: string;
+  content!: string;
 }

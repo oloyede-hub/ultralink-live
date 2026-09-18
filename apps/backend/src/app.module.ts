@@ -17,9 +17,11 @@ import { WorkspaceModule } from './workspace/workspace.module';
 import { ProfileModule } from './profile';
 import { RealtimeModule } from './realtime/realtime.module';
 import { WorkspaceMessageModule } from './workspace-message/workspace-message.module';
+import { StorageModule } from './storage/storage.module';
 
 @Module({
   imports: [
+    StorageModule,
     PrismaModule,
     SecurityModule,
     AuthModule,

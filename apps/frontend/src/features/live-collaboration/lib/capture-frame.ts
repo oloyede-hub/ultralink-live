@@ -1,4 +1,4 @@
-import type { CapturedFrame } from './annotation.types';
+import type { CapturedFrame } from '@/features/live-collaboration/types/annotation.types';
 export function captureFrame(video: HTMLVideoElement | null): CapturedFrame {
   if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight)
     throw new Error('Wait for a live video frame before capturing.');

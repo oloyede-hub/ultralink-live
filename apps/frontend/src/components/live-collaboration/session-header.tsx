@@ -1,62 +1,69 @@
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { CheckCircle2, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { LiveSessionRoom } from '@/components/request-live-expert/request-live-expert.types';
+import { Badge } from '@/components/ui/badge';
+import type { LiveSessionRoom } from '@/features/live-collaboration/types/live-expert.types';
+import { SessionNavigation } from './session-navigation';
+import { useSessionClock } from './use-session-clock';
 export function SessionHeader({
   session,
   workspaceId,
   status,
   onLeave,
+  settings,
 }: {
   session: LiveSessionRoom;
   workspaceId: string;
   status: string;
   onLeave: () => void;
+  settings?: ReactNode;
 }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const seconds = session.startedAt
-    ? Math.max(
-        0,
-        Math.floor(
-          ((session.endedAt ? new Date(session.endedAt).getTime() : now) -
-            new Date(session.startedAt).getTime()) /
-            1000,
-        ),
-      )
-    : 0;
+  const duration = useSessionClock(session.startedAt, session.endedAt);
+  const healthy = ['LIVE', 'READY TO JOIN'].includes(status);
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700 bg-slate-900 p-3 text-slate-100">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">Live Collaboration</h1>
-        <span className="rounded-md bg-emerald-500/15 px-2 py-1 text-xs text-emerald-300">
-          {status}
-        </span>
-        <span className="text-xs tabular-nums">
-          {Math.floor(seconds / 3600)
-            .toString()
-            .padStart(2, '0')}
-          :{Math.floor(seconds / 60) % 60 < 10 ? '0' : ''}
-          {Math.floor(seconds / 60) % 60}:{String(seconds % 60).padStart(2, '0')}
-        </span>
+    <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-border bg-card px-3 py-2 text-foreground">
+      <div className="flex items-center gap-2">
+        <SessionNavigation />
+        <h1 className="text-base font-semibold sm:text-lg">Live Collaboration</h1>
+        <Badge size="sm" variant={healthy ? 'success' : 'ghost'}>
+          {healthy && <CheckCircle2 className="size-3" />}
+          {status === 'READY TO JOIN' ? 'Ready to join' : status}
+        </Badge>
+        {session.startedAt && (
+          <span className="rounded-md bg-secondary px-2 py-1 text-xs tabular-nums">{duration}</span>
+        )}
       </div>
-      <div className="min-w-0 text-xs">
-        <p>
-          {session.reference} - {session.priority}
+      <div className="min-w-0 flex-1 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold">Case: {session.reference}</span>
+          {session.priority && (
+            <Badge
+              size="sm"
+              variant={
+                ['HIGH', 'EMERGENCY'].includes(session.priority) ? 'destructive' : 'secondary'
+              }
+            >
+              {session.priority === 'HIGH' ? 'Urgent' : session.priority.toLowerCase()}
+            </Badge>
+          )}
+        </div>
+        <p className="mt-1 max-w-80 truncate text-muted-foreground" title={session.title}>
+          {session.title}
         </p>
-        <p className="max-w-80 truncate text-slate-400">{session.title}</p>
       </div>
-      <p className="text-xs">Patient: {session.patientReference || 'Not provided'}</p>
-      <div className="flex gap-2">
+      <p className="text-xs">
+        <span className="text-muted-foreground">Patient: </span>
+        {session.patientReference || 'Not provided'}
+      </p>
+      <div className="ml-auto flex items-center gap-2">
+        {settings}
         <Button asChild size="sm" variant="outline">
           <Link href={'/dashboard/cases/' + session.caseId + '?workspace=' + workspaceId}>
             View Case
           </Link>
         </Button>
-        <Button size="sm" variant="destructive" onClick={onLeave}>
+        <Button size="sm" variant="destructive" leftIcon={<LogOut />} onClick={onLeave}>
           Leave
         </Button>
       </div>

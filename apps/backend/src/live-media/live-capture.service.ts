@@ -5,22 +5,21 @@ import {
   NotFoundException,
   StreamableFile,
 } from '@nestjs/common';
-import { readFile, mkdir, writeFile, rm, open } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../generated/prisma/client';
 import { LiveMediaAccessService } from './live-media-access.service';
 import { annotations } from './live-annotations';
-import {
-  caseStorageDirectory,
-  UploadedCaseFile,
-} from '../clinical-case/clinical-case-upload';
+import { UploadedCaseFile } from '../clinical-case/clinical-case-upload';
+import { StorageService } from '../storage/storage.service';
+
 @Injectable()
 export class LiveCaptureService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: LiveMediaAccessService,
+    private readonly storage: StorageService,
   ) {}
   async save(
     w: string,
@@ -76,9 +75,8 @@ export class LiveCaptureService {
       throw new BadRequestException(
         'Provide an ultrasound PNG and an optional probe PNG.',
       );
-    const saved: string[] = [];
+    const savedKeys: string[] = [];
     try {
-      await mkdir(caseStorageDirectory(), { recursive: true });
       const attachments = [] as {
         id: string;
         fileUrl: string;
@@ -89,7 +87,11 @@ export class LiveCaptureService {
       for (const [index, file] of files.entries()) {
         if (file.size > 8 * 1024 * 1024)
           throw new BadRequestException('Capture images must be at most 8 MB.');
-        const data = await readFile(file.path);
+        const data = file.path
+          ? await readFile(file.path)
+          : (file as { buffer?: Buffer }).buffer;
+        if (!data)
+          throw new BadRequestException('Could not read capture image.');
         if (
           data.length < 24 ||
           data.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
@@ -100,10 +102,9 @@ export class LiveCaptureService {
         )
           throw new BadRequestException('Use a valid captured PNG image.');
         const id = randomUUID(),
-          fileUrl = id + '.png',
-          target = join(caseStorageDirectory(), fileUrl);
-        saved.push(target);
-        await writeFile(target, data, { flag: 'wx' });
+          fileUrl = id + '.png';
+        await this.storage.upload(fileUrl, data, 'image/png');
+        savedKeys.push(fileUrl);
         attachments.push({
           id,
           fileUrl,
@@ -166,7 +167,7 @@ export class LiveCaptureService {
       });
       return result;
     } catch (error) {
-      await Promise.allSettled(saved.map((p) => rm(p, { force: true })));
+      await this.storage.deleteMany(savedKeys);
       throw error;
     }
   }
@@ -192,10 +193,14 @@ export class LiveCaptureService {
     });
     if (!record || !/^[-a-f0-9]+\.png$/.test(record.fileUrl))
       throw new NotFoundException('Capture not found.');
-    const file = await open(join(caseStorageDirectory(), record.fileUrl), 'r');
-    return new StreamableFile(file.createReadStream(), {
-      type: 'image/png',
-      disposition: 'inline',
-    });
+    try {
+      const stored = await this.storage.download(record.fileUrl);
+      return new StreamableFile(stored.buffer, {
+        type: 'image/png',
+        disposition: 'inline',
+      });
+    } catch {
+      throw new NotFoundException('Capture not found.');
+    }
   }
 }

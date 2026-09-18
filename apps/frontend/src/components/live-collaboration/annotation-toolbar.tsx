@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { Tool } from './annotation.types';
+import type { Tool } from '@/features/live-collaboration/types/annotation.types';
 const tools = [
   ['pointer', 'Pointer', MousePointer2],
   ['draw', 'Draw', Pencil],
@@ -46,12 +46,13 @@ export function AnnotationToolbar({
   disabled: boolean;
 }) {
   return (
-    <div className="space-y-2 rounded-b-lg border-t border-slate-700 bg-slate-900 p-2">
-      <div className="flex flex-wrap gap-1">
+    <div className="space-y-2 rounded-b-lg border-t border-border bg-card p-2">
+      <div className="grid grid-cols-6 gap-1 lg:grid-cols-11">
         {tools.map(([value, label, Icon]) => (
           <Button
             key={value}
             size="xs"
+            className="h-14 min-w-0 flex-col gap-1 px-1 text-[10px]"
             variant={tool === value ? 'primary' : 'ghost'}
             aria-pressed={tool === value}
             disabled={disabled}
@@ -61,11 +62,19 @@ export function AnnotationToolbar({
             {label}
           </Button>
         ))}
-        <Button size="xs" variant="ghost" disabled={disabled} onClick={onUndo} leftIcon={<Undo2 />}>
+        <Button
+          size="xs"
+          className="h-14 min-w-0 flex-col gap-1 px-1 text-[10px]"
+          variant="ghost"
+          disabled={disabled}
+          onClick={onUndo}
+          leftIcon={<Undo2 />}
+        >
           Undo
         </Button>
         <Button
           size="xs"
+          className="h-14 min-w-0 flex-col gap-1 px-1 text-[10px]"
           variant="ghost"
           disabled={disabled}
           onClick={onClear}
@@ -75,6 +84,7 @@ export function AnnotationToolbar({
         </Button>
         <Button
           size="xs"
+          className="h-14 min-w-0 flex-col gap-1 px-1 text-[10px]"
           variant={frozen ? 'primary' : 'ghost'}
           disabled={disabled && !frozen}
           onClick={onFreeze}
@@ -83,8 +93,15 @@ export function AnnotationToolbar({
           {frozen ? 'Resume live' : 'Freeze'}
         </Button>
         {!frozen && (
-          <Button size="xs" disabled={disabled} onClick={onFreeze} leftIcon={<Camera />}>
-            Capture frame
+          <Button
+            size="xs"
+            className="h-14 min-w-0 flex-col gap-1 px-1 text-[10px]"
+            variant="ghost"
+            disabled={disabled}
+            onClick={onFreeze}
+            leftIcon={<Camera />}
+          >
+            Save Image
           </Button>
         )}
       </div>
@@ -95,7 +112,7 @@ export function AnnotationToolbar({
           maxLength={120}
           placeholder="Label to place on the image"
           onChange={(e) => onText(e.target.value)}
-          className="text-slate-900"
+          className="text-foreground"
         />
       )}
     </div>

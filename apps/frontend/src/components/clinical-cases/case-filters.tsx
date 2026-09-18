@@ -16,7 +16,7 @@ import {
   priorityOptions,
   type CaseFilters,
 } from '@/features/clinical-case/case-list.api';
-import type { ExpertProfile } from '@/components/request-live-expert/request-live-expert.types';
+import type { ExpertProfile } from '@/features/live-collaboration/types/live-expert.types';
 
 export function CaseFilterSelect({
   label,

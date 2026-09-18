@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { api } from '@/lib/axios';
+import { useCapturePreview } from '@/features/live-collaboration/hooks/use-capture-preview';
 import type { SavedAttachment } from '@/features/clinical-case/cases.api';
 import { AnnotationOverlay } from './annotation-overlay';
 export function CaseCapturePreview({
@@ -14,29 +13,7 @@ export function CaseCapturePreview({
   workspaceId: string;
   caseId: string;
 }) {
-  const [open, setOpen] = useState(false),
-    [url, setUrl] = useState(''),
-    [error, setError] = useState('');
-  useEffect(
-    () => () => {
-      if (url) URL.revokeObjectURL(url);
-    },
-    [url],
-  );
-  async function preview() {
-    setOpen(true);
-    setError('');
-    if (url) return;
-    try {
-      const response = await api.get<Blob>(
-        '/workspaces/' + workspaceId + '/cases/' + caseId + '/attachments/' + file.id,
-        { responseType: 'blob' },
-      );
-      setUrl(URL.createObjectURL(response.data));
-    } catch {
-      setError('Unable to load this capture.');
-    }
-  }
+  const { open, setOpen, url, error, preview } = useCapturePreview(workspaceId, caseId, file.id);
   const meta = file.captureMetadata;
   if (!meta) return null;
   return (

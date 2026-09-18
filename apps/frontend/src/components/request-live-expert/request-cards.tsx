@@ -1,6 +1,5 @@
 ﻿'use client';
 
-import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Scan } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -11,9 +10,9 @@ import { IconContainer } from '@/components/shared/IconContainer/icon-container'
 import { StatusDot } from '@/components/shared/StatusDot/status-dot';
 import { modalities } from '@/components/create-case/case-options';
 import { SPECIALTIES } from '@/constants/specialties';
-import { api } from '@/lib/axios';
+import { useCaseThumbnail } from '@/features/live-collaboration/hooks/use-case-thumbnail';
 import type { ClinicalCaseRecord } from '@/features/clinical-case/cases.api';
-import type { ExpertProfile } from './request-live-expert.types';
+import type { ExpertProfile } from '@/features/live-collaboration/types/live-expert.types';
 
 export function ExpertCard({
   expert,
@@ -77,26 +76,7 @@ export function CaseThumbnail({
   caseId: string;
   fileId: string;
 }) {
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    const controller = new AbortController();
-    let objectUrl: string | undefined;
-    void api
-      .get<Blob>(`/workspaces/${workspaceId}/cases/${caseId}/attachments/${fileId}`, {
-        responseType: 'blob',
-        signal: controller.signal,
-      })
-      .then((response) => {
-        if (controller.signal.aborted) return;
-        objectUrl = URL.createObjectURL(response.data);
-        setUrl(objectUrl);
-      })
-      .catch(() => undefined);
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [workspaceId, caseId, fileId]);
+  const url = useCaseThumbnail(workspaceId, caseId, fileId);
   return url ? (
     <Image
       src={url}

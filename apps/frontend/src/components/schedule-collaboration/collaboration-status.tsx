@@ -1,7 +1,6 @@
 ﻿'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCollaborationActions } from '@/features/live-collaboration/hooks/use-collaboration-actions';
 import { ArrowRight, Bell, CalendarCheck, Check, Info, Send, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/shared/Card/card';
@@ -9,12 +8,8 @@ import { IconContainer } from '@/components/shared/IconContainer/icon-container'
 import { useAuthStore } from '@/features/auth/store/auth.store';
 import type { ClinicalCaseRecord } from '@/features/clinical-case/cases.api';
 import { CollaborationSummary } from './collaboration-summary';
-import {
-  collaborationApi,
-  collaborationError,
-  watTime,
-  type Collaboration,
-} from './collaboration.api';
+import type { Collaboration } from '@/features/live-collaboration/types/scheduling.types';
+import { collaborationError, watTime } from '@/features/live-collaboration/lib/collaboration.utils';
 export function CollaborationStatus({
   request,
   clinicalCase,
@@ -22,32 +17,11 @@ export function CollaborationStatus({
   request: Collaboration;
   clinicalCase: ClinicalCaseRecord;
 }) {
-  const userId = useAuthStore((state) => state.user?.id),
-    client = useQueryClient(),
-    router = useRouter();
+  const userId = useAuthStore((state) => state.user?.id);
   const expert = request.expert.userId === userId,
     accepted = request.status === 'accepted',
     pending = request.status === 'pending';
-  const update = useMutation({
-    mutationFn: (action: 'accepted' | 'declined' | 'cancel') =>
-      action === 'cancel'
-        ? collaborationApi.cancel(request.workspaceId, request.id)
-        : collaborationApi.respond(request.workspaceId, request.id, action),
-    onSuccess: (value) => {
-      client.setQueryData(['collaborations', request.workspaceId, 'request', request.id], value);
-    },
-    onSettled: () => {
-      void client.invalidateQueries({ queryKey: ['collaborations', request.workspaceId] });
-    },
-  });
-  const calendar = useMutation({
-    mutationFn: () => collaborationApi.calendar(request.workspaceId, request.id),
-  });
-  const join = useMutation({
-    mutationFn: () => collaborationApi.join(request.workspaceId, request.id),
-    onSuccess: ({ sessionId }) =>
-      router.push(`/dashboard/live-sessions/${sessionId}?workspace=${request.workspaceId}`),
-  });
+  const { update, calendar, join } = useCollaborationActions(request);
   const error = update.error || calendar.error || join.error;
   return (
     <div className="space-y-6">
