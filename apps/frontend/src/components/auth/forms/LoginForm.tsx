@@ -40,7 +40,7 @@ export function LoginForm(): React.JSX.Element {
     <div className="space-y-8">
       <AuthHeader title="Welcome back" description="Sign in to continue to your account." />
 
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="space-y-5">
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium">
