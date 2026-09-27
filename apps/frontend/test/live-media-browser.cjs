@@ -18,7 +18,11 @@ const mod = { exports: {} };
 const fn = new Function('exports', 'require', 'module', transpiled);
 fn(mod.exports, require, mod);
 const { sourceFor, remoteSource } = mod.exports;
-global.MediaStream = class { constructor(tracks) { this.tracks = tracks; } };
+global.MediaStream = class {
+  constructor(tracks) {
+    this.tracks = tracks;
+  }
+};
 
 const checks = [];
 checks.push(sourceFor('ultrasound') === Track.Source.Camera);
@@ -41,10 +45,10 @@ checks.push(Boolean(remote));
 checks.push(remote.kind === 'ultrasound');
 checks.push(remote.peer.role === 'OPERATOR');
 
-const denied = remoteSource(
-  publication,
-  { ...participant, metadata: JSON.stringify({ role: 'EXPERT' }) },
-);
+const denied = remoteSource(publication, {
+  ...participant,
+  metadata: JSON.stringify({ role: 'EXPERT' }),
+});
 checks.push(denied === undefined);
 
 console.log(`Passed ${checks.filter(Boolean).length} LiveKit source contract checks.`);

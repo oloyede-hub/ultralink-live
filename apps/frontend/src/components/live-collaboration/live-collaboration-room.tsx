@@ -11,12 +11,13 @@ import { collaborationError } from '@/features/live-collaboration/lib/collaborat
 import { useLiveSession } from '@/features/live-collaboration/hooks/use-live-session';
 import { useMediaDevices } from '@/features/live-collaboration/hooks/use-media-devices';
 import { useLiveMedia } from '@/features/live-collaboration/hooks/use-live-media';
-import { DeviceSettings } from './device-settings';
+import { PreflightModal } from './room/preflight-modal';
 import { DevicePreflight } from './device-preflight';
 import { SessionHeader } from './session-header';
 import { SessionControls } from './session-controls';
 import { ClinicalWorkspace } from './clinical-workspace';
 import { PhoneCameraPairing } from './phone-camera-pairing';
+import type { DrawerTab } from './room/collaboration-drawer';
 import { RemoteAudio } from './remote-audio';
 export function LiveCollaborationRoom({ sessionId }: { sessionId: string }) {
   const currentWorkspace = useAuthStore((s) => s.currentWorkspace?.id),
@@ -48,6 +49,8 @@ function ConnectedRoom({
     { socket, isConnected } = useSocket();
   const [joined, setJoined] = useState(false),
     [muted, setMuted] = useState(false);
+  const [tab, setTab] = useState<DrawerTab | null>(null);
+  const [setupOpen, setSetupOpen] = useState(false);
   const [phoneReady, setPhoneReady] = useState(false);
   const devices = useMediaDevices();
   const { room, join, leave, end } = useLiveSession(workspaceId, sessionId);
@@ -76,15 +79,15 @@ function ConnectedRoom({
     participant = session.participants.find((p) => p.userId === userId);
   const operator = participant?.role === 'HOST' || participant?.role === 'OPERATOR';
   const ended = session.status === 'ENDED';
-  const settings = (
-    <DeviceSettings
-      devices={devices}
-      operator={operator}
-      connected={isConnected}
-      workspaceId={workspaceId}
-      sessionId={sessionId}
-    />
-  );
+  function handleLeave() {
+    const exitRoom = () => {
+      setJoined(false);
+      devices.stop();
+      router.push('/dashboard/cases/' + session.caseId + '?workspace=' + workspaceId);
+    };
+    if (joined) leave.mutate(undefined, { onSuccess: exitRoom });
+    else exitRoom();
+  }
   const controls = !ended ? (
     <SessionControls
       sources={devices.sources}
@@ -103,49 +106,46 @@ function ConnectedRoom({
       pending={end.isPending}
     />
   ) : null;
-  const preflight =
-    !joined && !ended ? (
-      <DevicePreflight
-        devices={devices}
-        phoneReady={phoneReady}
-        phone={
-          operator ? (
-            <PhoneCameraPairing
-              workspaceId={workspaceId}
-              sessionId={sessionId}
-              onReady={setPhoneReady}
-            />
-          ) : undefined
-        }
-        operator={operator}
-        connected={isConnected}
-        onJoin={() => join.mutate(undefined, { onSuccess: () => setJoined(true) })}
-        pending={join.isPending}
-      />
-    ) : null;
+  const preflight = !ended ? (
+    <DevicePreflight
+      devices={devices}
+      embedded
+      settings={joined}
+      phoneReady={phoneReady}
+      phone={
+        operator ? (
+          <PhoneCameraPairing
+            workspaceId={workspaceId}
+            sessionId={sessionId}
+            onReady={setPhoneReady}
+          />
+        ) : undefined
+      }
+      operator={operator}
+      connected={isConnected}
+      onJoin={() => {
+        if (joined) setSetupOpen(false);
+        else
+          join.mutate(undefined, {
+            onSuccess: () => {
+              setJoined(true);
+              setSetupOpen(false);
+            },
+          });
+      }}
+      pending={join.isPending}
+    />
+  ) : null;
   return (
-    <section
-      className={(operator ? '' : 'clinical-console ') + 'min-h-dvh bg-background text-foreground'}
-    >
+    <section className="dark collaboration-surface flex h-dvh min-h-0 flex-col overflow-hidden bg-background text-foreground">
       <SessionHeader
         session={session}
         workspaceId={workspaceId}
-        settings={settings}
+        network={media.network}
+        tab={tab}
+        onTab={setTab}
         status={ended ? 'ENDED' : joined ? media.state : 'READY TO JOIN'}
-        onLeave={() => {
-          if (joined)
-            leave.mutate(undefined, {
-              onSuccess: () => {
-                setJoined(false);
-                devices.stop();
-                router.push('/dashboard/cases/' + session.caseId + '?workspace=' + workspaceId);
-              },
-            });
-          else {
-            devices.stop();
-            router.push('/dashboard/cases/' + session.caseId + '?workspace=' + workspaceId);
-          }
-        }}
+        onLeave={handleLeave}
       />
       {(media.error || devices.error || join.error || end.error || leave.error) && (
         <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
@@ -170,11 +170,14 @@ function ConnectedRoom({
         </p>
       )}
       <ClinicalWorkspace
+        tab={tab}
+        onTab={setTab}
         operator={operator}
         expert={participant?.role === 'EXPERT'}
         sources={devices.sources}
         remote={media.remote}
-        preflight={preflight}
+        onMore={ended ? undefined : () => setSetupOpen(true)}
+        onLeave={handleLeave}
         controls={controls}
         session={session}
         userId={userId}
@@ -184,6 +187,21 @@ function ConnectedRoom({
         workspaceId={workspaceId}
         sessionId={sessionId}
       />
+      <PreflightModal
+        open={!ended && setupOpen}
+        // Restore the next line to show preflight automatically before joining.
+        // open={!ended && (!joined || setupOpen)}
+        required={!joined}
+        onClose={() => setSetupOpen(false)}
+        onLeave={handleLeave}
+      >
+        {preflight}
+        {join.error && (
+          <p role="alert" className="text-sm text-destructive">
+            {collaborationError(join.error)}
+          </p>
+        )}
+      </PreflightModal>
       <div className="space-y-1">
         {media.remote
           .filter((item) => item.kind === 'audio')

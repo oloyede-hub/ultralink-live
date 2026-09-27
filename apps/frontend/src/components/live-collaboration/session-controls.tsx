@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Mic, MicOff, Camera, CameraOff, Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,9 +28,19 @@ export function SessionControls({
   pending: boolean;
   enabled?: boolean;
 }) {
-  const [mic, setMic] = useState(true),
-    [camera, setCamera] = useState(true),
+  const [mic, setMic] = useState(() => sources.audio?.getAudioTracks()[0]?.enabled ?? true),
+    [camera, setCamera] = useState(() => sources.camera?.getVideoTracks()[0]?.enabled ?? true),
     [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    sources.audio?.getAudioTracks().forEach((track) => {
+      track.enabled = mic;
+    });
+  }, [sources.audio, mic]);
+  useEffect(() => {
+    sources.camera?.getVideoTracks().forEach((track) => {
+      track.enabled = camera;
+    });
+  }, [sources.camera, camera]);
   const toggleMic = () => {
     sources.audio?.getAudioTracks().forEach((t) => {
       t.enabled = !mic;
@@ -44,37 +54,52 @@ export function SessionControls({
     setCamera(!camera);
   };
   return (
-    <div className="flex flex-wrap gap-2 rounded-lg border border-border bg-card p-3">
+    <div className="room-media-controls flex items-center">
       <Button
         size="sm"
+        className="h-12 rounded-full px-5"
         variant="outline"
         leftIcon={mic ? <Mic /> : <MicOff />}
         onClick={toggleMic}
         disabled={!sources.audio}
+        title={
+          sources.audio
+            ? mic
+              ? 'Mute microphone'
+              : 'Unmute microphone'
+            : 'Select a microphone in device settings'
+        }
+        aria-pressed={!mic}
       >
         {' '}
-        {mic ? 'Mute' : 'Unmute'}
+        {mic ? 'Mic' : 'Mic off'}
       </Button>
       {sources.camera && (
         <Button
           size="sm"
+          className="h-12 rounded-full px-5"
           variant="outline"
+          aria-label={camera ? 'Stop camera' : 'Start camera'}
+          aria-pressed={!camera}
           leftIcon={camera ? <Camera /> : <CameraOff />}
           onClick={toggleCamera}
         >
-          {camera ? 'Stop video' : 'Start video'}
+          {camera ? 'Camera' : 'Camera off'}
         </Button>
       )}
       <Button
         size="sm"
+        className="h-12 rounded-full px-5"
         variant="outline"
+        aria-label={muted ? 'Enable speaker' : 'Mute speaker'}
+        aria-pressed={muted}
         leftIcon={muted ? <VolumeX /> : <Volume2 />}
         onClick={onMute}
       >
-        {muted ? 'Enable audio' : 'Mute speaker'}
+        {muted ? 'Speaker off' : 'Speaker'}
       </Button>
       {deviceSettings}
-      {canEnd && (
+      {canEnd && enabled && (
         <Button
           size="sm"
           variant="destructive"
@@ -85,7 +110,7 @@ export function SessionControls({
         </Button>
       )}
       <Dialog open={confirm} onOpenChange={setConfirm}>
-        <DialogContent>
+        <DialogContent className="dark collaboration-surface">
           <DialogHeader>
             <DialogTitle>End this clinical session?</DialogTitle>
             <DialogDescription>

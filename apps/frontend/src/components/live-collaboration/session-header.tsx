@@ -1,69 +1,95 @@
-import Link from 'next/link';
-import type { ReactNode } from 'react';
-import { CheckCircle2, LogOut } from 'lucide-react';
+import Image from 'next/image';
+import { MessageSquare, Users, PhoneOff, Signal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { LiveSessionRoom } from '@/features/live-collaboration/types/live-expert.types';
-import { SessionNavigation } from './session-navigation';
+import type { NetworkStats } from '@/features/live-collaboration/types/media.types';
+import type { DrawerTab } from './room/collaboration-drawer';
 import { useSessionClock } from './use-session-clock';
+
 export function SessionHeader({
   session,
-  workspaceId,
   status,
   onLeave,
-  settings,
+  network,
+  tab,
+  onTab,
 }: {
   session: LiveSessionRoom;
   workspaceId: string;
   status: string;
   onLeave: () => void;
-  settings?: ReactNode;
+  network: NetworkStats;
+  tab: DrawerTab | null;
+  onTab: (tab: DrawerTab | null) => void;
 }) {
   const duration = useSessionClock(session.startedAt, session.endedAt);
-  const healthy = ['LIVE', 'READY TO JOIN'].includes(status);
   return (
-    <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-border bg-card px-3 py-2 text-foreground">
-      <div className="flex items-center gap-2">
-        <SessionNavigation />
-        <h1 className="text-base font-semibold sm:text-lg">Live Collaboration</h1>
-        <Badge size="sm" variant={healthy ? 'success' : 'ghost'}>
-          {healthy && <CheckCircle2 className="size-3" />}
-          {status === 'READY TO JOIN' ? 'Ready to join' : status}
-        </Badge>
-        {session.startedAt && (
-          <span className="rounded-md bg-secondary px-2 py-1 text-xs tabular-nums">{duration}</span>
-        )}
+    <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-card px-3 py-2 sm:gap-3 sm:px-4">
+      <div className="flex items-center gap-2 sm:border-r sm:border-border sm:pr-3">
+        <Image src="/core/logo-oollapse.png" width={28} height={28} alt="" />
+        <span className="hidden text-lg font-semibold tracking-tight sm:inline">UltraLink</span>
       </div>
-      <div className="min-w-0 flex-1 text-xs">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold">Case: {session.reference}</span>
-          {session.priority && (
-            <Badge
-              size="sm"
-              variant={
-                ['HIGH', 'EMERGENCY'].includes(session.priority) ? 'destructive' : 'secondary'
-              }
-            >
-              {session.priority === 'HIGH' ? 'Urgent' : session.priority.toLowerCase()}
-            </Badge>
-          )}
-        </div>
-        <p className="mt-1 max-w-80 truncate text-muted-foreground" title={session.title}>
-          {session.title}
-        </p>
-      </div>
-      <p className="text-xs">
-        <span className="text-muted-foreground">Patient: </span>
-        {session.patientReference || 'Not provided'}
-      </p>
-      <div className="ml-auto flex items-center gap-2">
-        {settings}
-        <Button asChild size="sm" variant="outline">
-          <Link href={'/dashboard/cases/' + session.caseId + '?workspace=' + workspaceId}>
-            View Case
-          </Link>
+      <button
+        type="button"
+        onClick={() => onTab(tab === 'case' ? null : 'case')}
+        aria-label="Open case details"
+        className="max-w-28 truncate rounded-md text-xs font-semibold focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        {session.reference}
+      </button>
+      <h1
+        className="hidden min-w-0 max-w-48 truncate border-l border-border pl-3 text-xs xl:max-w-64 text-muted-foreground lg:block"
+        title={session.title}
+      >
+        {session.title}
+      </h1>
+      <Badge size="sm" variant={status === 'LIVE' ? 'success' : 'ghost'}>
+        {status === 'LIVE' && <span className="size-1.5 rounded-full bg-success" />}
+        {status === 'READY TO JOIN' ? 'Ready to join' : status}
+      </Badge>
+      {session.startedAt && (
+        <span className="hidden text-xs tabular-nums sm:inline">{duration}</span>
+      )}
+      <div className="ml-auto flex items-center gap-1 sm:gap-3">
+        <span
+          title="Media network quality"
+          className={
+            'hidden items-center gap-2 text-xs capitalize md:flex ' +
+            (network.quality === 'good' ? 'text-success' : 'text-muted-foreground')
+          }
+        >
+          <Signal className="size-4" />
+          {network.quality}
+        </span>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label="Participants"
+          aria-pressed={tab === 'participants'}
+          title="Participants"
+          onClick={() => onTab(tab === 'participants' ? null : 'participants')}
+        >
+          <Users />
+          {session.participants.filter((p) => p.online).length}
         </Button>
-        <Button size="sm" variant="destructive" leftIcon={<LogOut />} onClick={onLeave}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Chat"
+          aria-pressed={tab === 'chat'}
+          title="Chat"
+          onClick={() => onTab(tab === 'chat' ? null : 'chat')}
+        >
+          <MessageSquare />
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="border-destructive/70 bg-destructive/10 text-destructive hover:bg-destructive/20"
+          leftIcon={<PhoneOff />}
+          onClick={onLeave}
+        >
           Leave
         </Button>
       </div>

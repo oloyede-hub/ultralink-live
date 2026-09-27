@@ -6,6 +6,9 @@ import { useAuthStore } from '@/features/auth/store/auth.store';
 import { CreateCaseForm } from '@/components/create-case/create-case-form';
 import { useCasePermissions } from '@/features/clinical-case/use-case-permissions';
 import { EmptyState } from '@/components/shared/EmptyState/empty-state';
+import Link from 'next/dist/client/link';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
 
 function CreateCase() {
   const { canCreate } = useCasePermissions();
@@ -24,6 +27,11 @@ function CreateCase() {
 
   return (
     <div className="space-y-10 pb-10">
+      <Button asChild variant="link" className="px-0">
+        <Link href="/dashboard">
+          <ArrowLeft /> Dashboard
+        </Link>
+      </Button>
       <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <SectionHeader
           title="Create Clinical Case"
@@ -31,7 +39,6 @@ function CreateCase() {
           className="md:gap-1.5"
         />
       </section>
-
       <CreateCaseForm key={draftKey ?? 'new-case'} draftKey={draftKey} />
     </div>
   );

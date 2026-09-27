@@ -131,7 +131,8 @@
   --info-foreground: oklch(1 0 0);
 }
 
-.dark {
+.dark,
+.collaboration-surface {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -336,4 +337,157 @@
   --secondary-foreground: var(--live-paper-secondary-text);
   --muted: var(--live-paper-muted-bg);
   --input: var(--live-paper-input);
+}
+
+/* Clinical captures inherit the shared dark palette inside the room. */
+.collaboration-surface {
+  --live-paper: var(--card);
+  --live-paper-text: var(--card-foreground);
+  --live-paper-muted: var(--muted-foreground);
+  --live-paper-border: var(--border);
+  --live-paper-secondary: var(--secondary);
+  --live-paper-secondary-text: var(--secondary-foreground);
+  --live-paper-input: var(--input);
+  --live-paper-muted-bg: var(--muted);
+  color-scheme: dark;
+}
+/* Fit room controls to the viewport instead of scrolling the toolbar. */
+.room-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 4px 6px max(4px, env(safe-area-inset-bottom));
+}
+.room-toolbar-media:empty,
+.room-toolbar-clinical:empty {
+  display: none;
+}
+.room-toolbar-clinical,
+.room-toolbar-panels,
+.room-media-controls {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.room-control {
+  min-width: 0;
+}
+.room-action {
+  width: 48px;
+  min-height: 44px;
+  gap: 2px;
+  padding: 3px 1px;
+  font-size: 9px;
+  line-height: 1.2;
+}
+.room-action-label {
+  max-width: 100%;
+  white-space: nowrap;
+}
+.room-action-icon {
+  width: 30px;
+  height: 30px;
+}
+.room-action-icon > svg {
+  width: 18px;
+  height: 18px;
+}
+.room-media-controls > button {
+  height: 36px;
+  min-height: 36px;
+  padding-inline: 10px;
+  gap: 4px;
+  font-size: 10px;
+}
+.room-tool-rail {
+  width: 64px;
+  min-height: 0;
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+  gap: 2px;
+  padding: 6px 3px;
+}
+.room-tool-rail .room-control {
+  min-height: 0;
+  justify-content: center;
+}
+.room-tool-rail .room-action {
+  width: 100%;
+  min-height: 0;
+  max-height: 68px;
+  padding-block: 2px;
+  font-size: clamp(9px, 1.1dvh, 10px);
+}
+.room-tool-rail .room-action-icon {
+  width: 22px;
+  height: clamp(16px, 3dvh, 26px);
+}
+.room-tool-rail .room-action-icon > svg {
+  width: clamp(14px, 2.5dvh, 20px);
+  height: clamp(14px, 2.5dvh, 20px);
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .room-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .room-toolbar-media {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .room-toolbar {
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 1vw, 16px);
+    padding: 6px 10px;
+  }
+  .room-toolbar-clinical {
+    border-left: 1px solid var(--border);
+    padding-left: clamp(6px, 1vw, 16px);
+  }
+  .room-toolbar-panels {
+    margin-left: auto;
+    border-left: 1px solid var(--border);
+    padding-left: clamp(6px, 1vw, 16px);
+  }
+  .room-action {
+    width: clamp(46px, 4vw, 64px);
+    font-size: clamp(9px, 0.8vw, 11px);
+  }
+  .room-action-icon {
+    width: clamp(32px, 3vw, 44px);
+    height: clamp(32px, 3vw, 44px);
+  }
+  .room-action-icon > svg {
+    width: clamp(18px, 1.5vw, 22px);
+    height: clamp(18px, 1.5vw, 22px);
+  }
+  .room-media-controls {
+    gap: clamp(3px, 0.5vw, 8px);
+  }
+  .room-media-controls > button {
+    padding-inline: clamp(7px, 0.8vw, 14px);
+    font-size: clamp(10px, 0.8vw, 12px);
+  }
+}
+@media (max-width: 639px) {
+  .room-media-controls {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .room-media-controls > button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 4px;
+    gap: 2px;
+    font-size: 10px;
+    white-space: normal;
+  }
+  .room-media-controls > button svg {
+    width: 14px;
+    height: 14px;
+  }
 }

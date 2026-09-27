@@ -61,7 +61,13 @@ async function run() {
     const { ValidationPipe } = require('@nestjs/common');
     const { AppModule } = require('../dist/src/app.module');
     app = await NestFactory.create(AppModule, { logger: false });
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
     await app.listen(0, '127.0.0.1');
     apiUrl = await app.getUrl();
     await prisma.user.createMany({
@@ -292,9 +298,25 @@ async function run() {
     assert.equal((await call('GET', slotsPath, ownerId))[0].available, true);
     // Cancelling an appointment does not revoke an independently accepted case assignment.
     await call('GET', casePath, expertId);
-    await prisma.clinicalCaseAssignment.update({ where: { clinicalCaseId_memberId: { clinicalCaseId: clinicalCase.id, memberId: expert.id } }, data: { status: 'DECLINED' } });
+    await prisma.clinicalCaseAssignment.update({
+      where: {
+        clinicalCaseId_memberId: {
+          clinicalCaseId: clinicalCase.id,
+          memberId: expert.id,
+        },
+      },
+      data: { status: 'DECLINED' },
+    });
     await call('GET', casePath, expertId, undefined, 403);
-    await prisma.clinicalCaseAssignment.update({ where: { clinicalCaseId_memberId: { clinicalCaseId: clinicalCase.id, memberId: expert.id } }, data: { status: 'ACCEPTED' } });
+    await prisma.clinicalCaseAssignment.update({
+      where: {
+        clinicalCaseId_memberId: {
+          clinicalCaseId: clinicalCase.id,
+          memberId: expert.id,
+        },
+      },
+      data: { status: 'ACCEPTED' },
+    });
     const declined = await call(
       'POST',
       casePath + '/collaborations',
@@ -367,7 +389,20 @@ async function run() {
       (await call('GET', roomPath + '/messages', expertId))[0].content,
       'Temporary test message',
     );
-    if (process.env.RUN_LIVE_MEDIA_SMOKE === '1') await require('./live-media-smoke-checks.cjs')({ prisma, apiUrl, tokens, workspaceId, externalWorkspaceId, ownerId, expertId, strangerId, sessionId, caseId: clinicalCase.id, call });
+    if (process.env.RUN_LIVE_MEDIA_SMOKE === '1')
+      await require('./live-media-smoke-checks.cjs')({
+        prisma,
+        apiUrl,
+        tokens,
+        workspaceId,
+        externalWorkspaceId,
+        ownerId,
+        expertId,
+        strangerId,
+        sessionId,
+        caseId: clinicalCase.id,
+        call,
+      });
     assert.equal(
       (await call('POST', roomPath + '/end', ownerId, undefined, 201)).status,
       'ENDED',
@@ -381,11 +416,15 @@ async function run() {
     );
   } finally {
     if (app && process.env.RUN_LIVE_MEDIA_SMOKE === '1') {
-      const { LiveKitService } = require('../dist/src/live-media/livekit.service');
+      const {
+        LiveKitService,
+      } = require('../dist/src/live-media/livekit.service');
       const sessions = await prisma.liveSession.findMany({
-        where: { clinicalCase: { workspaceId } }, select: { id: true },
+        where: { clinicalCase: { workspaceId } },
+        select: { id: true },
       });
-      for (const session of sessions) await app.get(LiveKitService).end(workspaceId, session.id);
+      for (const session of sessions)
+        await app.get(LiveKitService).end(workspaceId, session.id);
     }
     await prisma.workspace.deleteMany({
       where: { id: { in: [workspaceId, externalWorkspaceId] } },

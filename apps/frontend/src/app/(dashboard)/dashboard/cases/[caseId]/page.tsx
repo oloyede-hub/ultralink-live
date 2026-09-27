@@ -69,81 +69,88 @@ function CaseDetailsContent() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-10">
+    // <div className="mx-auto space-y-6 pb-10">
+    <div className="mx-auto space-y-6 pb-10">
       <Button asChild variant="link" className="px-0">
         <Link href="/dashboard">
           <ArrowLeft /> Dashboard
         </Link>
       </Button>
-      <SectionHeader title="Clinical case" description={clinicalCase.reference} />
-      {canRequestLiveExpert && (
-        <Button asChild className="w-full sm:w-fit">
-          <Link href={`/dashboard/cases/${clinicalCase.id}/request-live-expert`}>
-            <Zap /> Request Live Expert
-          </Link>
-        </Button>
-      )}
-      {query.workspaceId && (
-        <CaseCollaborations
-          workspaceId={query.workspaceId}
-          caseId={caseId}
-          canSchedule={canSchedule}
+      <div className="mx-auto max-w-6xl space-y-6 pb-10">
+        <SectionHeader title="Clinical case" description={clinicalCase.reference} />
+        {canRequestLiveExpert && (
+          <Button asChild className="w-full sm:w-fit">
+            <Link href={`/dashboard/cases/${clinicalCase.id}/request-live-expert`}>
+              <Zap /> Request Live Expert
+            </Link>
+          </Button>
+        )}
+        {query.workspaceId && (
+          <CaseCollaborations
+            workspaceId={query.workspaceId}
+            caseId={caseId}
+            canSchedule={canSchedule}
+          />
+        )}
+        <ReviewStep
+          values={clinicalCase}
+          attachments={[]}
+          showNextSteps={false}
+          showAttachments={false}
         />
-      )}
-      <ReviewStep
-        values={clinicalCase}
-        attachments={[]}
-        showNextSteps={false}
-        showAttachments={false}
-      />
-      {hasWorkspaceAccess && query.workspaceId && (
-        <CaseAssignments workspaceId={query.workspaceId} caseId={caseId} />
-      )}
-      <Card variant="outline" className="space-y-4 p-5">
-        <h3 className="font-semibold">Attachments ({clinicalCase.attachments.length})</h3>
-        {clinicalCase.attachments.length ? (
-          <ul className="divide-y divide-border">
-            {clinicalCase.attachments.map((file) => (
-              <li key={file.id} className="flex flex-wrap items-center gap-3 py-3">
-                <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                <span className="min-w-0 flex-1 break-all text-sm">
-                  {file.fileName}
-                  {file.captureMetadata?.label && (
-                    <span className="block text-xs text-muted-foreground">
-                      {file.captureMetadata.label}
-                    </span>
+        {hasWorkspaceAccess && query.workspaceId && (
+          <CaseAssignments workspaceId={query.workspaceId} caseId={caseId} />
+        )}
+        <Card variant="outline" className="space-y-4 p-5">
+          <h3 className="font-semibold">Attachments ({clinicalCase.attachments.length})</h3>
+          {clinicalCase.attachments.length ? (
+            <ul className="divide-y divide-border">
+              {clinicalCase.attachments.map((file) => (
+                <li key={file.id} className="flex flex-wrap items-center gap-3 py-3">
+                  <FileText className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 break-all text-sm">
+                    {file.fileName}
+                    {file.captureMetadata?.label && (
+                      <span className="block text-xs text-muted-foreground">
+                        {file.captureMetadata.label}
+                      </span>
+                    )}
+                  </span>
+                  {file.captureMetadata && query.workspaceId && (
+                    <CaseCapturePreview
+                      file={file}
+                      workspaceId={query.workspaceId}
+                      caseId={caseId}
+                    />
                   )}
-                </span>
-                {file.captureMetadata && query.workspaceId && (
-                  <CaseCapturePreview file={file} workspaceId={query.workspaceId} caseId={caseId} />
-                )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  leftIcon={<Download />}
-                  disabled={downloadingId !== null}
-                  onClick={() => void download(file)}
-                >
-                  {downloadingId === file.id ? 'Downloading...' : 'Download'}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">No attachments added.</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    leftIcon={<Download />}
+                    disabled={downloadingId !== null}
+                    onClick={() => void download(file)}
+                  >
+                    {downloadingId === file.id ? 'Downloading...' : 'Download'}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">No attachments added.</p>
+          )}
+          {clinicalCase.attachmentNote && (
+            <div>
+              <p className="text-sm font-medium">Attachment note</p>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">
+                {clinicalCase.attachmentNote}
+              </p>
+            </div>
+          )}
+        </Card>
+        {hasWorkspaceAccess && query.workspaceId && (
+          <CaseDiscussion workspaceId={query.workspaceId} caseId={caseId} />
         )}
-        {clinicalCase.attachmentNote && (
-          <div>
-            <p className="text-sm font-medium">Attachment note</p>
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground">
-              {clinicalCase.attachmentNote}
-            </p>
-          </div>
-        )}
-      </Card>
-      {hasWorkspaceAccess && query.workspaceId && (
-        <CaseDiscussion workspaceId={query.workspaceId} caseId={caseId} />
-      )}
+      </div>
     </div>
   );
 }

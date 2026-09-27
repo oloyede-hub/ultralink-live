@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { Socket } from 'socket.io-client';
 import type { LocalSources, RemoteSource } from '@/features/live-collaboration/types/media.types';
 import type {
@@ -15,14 +15,19 @@ import { MeasurementPanel } from './measurement-panel';
 import type { LiveSessionRoom } from '@/features/live-collaboration/types/live-expert.types';
 import type { NetworkStats } from '@/features/live-collaboration/types/media.types';
 import type { Tool } from '@/features/live-collaboration/types/annotation.types';
-import { OperatorWorkspace } from './operator-workspace';
-import { ExpertWorkspace } from './expert-workspace';
+import { CollaborationRoom } from './room/collaboration-room';
+import { MediaStage } from './room/media-stage';
+import { CollaborationToolbar } from './room/collaboration-toolbar';
+import { ClinicalToolRail } from './room/clinical-tool-rail';
+import type { DrawerTab } from './room/collaboration-drawer';
+import type { UltrasoundViewerHandle } from './ultrasound-viewer';
 export function ClinicalWorkspace({
   operator,
   expert,
   sources,
   remote,
-  preflight,
+  onMore,
+  onLeave,
   controls,
   session,
   userId,
@@ -31,12 +36,15 @@ export function ClinicalWorkspace({
   joined,
   workspaceId,
   sessionId,
+  tab,
+  onTab,
 }: {
   operator: boolean;
   expert: boolean;
   sources: LocalSources;
   remote: RemoteSource[];
-  preflight: ReactNode;
+  onMore?: () => void;
+  onLeave: () => void;
   controls: ReactNode;
   session: LiveSessionRoom;
   userId: string;
@@ -45,7 +53,10 @@ export function ClinicalWorkspace({
   joined: boolean;
   workspaceId: string;
   sessionId: string;
+  tab: DrawerTab | null;
+  onTab: (tab: DrawerTab | null) => void;
 }) {
+  const viewerRef = useRef<UltrasoundViewerHandle>(null);
   const [tool, setTool] = useState<Tool>('pointer');
   const [dimensions, setDimensions] = useState({ width: 1280, height: 720 });
   const annotations = useAnnotations(socket, joined);
@@ -71,12 +82,11 @@ export function ClinicalWorkspace({
   }
   const viewer = (
     <UltrasoundViewer
+      ref={viewerRef}
       showTools={expert}
       tool={tool}
-      onTool={setTool}
       onDimensions={setDimensions}
       operator={operator}
-      canCapture={joined}
       stream={ultrasound}
       probe={probe}
       items={frozen ? frozenItems : annotations.items}
@@ -88,6 +98,7 @@ export function ClinicalWorkspace({
         setCaptureLocked(false);
         setFrozen(pair);
         setFrozenItems([...annotations.items]);
+        if (pair) onTab('captures');
       }}
       onCommand={command}
     />
@@ -107,6 +118,7 @@ export function ClinicalWorkspace({
   );
   const clinicalPanel = (
     <SessionPanel
+      tab={tab}
       session={session}
       workspaceId={workspaceId}
       joined={joined}
@@ -132,39 +144,59 @@ export function ClinicalWorkspace({
       }
     />
   );
-  return operator ? (
-    <OperatorWorkspace
-      sources={{ ...sources, probe }}
-      remote={remote}
-      viewer={viewer}
-      preflight={preflight}
-      controls={controls}
-      panel={
-        <div className="space-y-2">
-          {clinicalPanel}
-          {frozen && capture}
-        </div>
+  const disabled = !joined || !ultrasound || captureLocked;
+  const reason = captureLocked
+    ? 'This capture is locked. Resume live to start a new frame.'
+    : !joined
+      ? 'Join the collaboration to use this tool.'
+      : 'Waiting for an ultrasound source.';
+  return (
+    <CollaborationRoom
+      operator={operator}
+      tab={tab}
+      onTab={onTab}
+      panel={clinicalPanel}
+      stage={
+        <MediaStage
+          expert={expert}
+          viewer={viewer}
+          sources={{ ...sources, probe }}
+          remote={remote}
+          rail={
+            expert && (
+              <ClinicalToolRail
+                tool={tool}
+                onTool={setTool}
+                disabled={disabled}
+                reason={reason}
+                onCommand={command}
+              />
+            )
+          }
+        />
+      }
+      toolbar={
+        <CollaborationToolbar
+          controls={controls}
+          onMore={onMore}
+          onLeave={onLeave}
+          expert={expert}
+          canCapture={operator || expert}
+          tool={tool}
+          onTool={setTool}
+          frozen={!!frozen}
+          disabled={disabled}
+          reason={reason}
+          onCommand={command}
+          onFreeze={() => viewerRef.current?.freeze()}
+          onCapture={() => {
+            if (!frozen) viewerRef.current?.freeze();
+            else onTab('captures');
+          }}
+          tab={tab}
+          onTab={onTab}
+        />
       }
     />
-  ) : (
-    <>
-      <div className="px-2 pt-2">
-        {preflight && (
-          <details className="rounded-lg border border-border bg-card p-3">
-            <summary className="cursor-pointer text-sm font-medium">
-              Prepare your camera and microphone to join
-            </summary>
-            <div className="mt-3 max-w-sm">{preflight}</div>
-          </details>
-        )}
-      </div>
-      <ExpertWorkspace
-        sources={sources}
-        remote={remote}
-        viewer={viewer}
-        controls={controls}
-        panel={clinicalPanel}
-      />
-    </>
   );
 }

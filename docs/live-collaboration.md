@@ -1,5 +1,15 @@
 # UltraLink Live Collaboration
 
+## Collaboration room interface
+
+`ClinicalWorkspace` owns the existing annotation, frozen-frame and capture-lock state. Both operator and expert use the shared components in `components/live-collaboration/room`; role permissions determine the clinical controls, not the page layout. The obsolete role workspaces and standalone annotation, device-settings and session-navigation panels have been removed after confirming they have no consumers.
+
+The route omits dashboard navigation. Operator controls focus on media, capture and freeze with a floating probe view; experts additionally receive the clinical tool rail and desktop secondary video area. Room surfaces share the design system dark-theme declaration, including popovers and captures. The toolbar fits without horizontal scrolling, with scaled desktop controls and a grouped annotation menu on mobile. A mandatory preflight modal overlays the full-page room and keeps the existing device, speaker and connection checks before joining. Escape and backdrop clicks cannot dismiss it until joined; Leave exits without joining. The toolbar More button reopens device setup during a session. After joining, the dark room fits the ultrasound and normalized annotation layer together within the remaining viewport. Available probe/camera feeds appear in an expandable secondary rail for desktop experts and as picture-in-picture tiles on smaller screens; missing feeds reserve no space.
+
+The Case, Chat, Participants and Captures drawer starts closed. Desktop drawers reduce the stage only when open; below 1280px the same content appears in an accessible modal sheet. A persistent editor portal preserves unsaved text when closing the drawer or changing breakpoints. Case context and attachments use the existing case API. Captures retain the existing save and measurement panels.
+
+Freeze and Capture call the existing browser-frame capture function. Freeze opens Captures, and Resume live releases the frozen frame and capture lock. The toolbar and expert rail use the existing Tool type and command handler; LiveKit and Socket.IO transport code is unchanged.
+
 ## LiveKit Cloud setup
 
 Live video and audio now use LiveKit Cloud through livekit-client in the browser and livekit-server-sdk on the backend. The custom peer connection and SDP/ICE signaling transport has been removed. Socket.IO continues to carry authorized application controls and annotations; media travels through LiveKit.

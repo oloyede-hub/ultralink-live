@@ -6,12 +6,14 @@ export function MediaTile({
   title,
   muted = false,
   large = false,
+  overlay = false,
   onVideo,
 }: {
   stream?: MediaStream;
   title: string;
   muted?: boolean;
   large?: boolean;
+  overlay?: boolean;
   onVideo?: (video: HTMLVideoElement | null) => void;
 }) {
   const tile = useRef<HTMLElement>(null);
@@ -35,10 +37,17 @@ export function MediaTile({
   return (
     <section
       ref={tile}
-      className="relative overflow-hidden rounded-lg border border-border bg-background"
+      className="relative shrink-0 overflow-hidden rounded-xl border border-border bg-background"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2 text-xs font-semibold text-foreground">
-        <h3>{title}</h3>
+      <div
+        className={
+          'flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-foreground ' +
+          (overlay
+            ? 'absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-background/90 to-transparent'
+            : 'border-b border-border')
+        }
+      >
+        <h3 className={overlay ? 'rounded-lg bg-background/80 px-2 py-1' : undefined}>{title}</h3>
         <Button
           size="xs"
           variant="ghost"

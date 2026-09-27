@@ -13,6 +13,7 @@ export function DevicePreflight({
   phone,
   phoneReady = false,
   settings = false,
+  embedded = false,
 }: {
   devices: ReturnType<typeof useMediaDevices>;
   operator: boolean;
@@ -22,6 +23,7 @@ export function DevicePreflight({
   phone?: ReactNode;
   phoneReady?: boolean;
   settings?: boolean;
+  embedded?: boolean;
 }) {
   const [speaker, setSpeaker] = useState(false),
     [level, setLevel] = useState(0);
@@ -63,17 +65,22 @@ export function DevicePreflight({
     ? (['ultrasound', 'probe', 'camera', 'audio'] as const)
     : (['camera', 'audio'] as const);
   return (
-    <Card variant="outline" className="space-y-3 p-3">
-      <div>
-        <h2 className="text-base font-semibold">
-          {settings ? 'Device settings' : 'Prepare for Live Session'}
-        </h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {settings
-            ? 'Change the devices used in this session.'
-            : 'Check your devices before joining.'}
-        </p>
-      </div>
+    <Card
+      variant="outline"
+      className={embedded ? 'space-y-3 border-0 bg-transparent p-0 shadow-none' : 'space-y-3 p-3'}
+    >
+      {!embedded && (
+        <div>
+          <h2 className="text-base font-semibold">
+            {settings ? 'Device settings' : 'Ready to collaborate?'}
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {settings
+              ? 'Change the devices used in this session.'
+              : 'Check your devices before joining.'}
+          </p>
+        </div>
+      )}
       <div>
         {kinds.map((kind) => (
           <DeviceSourceRow key={kind} devices={devices} kind={kind} level={level} />
