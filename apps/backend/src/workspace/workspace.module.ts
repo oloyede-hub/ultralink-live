@@ -1,3 +1,8 @@
+import { ManagerDashboardService } from './manager-dashboard.service';
+import { OperatorDashboardService } from './operator-dashboard.service';
+import { ExpertDashboardService } from './expert-dashboard.service';
+import { ClinicalCaseAuthorizationModule } from '../auth/clinical-case-authorization.module';
+import { OwnerDashboardService } from './owner-dashboard.service';
 import { Module } from '@nestjs/common';
 import { WorkspaceService } from './workspace.service';
 import { WorkspaceController } from './workspace.controller';
@@ -13,13 +18,22 @@ import { NotificationModule } from 'src/notifications/notification.module';
 @Module({
   imports: [
     PrismaModule,
+    ClinicalCaseAuthorizationModule,
     UsersModule,
     WorkspaceMemberModule,
     MailModule,
     NotificationModule,
   ],
   controllers: [WorkspaceController, InvitationController],
-  providers: [WorkspaceService, InvitationService, WorkspaceGuard],
+  providers: [
+    WorkspaceService,
+    InvitationService,
+    WorkspaceGuard,
+    OwnerDashboardService,
+    ExpertDashboardService,
+    OperatorDashboardService,
+    ManagerDashboardService,
+  ],
   exports: [WorkspaceService],
 })
 export class WorkspaceModule {}

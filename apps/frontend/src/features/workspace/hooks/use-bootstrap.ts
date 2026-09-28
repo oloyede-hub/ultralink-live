@@ -18,12 +18,10 @@ export function useBootstrap() {
   const setProfile = useAuthStore((s) => s.setProfile);
 
   const bootstrap = useCallback(async (): Promise<BootstrapResult> => {
-    const [user, { data: workspace }] = await Promise.all([
-      authApi.getCurrentUser(),
-      workspaceApi.getMine(),
-    ]);
-
+    const user = await authApi.getCurrentUser();
     setUser(user);
+    if (user.role === 'SUPER_ADMIN') return ONBOARDING_STEP.READY;
+    const { data: workspace } = await workspaceApi.getMine();
 
     if (!workspace) {
       return ONBOARDING_STEP.NO_WORKSPACE;

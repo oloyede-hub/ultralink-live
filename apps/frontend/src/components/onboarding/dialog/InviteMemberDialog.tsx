@@ -18,10 +18,6 @@ export function InviteMemberDialog({
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Invite Member to your workspace</DialogTitle>
-
-          {/* <DialogDescription>
-            Create a workspace for your hospital, clinic, imaging center, or independent practice.
-          </DialogDescription> */}
         </DialogHeader>
 
         <InviteMemberForm onSuccess={() => onOpenChange(false)} />

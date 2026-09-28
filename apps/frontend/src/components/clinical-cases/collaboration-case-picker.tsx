@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -17,10 +18,12 @@ export function CollaborationCasePicker({
   workspaceId,
   action,
   onClose,
+  expertId,
 }: {
   workspaceId: string;
-  action: 'schedule-collaboration' | 'request-live-expert';
+  action: 'schedule-collaboration' | 'request-live-expert' | 'assign';
   onClose: () => void;
+  expertId?: string;
 }) {
   const [search, setSearch] = useState(''),
     [page, setPage] = useState(1);
@@ -50,9 +53,14 @@ export function CollaborationCasePicker({
           <DialogDescription>
             {action === 'schedule-collaboration'
               ? 'Select the case you want to schedule a collaboration for.'
-              : 'Select the case that needs a live expert.'}
+              : action === 'assign'
+                ? 'Select the case that needs an expert assignment.'
+                : 'Select the case that needs a live expert.'}
           </DialogDescription>
         </DialogHeader>
+        <Button asChild variant="outline">
+          <Link href="/dashboard/create-case">Create new clinical case</Link>
+        </Button>
         <Input
           aria-label="Search clinical cases"
           placeholder="Search by title or case ID"
@@ -81,7 +89,9 @@ export function CollaborationCasePicker({
                   query.isPlaceholderData || ['COMPLETED', 'CANCELLED'].includes(item.status)
                 }
                 onClick={() =>
-                  router.push(`/dashboard/cases/${item.id}/${action}?workspace=${workspaceId}`)
+                  router.push(
+                    `/dashboard/cases/${item.id}/${action}?workspace=${workspaceId}${expertId ? `&expert=${encodeURIComponent(expertId)}` : ''}`,
+                  )
                 }
               >
                 <span className="min-w-0">

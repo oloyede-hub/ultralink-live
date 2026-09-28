@@ -7,6 +7,10 @@ export class RealtimeService {
 
   constructor(private readonly gateway: RealtimeGateway) {}
 
+  initialized() {
+    return Boolean(this.gateway.server);
+  }
+
   /**
    * Emit an event to all active sockets belonging to a specific user.
    */

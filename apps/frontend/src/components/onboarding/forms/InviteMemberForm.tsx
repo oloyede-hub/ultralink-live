@@ -1,6 +1,6 @@
 'use client';
 
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, Shield, Stethoscope, ClipboardList } from 'lucide-react';
 
@@ -11,6 +11,7 @@ import type { InviteMemberDto } from '@/features/workspace/types';
 
 import { inviteMemberSchema } from '@/features/workspace/invitemember.schema';
 import { useInviteMember } from '@/features/workspace/hooks/useInviteMember';
+import { useInviteeEmailSuggestions } from '@/features/workspace/hooks/useInviteeEmailSuggestions';
 import { WORKSPACE_ROLE } from '@/constants/app';
 
 interface InviteMemberFormProps {
@@ -53,6 +54,8 @@ export function InviteMemberForm({ onSuccess }: InviteMemberFormProps): React.JS
   });
 
   const inviteMember = useInviteMember();
+  const email = useWatch({ control, name: 'email' });
+  const suggestions = useInviteeEmailSuggestions(email);
 
   const onSubmit = (data: InviteMemberDto) => {
     inviteMember.mutate(data, {
@@ -73,8 +76,23 @@ export function InviteMemberForm({ onSuccess }: InviteMemberFormProps): React.JS
           type="email"
           placeholder="colleague@example.com"
           autoComplete="email"
+          list="invitee-email-suggestions"
+          aria-describedby="invitee-email-help"
           {...register('email')}
         />
+
+        <datalist id="invitee-email-suggestions">
+          {suggestions.data?.map(({ email }) => (
+            <option key={email} value={email} />
+          ))}
+        </datalist>
+        {/* <p id="invitee-email-help" className="text-sm text-muted-foreground" role="status">
+          {suggestions.isError
+            ? 'Suggestions are unavailable. You can still enter an email address.'
+            : suggestions.data?.length === 0
+              ? 'No matching users. You can still invite this email address.'
+              : 'Type at least 2 characters to find an existing user, or enter a new email address.'}
+        </p> */}
 
         {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
       </div>

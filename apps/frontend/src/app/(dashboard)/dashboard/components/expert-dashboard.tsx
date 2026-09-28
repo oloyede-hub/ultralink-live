@@ -1,165 +1,99 @@
-import * as React from 'react';
-
-import { ActionTile } from '@/components/dashboard/action-tile';
-import { ActivityItem } from '@/components/dashboard/activity-item';
-import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
-import { MetricCard } from '@/components/dashboard/metric-card';
-import { NotificationItem } from '@/components/dashboard/notification-item';
-import { Widget } from '@/components/dashboard/widget';
-
-import { Card } from '@/components/shared/Card';
-import { EmptyState } from '@/components/shared/EmptyState/empty-state';
+'use client';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/features/auth/hook/use-current-user';
 import { useGetWorkspace } from '@/features/workspace/hooks/use-getWorkspace';
-
+import { ExpertDashboardHeader } from '@/components/dashboard/expert/expert-dashboard-header';
+import { ExpertMetrics } from '@/components/dashboard/expert/expert-metrics';
+import { IncomingExpertRequest } from '@/components/dashboard/expert/incoming-expert-request';
 import {
-  aiSuggestions,
-  expertMetrics,
-  expertQuickActions,
-  notifications,
-  recentActivities,
-  upcomingConsultations,
-} from '@/data/expert';
-import { greetUser } from '@/components/shared/weather/greetUsers';
+  ExpertTodaySchedule,
+  PendingReviews,
+  RecentCollaborations,
+} from '@/components/dashboard/expert/expert-work-sections';
+import { ExpertAssignedCases } from '@/components/dashboard/expert/expert-assigned-cases';
+import { useExpertDashboard } from '@/components/dashboard/expert/use-expert-dashboard';
+import type { ExpertTab } from '@/components/dashboard/expert/expert-dashboard.types';
 
-export function ExpertDashboard(): React.JSX.Element {
+function ExpertWorkspaceDashboard({
+  workspaceId,
+  workspaceName,
+  role,
+}: {
+  workspaceId: string;
+  workspaceName: string;
+  role: string;
+}) {
   const { data: user } = useCurrentUser();
-  const { data: workspace, isLoading: workspaceLoading } = useGetWorkspace();
-
-  const userName = `${user?.firstName} ${user?.lastName}`;
-  const workspaceName = workspace?.workspace?.name;
-
+  const [tab, setTab] = useState<ExpertTab>('all');
+  const [page, setPage] = useState(1);
+  const query = useExpertDashboard(workspaceId, user?.id, tab, page);
+  const section = {
+    workspaceId,
+    data: query.data,
+    loading: query.isPending,
+    failed: query.isError && !query.data,
+    retry: () => void query.refetch(),
+  };
   return (
-    <DashboardLayout
-      title={greetUser(userName)}
-      description={
-        workspaceName ? `Workspace: ${workspaceName}` : 'You have 4 consultations scheduled today.'
-      }
-      metrics={
-        <>
-          {expertMetrics.map((metric) => (
-            <MetricCard
-              key={metric.metricId}
-              title={metric.title}
-              value={metric.value}
-              subtitle={metric.subtitle}
-              icon={<metric.icon className="size-5" />}
-              trend={metric.trend}
-              data={metric.data}
-            />
-          ))}
-        </>
-      }
-      actions={
-        <>
-          {expertQuickActions.map((action) => (
-            <ActionTile
-              key={action.actionId}
-              title={action.title}
-              description={action.description}
-              href={action.href}
-              icon={<action.icon className="size-5" />}
-            />
-          ))}
-        </>
-      }
-    >
-      {/* Upcoming Consultations */}
-      <Widget
-        title="Upcoming Consultations"
-        description="Today's schedule"
-        className="xl:col-span-7"
-      >
-        <div className="space-y-3">
-          {upcomingConsultations.map((consultation) => (
-            <ActivityItem
-              key={consultation.consultationId}
-              name={consultation.name}
-              description={consultation.description}
-              time={consultation.time}
-            />
-          ))}
+    <div className="mx-auto max-w-screen-2xl space-y-5 pb-8">
+      <ExpertDashboardHeader
+        workspaceName={workspaceName}
+        role={role}
+        data={query.data}
+        stale={query.isError}
+      />
+      {query.isError && query.data && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-amber-700">
+          Updates are unavailable. Showing the last loaded worklist.
+          <Button variant="link" onClick={() => void query.refetch()}>
+            Retry
+          </Button>
         </div>
-      </Widget>
-
-      <Widget
-        title="Workspace Summary"
-        description="Loaded from backend workspace endpoint"
-        className="xl:col-span-5"
-      >
-        {workspaceLoading ? (
-          <EmptyState
-            title="Loading workspace"
-            description="Fetching workspace details from the backend."
-          />
-        ) : workspace?.workspace ? (
-          <div className="space-y-4">
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Workspace name</p>
-              <p className="mt-2 text-lg font-semibold">{workspace.workspace.name}</p>
-            </Card>
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Workspace slug</p>
-              <p className="mt-2 text-lg font-semibold">{workspace.workspace.slug}</p>
-            </Card>
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Your workspace role</p>
-              <p className="mt-2 text-lg font-semibold">{workspace.member?.role ?? 'Unknown'}</p>
-            </Card>
-          </div>
-        ) : (
-          <EmptyState
-            title="Workspace unavailable"
-            description="Could not load workspace details from the backend."
-          />
-        )}
-      </Widget>
-
-      {/* Notifications */}
-      <Widget title="Notifications" description="Latest updates" className="xl:col-span-5">
-        <div className="space-y-3">
-          {notifications.map((notification) => (
-            <NotificationItem
-              key={notification.notificationId}
-              title={notification.title}
-              description={notification.description}
-              time={notification.time}
-              unread={notification.unread}
-            />
-          ))}
+      )}
+      <ExpertMetrics {...section} />
+      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="min-w-0 md:col-span-2 xl:col-span-1">
+          <IncomingExpertRequest {...section} />
         </div>
-      </Widget>
-
-      {/* Recent Activity */}
-      <Widget title="Recent Activity" description="Latest actions" className="xl:col-span-7">
-        <div className="space-y-3">
-          {recentActivities.map((activity) => (
-            <ActivityItem
-              key={activity.activityId}
-              name={activity.name}
-              description={activity.description}
-              time={activity.time}
-            />
-          ))}
-        </div>
-      </Widget>
-
-      {/* AI Suggestions */}
-      <Widget
-        title="AI Suggestions"
-        description="Review before confirming diagnosis"
-        className="xl:col-span-5"
-      >
-        <div className="space-y-4">
-          {aiSuggestions.map((suggestion) => (
-            <Card key={suggestion.suggestionId} variant="medical" className="p-4">
-              <h4 className="font-semibold">{suggestion.title}</h4>
-
-              <p className="mt-2 text-sm text-muted-foreground">{suggestion.description}</p>
-            </Card>
-          ))}
-        </div>
-      </Widget>
-    </DashboardLayout>
+        <ExpertTodaySchedule {...section} />
+        <PendingReviews {...section} />
+      </div>
+      <div className="grid items-start gap-4 xl:grid-cols-3">
+        <ExpertAssignedCases
+          {...section}
+          tab={tab}
+          page={page}
+          onTab={(next) => {
+            setTab(next);
+            setPage(1);
+          }}
+          onPage={setPage}
+        />
+        <RecentCollaborations {...section} />
+      </div>
+      {query.data && (
+        <p className="text-xs text-muted-foreground">
+          Today&apos;s schedule uses WAT. Updated{' '}
+          {new Date(query.data.generatedAt).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+          . Refreshes every 15 seconds.
+        </p>
+      )}
+    </div>
+  );
+}
+export function ExpertDashboard() {
+  const { data } = useGetWorkspace();
+  if (!data?.workspace || data.member?.role !== 'EXPERT') return null;
+  return (
+    <ExpertWorkspaceDashboard
+      key={data.workspace.id}
+      workspaceId={data.workspace.id}
+      workspaceName={data.workspace.name}
+      role={data.member.role}
+    />
   );
 }

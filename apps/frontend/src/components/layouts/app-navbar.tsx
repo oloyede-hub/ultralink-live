@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { MoreHorizontal, Search, Menu } from 'lucide-react';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 import { Button } from '@/components/ui/button';
 import MessageButton from './navbar/message-button';
 import NotificationButton from './navbar/notification-button';
@@ -21,23 +22,26 @@ export default function AppNavbar({
   onToggleMenu,
   isMobileOpen,
 }: AppNavbarProps): React.JSX.Element {
+  const membershipRole = useAuthStore((state) => state.currentMember?.role);
+  const platform = useAuthStore((state) => state.user?.role) === 'SUPER_ADMIN';
+  const canInvite = !platform && (membershipRole === 'OWNER' || membershipRole === 'MANAGER');
   const hasCollapsedCondition = Boolean(isCollapsed);
   const [isOpen, setIsOpen] = React.useState<boolean>(false);
   return (
-    <header className="flex h-16 w-full items-center justify-between border-b border-border bg-background px-6 select-none">
-      <div className="flex items-center w-full gap-2">
+    <header className="flex h-16 w-full items-center justify-between border-b border-border bg-background px-4 sm:px-6 select-none">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <Button
           variant="ghost"
           size="icon"
-          className="lg:hidden"
+          className="shrink-0 lg:hidden"
           aria-label="Open navigation"
           aria-expanded={Boolean(isMobileOpen)}
           onClick={onToggleMenu}
         >
           <Menu className="size-5" />
         </Button>
-        {hasCollapsedCondition && (
-          <div className="relative w-full max-w-xl px-2 transition-all duration-200">
+        {hasCollapsedCondition && !platform && (
+          <div className="relative hidden w-full max-w-xl px-2 transition-all duration-200 sm:block">
             <Search className="absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
@@ -47,22 +51,34 @@ export default function AppNavbar({
           </div>
         )}
       </div>
-      <div className="flex items-center gap-2">
-        <InviteMemberButton open={isOpen} onOpen={setIsOpen} />
+      <div className="flex shrink-0 items-center gap-2">
+        {canInvite && (
+          <InviteMemberButton
+            open={isOpen}
+            onOpen={setIsOpen}
+            aria-label="Invite Member"
+            showSparkles={false}
+            className="size-9 p-0 sm:h-11 sm:w-auto sm:px-4"
+          >
+            <span className="hidden sm:inline">Invite Member</span>
+          </InviteMemberButton>
+        )}
         <ThemeToggle />
-        <MessageButton />
+        {!platform && <MessageButton />}
         <NotificationButton />
         <UserMenu />
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label="More platform setting channels"
-          className="size-9 rounded-lg"
-          leftIcon={<MoreHorizontal className="size-4 text-muted-foreground" />}
-        />
+        {!platform && (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="More platform setting channels"
+            className="hidden size-9 rounded-lg sm:inline-flex"
+            leftIcon={<MoreHorizontal className="size-4 text-muted-foreground" />}
+          />
+        )}
       </div>
 
-      {isOpen && <InviteMemberDialog open={isOpen} onOpenChange={setIsOpen} />}
+      {canInvite && isOpen && <InviteMemberDialog open={isOpen} onOpenChange={setIsOpen} />}
     </header>
   );
 }

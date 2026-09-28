@@ -7,11 +7,12 @@ import { authApi } from '@/features/auth/api/auth.api';
 import { useAuthStore } from '@/features/auth/store/auth.store';
 // import { useBootstrap } from './use-bootstrap';
 
-export function useGetWorkspace() {
+export function useGetWorkspace(enabled = true) {
   const currentWorkspace = useAuthStore((state) => state.currentWorkspace);
   const currentMember = useAuthStore((state) => state.currentMember);
 
   return useQuery({
+    enabled,
     // queryKey uniquely identifies this data cache
     queryKey: ['workspaces', 'me', currentWorkspace?.id],
 
@@ -44,8 +45,9 @@ export function useGetWorkspace() {
   });
 }
 
-export function useGetAllWorkspaces() {
+export function useGetAllWorkspaces(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['workspaces', 'all'],
     queryFn: async () => {
       const data = await workspaceApi.getAllWorkspace();

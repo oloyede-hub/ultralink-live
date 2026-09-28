@@ -1,3 +1,4 @@
+import { AdminModule } from './admin/admin.module';
 import { CollaborationHubModule } from './collaboration-hub/collaboration-hub.module';
 import { CollaborationModule } from './collaboration/collaboration.module';
 import { CalendarModule } from './calendar/calendar.module';
@@ -21,6 +22,7 @@ import { StorageModule } from './storage/storage.module';
 
 @Module({
   imports: [
+    AdminModule,
     StorageModule,
     PrismaModule,
     SecurityModule,

@@ -14,15 +14,19 @@ export function LiveRequestExpertsStep({
   caseId: string;
 }) {
   const { step, setStep, expertise, selectExpert, filter, setFilter, expertsQuery } = flow;
-  const experts = (expertsQuery.data || []).filter(
-    (expert) =>
-      filter === 'All' ||
-      (filter === 'Radiologists'
-        ? /radiolog/i.test(expert.profession + ' ' + expert.title)
-        : filter === 'Sonographers'
-          ? /sonograph|ultrasound/i.test(expert.profession + ' ' + expert.title)
-          : expert.specialty.toLowerCase() === expertise.toLowerCase()),
-  );
+  const experts = [...(expertsQuery.data || [])]
+    .sort(
+      (a, b) => Number(b.id === flow.preferredExpertId) - Number(a.id === flow.preferredExpertId),
+    )
+    .filter(
+      (expert) =>
+        filter === 'All' ||
+        (filter === 'Radiologists'
+          ? /radiolog/i.test(expert.profession + ' ' + expert.title)
+          : filter === 'Sonographers'
+            ? /sonograph|ultrasound/i.test(expert.profession + ' ' + expert.title)
+            : expert.specialty.toLowerCase() === expertise.toLowerCase()),
+    );
   return (
     <>
       {step === 'experts' && (
@@ -55,6 +59,13 @@ export function LiveRequestExpertsStep({
                 <StatusDot variant="success" />
                 {experts.length} {experts.length === 1 ? 'expert' : 'experts'} available now
               </p>
+              {flow.preferredExpertId && (
+                <p className="text-sm text-muted-foreground">
+                  {experts.some((expert) => expert.id === flow.preferredExpertId)
+                    ? 'Your preferred expert is listed first. Confirm your choice below.'
+                    : 'Your preferred expert is not currently available in this list. You can choose another expert.'}
+                </p>
+              )}
               {experts.length ? (
                 <div className="space-y-3">
                   {experts.map((expert) => (

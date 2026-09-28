@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { randomUUID } from 'node:crypto';
 
 export interface StorageFile {
   buffer: Buffer;
@@ -17,11 +18,15 @@ export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
   private client: SupabaseClient | null = null;
   private readonly bucketName: string;
+  private readonly workspaceLogoBucket: string;
   private readonly memoryStore = new Map<string, StorageFile>();
 
   constructor(private readonly config: ConfigService) {
     this.bucketName =
       this.config.get<string>('SUPABASE_STORAGE_BUCKET') || 'clinical-cases';
+    this.workspaceLogoBucket =
+      this.config.get<string>('SUPABASE_WORKSPACE_LOGO_BUCKET') ||
+      'workspace-logos';
 
     const supabaseUrl =
       this.config.get<string>('SUPABASE_URL') || process.env.SUPABASE_URL;
@@ -40,12 +45,22 @@ export class StorageService implements OnModuleInit {
     }
   }
 
+  async checkIntegration() {
+    if (!this.client) return 'Memory fallback';
+    const { data, error } = await this.client.storage.getBucket(
+      this.bucketName,
+    );
+    if (error || !data) throw new Error('Storage check failed');
+    return 'Reachable';
+  }
+
   async onModuleInit() {
     if (this.client) {
       this.logger.log(
         `Initializing Supabase Storage client with bucket: "${this.bucketName}"`,
       );
       await this.ensureBucket();
+      await this.ensureWorkspaceLogoBucket();
     } else {
       this.logger.warn(
         `SUPABASE_URL or key not provided. StorageService is using in-memory storage fallback. No local disk files will be created.`,
@@ -85,6 +100,53 @@ export class StorageService implements OnModuleInit {
         `Bucket existence check failed: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
+  }
+
+  private async ensureWorkspaceLogoBucket(): Promise<void> {
+    if (!this.client) return;
+
+    const { data: bucket, error } = await this.client.storage.getBucket(
+      this.workspaceLogoBucket,
+    );
+    if (!error && bucket) return;
+
+    const { error: createError } = await this.client.storage.createBucket(
+      this.workspaceLogoBucket,
+      { public: true, fileSizeLimit: 5 * 1024 * 1024 },
+    );
+    if (createError) {
+      this.logger.warn(
+        `Could not create public workspace logo bucket "${this.workspaceLogoBucket}": ${createError.message}`,
+      );
+    }
+  }
+
+  async uploadWorkspaceLogo(buffer: Buffer, mimeType: string): Promise<string> {
+    if (!this.client) {
+      throw new Error(
+        'Supabase storage is required to upload workspace logos.',
+      );
+    }
+
+    const extensionByMimeType: Record<string, string> = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+      'image/gif': 'gif',
+    };
+    const extension = extensionByMimeType[mimeType];
+    if (!extension) throw new Error('Unsupported workspace logo image type.');
+
+    const fileKey = `${randomUUID()}.${extension}`;
+    const { error } = await this.client.storage
+      .from(this.workspaceLogoBucket)
+      .upload(fileKey, buffer, { contentType: mimeType, upsert: false });
+    if (error)
+      throw new Error(`Failed to upload workspace logo: ${error.message}`);
+
+    return this.client.storage
+      .from(this.workspaceLogoBucket)
+      .getPublicUrl(fileKey).data.publicUrl;
   }
 
   /**
@@ -150,8 +212,8 @@ export class StorageService implements OnModuleInit {
   private async fallbackLegacyFile(fileKey: string): Promise<StorageFile> {
     try {
       const { readFile } = await import('node:fs/promises');
-      const { join } = await import('node:path');
-      const legacyPath = join(
+      const path = await import('node:path');
+      const legacyPath = path.join(
         process.cwd(),
         'storage',
         'clinical-cases',

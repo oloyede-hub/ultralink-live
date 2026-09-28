@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { FormProvider, useForm } from 'react-hook-form';
 
@@ -41,6 +41,13 @@ export function ProfileStepper() {
       darkMode: false,
     },
   });
+
+  useEffect(() => {
+    if (!form.getValues('timezone')) {
+      const detectedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (detectedTimezone) form.setValue('timezone', detectedTimezone);
+    }
+  }, [form]);
 
   const completeProfile = useCompleteProfile();
 

@@ -12,6 +12,15 @@ export interface JoinWorkspaceDto {
   code?: string;
 }
 
+export interface WorkspaceInvitationDetails {
+  workspaceName: string;
+  email: string;
+  role: string;
+  status: 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
+  expiresAt: string;
+  hasAccount: boolean;
+}
+
 export interface WorkspaceResponse {
   ownerId?: string | null;
   id: string;

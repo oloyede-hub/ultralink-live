@@ -79,6 +79,7 @@ export function useLiveRequestFlow(caseId: string) {
     workspaceId,
     router,
     requestId,
+    preferredExpertId: params.get('expert'),
     step,
     setStep,
     expertise,

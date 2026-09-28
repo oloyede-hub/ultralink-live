@@ -72,3 +72,24 @@ export function requestView(
     expiresAt: record.expiresAt,
   };
 }
+
+/** Shared eligibility rule for discovery and request creation. */
+export function availableExpertWhere(
+  workspaceId: string,
+  userId: string,
+  now = new Date(),
+): Prisma.WorkspaceMemberWhereInput {
+  return {
+    workspaceId,
+    role: 'EXPERT',
+    userId: { not: userId },
+    user: { deletedAt: null },
+    presence: {
+      is: {
+        status: 'ONLINE',
+        currentLiveSessionId: null,
+        lastSeenAt: { gt: new Date(now.getTime() - 90_000) },
+      },
+    },
+  };
+}

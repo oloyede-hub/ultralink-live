@@ -12,9 +12,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { loginSchema, LoginSchema } from '@/features/auth/schemas/login.schema';
 import { useLogin } from '@/features/auth/hook/use-login';
+import { useSearchParams } from 'next/navigation';
 
 export function LoginForm(): React.JSX.Element {
   const { mutate: login, isPending, error } = useLogin();
+  const inviteToken = useSearchParams().get('invite');
 
   const errorMessage =
     error instanceof Error && 'response' in error
@@ -97,7 +99,11 @@ export function LoginForm(): React.JSX.Element {
 
       <SocialLogin />
 
-      <AuthFooter text="Don't have an account?" linkText="Create account" href="/register" />
+      <AuthFooter
+        text="Don't have an account?"
+        linkText="Create account"
+        href={inviteToken ? `/register?invite=${encodeURIComponent(inviteToken)}` : '/register'}
+      />
     </div>
   );
 }

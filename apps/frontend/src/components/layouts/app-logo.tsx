@@ -47,6 +47,7 @@ export function WorkspaceSwitcher({
   className,
 }: WorkspaceSwitcherProps) {
   const activeWorkspace = useAuthStore((state) => state.currentWorkspace);
+  const activeMember = useAuthStore((state) => state.currentMember);
 
   const handleOpenWorkspace = () => {
     setIsOpen(true);
@@ -55,14 +56,13 @@ export function WorkspaceSwitcher({
   if (!activeWorkspace) {
     return null;
   }
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
           className={cn(
-            'flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left',
+            'flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left border-2',
             'hover:bg-accent hover:text-accent-foreground',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             'transition-colors',
@@ -72,8 +72,8 @@ export function WorkspaceSwitcher({
         >
           <Image
             // TODO: Store real workspace images url in the cloud and retrive from there
-            // src={activeWorkspace?.logoUrl ?? '/core/screen.png'}
-            src={'/core/screen.png'}
+            src={activeWorkspace?.logoUrl ?? '/core/screen.png'}
+            // src={'/core/screen.png'}
             alt={activeWorkspace.slug || 'logo'}
             width={40}
             height={40}
@@ -87,10 +87,7 @@ export function WorkspaceSwitcher({
                 <span className="truncate text-lg font-bold tracking-tight">
                   {activeWorkspace.name}
                 </span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {/* {activeWorkspace.plan ?? 'Healthcare Intelligence'} */}
-                  {'Healthcare Intelligence'}
-                </span>
+                <span className="truncate text-xs text-muted-foreground">{activeMember?.role}</span>
               </div>
 
               <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -113,8 +110,8 @@ export function WorkspaceSwitcher({
             className="gap-2"
           >
             <Image
-              src={'/core/screen.png'}
-              // src={workspace?.workspace?.logoUrl ?? '/core/screen.png'}
+              src={workspace?.workspace?.logoUrl ?? '/core/screen.png'}
+              // src={'/core/screen.png'}
               alt={workspace?.workspace?.name || 'logo'}
               width={28}
               height={28}
@@ -123,9 +120,9 @@ export function WorkspaceSwitcher({
 
             <div className="flex min-w-0 flex-1 flex-col leading-tight">
               <span className="truncate text-sm font-medium">{workspace?.workspace?.name}</span>
-              {workspace?.workspace.slug && (
+              {workspace?.member?.role && (
                 <span className="truncate text-xs text-muted-foreground">
-                  {workspace.workspace?.slug}
+                  {workspace.member.role}
                 </span>
               )}
             </div>

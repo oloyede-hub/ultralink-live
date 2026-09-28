@@ -1,163 +1,95 @@
-import * as React from 'react';
-
-import {
-  operatorMetrics,
-  operatorNotifications,
-  operatorQuickActions,
-  uploadedFiles,
-  waitingPatients,
-  expertPresence,
-} from '@/data/operator';
-
-import { MetricCard } from '@/components/dashboard/metric-card';
-import { ActionTile } from '@/components/dashboard/action-tile';
-import { Widget } from '@/components/dashboard/widget';
-import { ActivityItem } from '@/components/dashboard/activity-item';
-import { PresenceItem } from '@/components/dashboard/presence-item';
-import { NotificationItem } from '@/components/dashboard/notification-item';
-import { FileItem } from '@/components/dashboard/file-item';
-import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
-import { EmptyState } from '@/components/shared/EmptyState/empty-state';
-import { greetUser } from '@/components/shared/weather/greetUsers';
+'use client';
+import { useState } from 'react';
 import { useCurrentUser } from '@/features/auth/hook/use-current-user';
 import { useGetWorkspace } from '@/features/workspace/hooks/use-getWorkspace';
-import { Card } from '@/components/shared/Card';
-
-export function OperatorDashboard(): React.JSX.Element {
+import { Button } from '@/components/ui/button';
+import { CollaborationCasePicker } from '@/components/clinical-cases/collaboration-case-picker';
+import { OperatorDashboardHeader } from '@/components/dashboard/operator/operator-dashboard-header';
+import { OperatorMetrics } from '@/components/dashboard/operator/operator-metrics';
+import { ExpertAssistanceHero } from '@/components/dashboard/operator/expert-assistance-hero';
+import { OperatorCaseWorklist } from '@/components/dashboard/operator/operator-case-worklist';
+import { UpcomingCollaborations } from '@/components/dashboard/operator/upcoming-collaborations';
+import { AvailableExperts } from '@/components/dashboard/operator/available-experts';
+import { useOperatorDashboard } from '@/components/dashboard/operator/use-operator-dashboard';
+import {
+  operatorTabs,
+  type OperatorTab,
+} from '@/components/dashboard/operator/operator-dashboard.types';
+function OperatorWorkspaceDashboard({
+  workspaceId,
+  workspaceName,
+}: {
+  workspaceId: string;
+  workspaceName: string;
+}) {
   const { data: user } = useCurrentUser();
-  const { data: workspace, isLoading: workspaceLoading } = useGetWorkspace();
-
-  const userName = `${user?.firstName} ${user?.lastName}`;
-  const workspaceName = workspace?.workspace?.name;
-
+  const [tab, setTab] = useState<OperatorTab>('all'),
+    [page, setPage] = useState(1),
+    [picker, setPicker] = useState<{ expertId?: string } | null>(null);
+  const query = useOperatorDashboard(workspaceId, user?.id, tab, page);
+  const section = {
+    data: query.data,
+    loading: query.isPending,
+    failed: query.isError && !query.data,
+    retry: () => void query.refetch(),
+  };
   return (
-    <DashboardLayout
-      title={greetUser(userName)}
-      description={
-        workspaceName
-          ? `Working in ${workspaceName}`
-          : '12 patients are currently waiting for consultation.'
-      }
-      metrics={
-        <>
-          {operatorMetrics.map((metric) => (
-            <MetricCard
-              key={metric.operatorMetricId}
-              title={metric.title}
-              value={metric.value}
-              subtitle={metric.subtitle}
-              icon={<metric.icon className="size-5" />}
-              trend={metric.trend}
-              data={metric.data}
-            />
-          ))}
-        </>
-      }
-      actions={
-        <>
-          {operatorQuickActions.map((action) => (
-            <ActionTile
-              key={action.operatorActionId}
-              title={action.title}
-              description={action.description}
-              href={action.href}
-              icon={<action.icon className="size-5" />}
-            />
-          ))}
-        </>
-      }
-    >
-      {/* Waiting Patients */}
-      <Widget
-        title="Waiting Patients"
-        description="Patients awaiting assignment"
-        className="xl:col-span-7"
-      >
-        <div className="space-y-3">
-          {waitingPatients.map((patient) => (
-            <ActivityItem
-              key={patient.activityId}
-              name={patient.name}
-              description={patient.description}
-              time={patient.time}
-            />
-          ))}
+    <div className="mx-auto max-w-screen-2xl space-y-5 pb-8">
+      <OperatorDashboardHeader workspaceName={workspaceName} />
+      {query.isError && query.data && (
+        <div role="alert" className="text-sm text-amber-700">
+          Updates are unavailable. Showing the last loaded data.
+          <Button variant="link" onClick={section.retry}>
+            Retry
+          </Button>
         </div>
-      </Widget>
-
-      <Widget
-        title="Workspace Summary"
-        description="Built from the backend workspace endpoint"
-        className="xl:col-span-5"
-      >
-        {workspaceLoading ? (
-          <EmptyState
-            title="Loading workspace"
-            description="Fetching workspace details from the backend."
+      )}
+      <OperatorMetrics {...section} />
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.8fr)_minmax(320px,1fr)]">
+        <div className="min-w-0 space-y-4">
+          <ExpertAssistanceHero onRequest={() => setPicker({})} />
+          <OperatorCaseWorklist
+            {...section}
+            title="My Cases"
+            workspaceId={workspaceId}
+            worklist={query.data?.cases}
+            tabs={operatorTabs}
+            tab={tab}
+            page={page}
+            onTab={(value) => {
+              setTab(value);
+              setPage(1);
+            }}
+            onPage={setPage}
           />
-        ) : workspace?.workspace ? (
-          <div className="space-y-4">
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Workspace</p>
-              <p className="mt-2 text-lg font-semibold">{workspace.workspace.name}</p>
-            </Card>
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Your role</p>
-              <p className="mt-2 text-lg font-semibold">{workspace.member?.role ?? 'Unknown'}</p>
-            </Card>
-          </div>
-        ) : (
-          <EmptyState
-            title="Workspace unavailable"
-            description="Could not load workspace details from the backend."
-          />
-        )}
-      </Widget>
-
-      {/* Experts Online */}
-      <Widget title="Experts Online" description="Available specialists" className="xl:col-span-5">
-        <div className="space-y-3">
-          {expertPresence.map((expert) => (
-            <PresenceItem
-              key={expert.presenceId}
-              name={expert.name}
-              role={expert.role}
-              organization={expert.organization}
-              status={expert.status}
-            />
-          ))}
         </div>
-      </Widget>
-
-      {/* Notifications */}
-      <Widget title="Notifications" description="Recent platform events" className="xl:col-span-6">
-        <div className="space-y-3">
-          {operatorNotifications.map((notification) => (
-            <NotificationItem
-              key={notification.notificationId}
-              title={notification.title}
-              description={notification.description}
-              time={notification.time}
-              unread={notification.unread}
-            />
-          ))}
+        <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-1">
+          <UpcomingCollaborations {...section} />
+          <AvailableExperts {...section} onRequest={(expertId) => setPicker({ expertId })} />
         </div>
-      </Widget>
-
-      {/* Recent Uploads */}
-      <Widget title="Recent Uploads" description="Latest medical imaging" className="xl:col-span-6">
-        <div className="space-y-3">
-          {uploadedFiles.map((file) => (
-            <FileItem
-              key={file.fileId}
-              name={file.name}
-              size={file.size}
-              uploadedBy={file.uploadedBy}
-              uploadedAt={file.uploadedAt}
-            />
-          ))}
-        </div>
-      </Widget>
-    </DashboardLayout>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Today&apos;s workload uses WAT. Refreshes every 15 seconds.
+      </p>
+      {picker && (
+        <CollaborationCasePicker
+          workspaceId={workspaceId}
+          action="request-live-expert"
+          expertId={picker.expertId}
+          onClose={() => setPicker(null)}
+        />
+      )}
+    </div>
+  );
+}
+export function OperatorDashboard() {
+  const { data } = useGetWorkspace();
+  if (!data?.workspace || data.member?.role !== 'OPERATOR') return null;
+  return (
+    <OperatorWorkspaceDashboard
+      key={data.workspace.id}
+      workspaceId={data.workspace.id}
+      workspaceName={data.workspace.name}
+    />
   );
 }

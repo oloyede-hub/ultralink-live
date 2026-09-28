@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { authApi } from '../api/auth.api';
 import type { LoginDto } from '../types';
 import { useAuthStore } from '../store/auth.store';
@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 
 export function useLogin() {
   const router = useRouter();
+  const inviteToken = useSearchParams().get('invite');
   const setAccessToken = useAuthStore((state) => state.setAccessToken);
   const clearAuth = useAuthStore((state) => state.clearAuth);
 
@@ -18,7 +19,7 @@ export function useLogin() {
 
     onSuccess: async ({ accessToken }) => {
       setAccessToken(accessToken);
-      router.replace('/bootstrap');
+      router.replace(inviteToken ? `/invite/${encodeURIComponent(inviteToken)}` : '/bootstrap');
     },
     onError: (error) => {
       toast.error(

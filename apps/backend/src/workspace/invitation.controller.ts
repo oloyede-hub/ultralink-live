@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -8,11 +8,16 @@ import { InvitationService } from './invitation.service';
 import { AcceptWorkspaceInvitationDto } from './dto/accept-invitation.dto';
 
 @Controller('workspace-invitations')
-@UseGuards(JwtAuthGuard)
 export class InvitationController {
   constructor(private readonly InvitationService: InvitationService) {}
 
+  @Get(':token')
+  getInvitation(@Param('token') token: string) {
+    return this.InvitationService.getInvitation(token);
+  }
+
   @Post('accept')
+  @UseGuards(JwtAuthGuard)
   accept(
     @CurrentUser()
     user: {

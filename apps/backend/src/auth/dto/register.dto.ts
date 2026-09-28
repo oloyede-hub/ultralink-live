@@ -4,6 +4,8 @@ import {
   IsString,
   MinLength,
   MaxLength,
+  IsOptional,
+  Matches,
 } from 'class-validator';
 
 export class RegisterDto {
@@ -26,4 +28,9 @@ export class RegisterDto {
   @MinLength(8)
   @MaxLength(72)
   password!: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-f0-9]{64}$/i)
+  inviteToken?: string;
 }

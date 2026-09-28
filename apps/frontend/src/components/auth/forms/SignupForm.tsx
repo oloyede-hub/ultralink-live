@@ -12,9 +12,11 @@ import { useRegister } from '@/features/auth/hook/use-register';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 export function SignupForm(): React.JSX.Element {
   const { mutate: registerUser, isPending } = useRegister();
+  const inviteToken = useSearchParams().get('invite');
 
   const [confirmPassword, setConfirmPassword] = useState<string>('');
   const { handleSubmit, register } = useForm<RegisterSchema>({
@@ -74,7 +76,11 @@ export function SignupForm(): React.JSX.Element {
         </Button>
       </form>
 
-      <AuthFooter text="Already have an account?" linkText="Sign in" href="/login" />
+      <AuthFooter
+        text="Already have an account?"
+        linkText="Sign in"
+        href={inviteToken ? `/login?invite=${encodeURIComponent(inviteToken)}` : '/login'}
+      />
     </div>
   );
 }

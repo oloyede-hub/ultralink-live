@@ -1,4 +1,5 @@
 'use client';
+import { EmptyState } from '@/components/shared/EmptyState/empty-state';
 import { useCurrentUser } from '@/features/auth/hook/use-current-user';
 import { AdminDashboard } from './components/admin-dashboard';
 import { ExpertDashboard } from './components/expert-dashboard';
@@ -12,16 +13,20 @@ import { useAuthStore } from '@/features/auth/store/auth.store';
 
 export default function DashboardPage() {
   const { data: user, isLoading: isUserLoading } = useCurrentUser();
-  const { data: workspace, isLoading: isWorkspaceLoading } = useGetWorkspace();
+  const { data: workspace, isLoading: isWorkspaceLoading } = useGetWorkspace(
+    Boolean(user && user.role !== ROLE.SUPER_ADMIN),
+  );
   const currentMember = useAuthStore((state) => state.currentMember);
 
-  if (isUserLoading || isWorkspaceLoading) {
+  if (isUserLoading) {
     return <AppLoading message="Loading dashboard..." status="Fetching your workspace details" />;
   }
 
+  if (user?.role === ROLE.SUPER_ADMIN) return <AdminDashboard />;
+  if (isWorkspaceLoading) return <AppLoading message="Loading workspace..." />;
+
   const workspaceRole = (currentMember?.role ?? workspace?.member?.role) as
     WORKSPACE_ROLE | undefined;
-  const platformRole = user?.role as ROLE | undefined;
 
   if (workspaceRole) {
     switch (workspaceRole) {
@@ -34,13 +39,19 @@ export default function DashboardPage() {
       case WORKSPACE_ROLE.OPERATOR:
         return <OperatorDashboard />;
       default:
-        return <OwnerDashboard />;
+        return (
+          <EmptyState
+            title="Select a workspace"
+            description="Choose a workspace with an active membership to view your dashboard."
+          />
+        );
     }
   }
 
-  if (platformRole === ROLE.SUPER_ADMIN) {
-    return <AdminDashboard />;
-  }
-
-  return <OwnerDashboard />;
+  return (
+    <EmptyState
+      title="Select a workspace"
+      description="Choose a workspace with an active membership to view your dashboard."
+    />
+  );
 }

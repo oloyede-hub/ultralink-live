@@ -74,7 +74,7 @@ export class AuthService {
     await this.mailService.sendVerifyEmail(
       user.email,
       user.firstName,
-      `${process.env.FRONTEND_URL}/verify?token=${verificationToken}`,
+      `${process.env.FRONTEND_URL}/verify?token=${verificationToken}${registerDto.inviteToken ? `&invite=${encodeURIComponent(registerDto.inviteToken)}` : ''}`,
     );
 
     const passwordHash = await this.passwordService.hash(password);

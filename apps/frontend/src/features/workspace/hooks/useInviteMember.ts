@@ -15,8 +15,10 @@ export function useInviteMember() {
     onSuccess: () => {
       toast.success('Invitation sent successfully!');
     },
-    onError: (error: any) => {
-      const message = error?.response?.data?.message || 'Failed to send invitation.';
+    onError: (error: unknown) => {
+      const message =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        'Failed to send invitation.';
       toast.error(message);
     },
   });

@@ -10,6 +10,7 @@ import { Prisma } from '../generated/prisma/client';
 import { RealtimeService } from '../realtime/realtime.service';
 import { CreateLiveRequestDto } from './live-expert.dto';
 import {
+  availableExpertWhere,
   expertView,
   memberInclude,
   requestInclude,
@@ -38,19 +39,7 @@ export class LiveExpertService {
     });
     if (!clinicalCase) throw new NotFoundException('Case not found.');
     const members = await this.prisma.workspaceMember.findMany({
-      where: {
-        workspaceId,
-        role: 'EXPERT',
-        userId: { not: userId },
-        user: { deletedAt: null },
-        presence: {
-          is: {
-            status: 'ONLINE',
-            currentLiveSessionId: null,
-            lastSeenAt: { gt: new Date(Date.now() - 90_000) },
-          },
-        },
-      },
+      where: availableExpertWhere(workspaceId, userId),
       include: memberInclude,
       orderBy: { joinedAt: 'asc' },
     });
@@ -150,18 +139,8 @@ export class LiveExpertService {
           );
         const expert = await tx.workspaceMember.findFirst({
           where: {
+            ...availableExpertWhere(workspaceId, userId),
             id: dto.expertId,
-            workspaceId,
-            role: 'EXPERT',
-            userId: { not: userId },
-            user: { deletedAt: null },
-            presence: {
-              is: {
-                status: 'ONLINE',
-                currentLiveSessionId: null,
-                lastSeenAt: { gt: new Date(Date.now() - 90_000) },
-              },
-            },
           },
         });
         if (!expert)

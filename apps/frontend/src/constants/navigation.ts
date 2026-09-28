@@ -11,6 +11,7 @@ import {
   Plug,
   Settings,
   FilePlus2,
+  UserRound,
   type LucideIcon,
 } from 'lucide-react';
 import { WORKSPACE_ROLE } from './app';
@@ -45,6 +46,18 @@ export interface NavigationGroup {
 }
 
 export const navigation: NavigationGroup[] = [
+  {
+    title: 'Account',
+    items: [
+      {
+        label: 'Profile',
+        description: 'Your professional profile',
+        href: '/profile/setup',
+        icon: UserRound,
+        roles: [WORKSPACE_ROLE.EXPERT, WORKSPACE_ROLE.OPERATOR, WORKSPACE_ROLE.MANAGER],
+      },
+    ],
+  },
   {
     title: 'Overview',
     items: [
@@ -184,7 +197,113 @@ export const navigationItems = navigation.flatMap((group) => group.items);
 
 export function getNavigationForRole(role: MemberRole | undefined): NavigationGroup[] {
   if (!role) return [];
-  return navigation
-    .map((group) => ({ ...group, items: group.items.filter((item) => item.roles.includes(role)) }))
+  const expertRoutes = new Set([
+    '/dashboard',
+    '/dashboard/cases',
+    '/dashboard/live-collaboration',
+    '/calendar',
+    '/messages',
+    '/profile/setup',
+  ]);
+  const focusedRole = role !== WORKSPACE_ROLE.OWNER;
+  const groups = navigation
+    .map((group) => ({
+      ...group,
+      items: group.items
+        .filter(
+          (item) =>
+            item.roles.includes(role) &&
+            (!focusedRole ||
+              expertRoutes.has(item.href) ||
+              (role !== WORKSPACE_ROLE.EXPERT && item.href === '/dashboard/create-case')),
+        )
+        .map((item) =>
+          focusedRole
+            ? {
+                ...item,
+                badge: undefined,
+                label:
+                  item.href === '/dashboard/cases'
+                    ? role === WORKSPACE_ROLE.OPERATOR
+                      ? 'My Cases'
+                      : role === WORKSPACE_ROLE.EXPERT
+                        ? 'Assigned Cases'
+                        : item.label
+                    : item.label,
+              }
+            : item,
+        ),
+    }))
     .filter((group) => group.items.length > 0);
+  return [
+    ...groups.filter((group) => group.title !== 'Account'),
+    ...groups.filter((group) => group.title === 'Account'),
+  ];
 }
+
+export const platformNavigation: NavigationGroup[] = [
+  {
+    title: 'Overview',
+    items: [
+      {
+        label: 'Dashboard',
+        description: 'Platform overview',
+        href: '/dashboard',
+        icon: LayoutDashboard,
+        roles: [],
+      },
+    ],
+  },
+  {
+    title: 'Platform',
+    items: [
+      {
+        label: 'Workspaces',
+        description: 'Workspace administration',
+        href: '/admin/workspaces',
+        icon: Building2,
+        roles: [],
+      },
+      {
+        label: 'Users',
+        description: 'Platform user directory',
+        href: '/admin/users',
+        icon: Users,
+        roles: [],
+      },
+      {
+        label: 'Experts',
+        description: 'Users with expert memberships',
+        href: '/admin/users?role=EXPERT',
+        icon: UserRound,
+        roles: [],
+      },
+      {
+        label: 'Operators',
+        description: 'Users with operator memberships',
+        href: '/admin/users?role=OPERATOR',
+        icon: UserRound,
+        roles: [],
+      },
+      {
+        label: 'Managers',
+        description: 'Users with manager memberships',
+        href: '/admin/users?role=MANAGER',
+        icon: UserRound,
+        roles: [],
+      },
+    ],
+  },
+  {
+    title: 'System',
+    items: [
+      {
+        label: 'Audit Logs',
+        description: 'Recorded platform events',
+        href: '/admin/audit-logs',
+        icon: ChartColumn,
+        roles: [],
+      },
+    ],
+  },
+];

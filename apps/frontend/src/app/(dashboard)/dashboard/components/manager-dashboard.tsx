@@ -1,222 +1,120 @@
-import * as React from 'react';
-
-import { ActionTile } from '@/components/dashboard/action-tile';
-import { ActivityItem } from '@/components/dashboard/activity-item';
-import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
-import { MetricCard } from '@/components/dashboard/metric-card';
-import { PresenceItem } from '@/components/dashboard/presence-item';
-import { Widget } from '@/components/dashboard/widget';
-import { Card } from '@/components/shared/Card';
-import { EmptyState } from '@/components/shared/EmptyState/empty-state';
-import { StatusBadge } from '@/components/shared/StatusBadge/status-badge';
-import { greetUser } from '@/components/shared/weather/greetUsers';
+'use client';
+import { useState } from 'react';
 import { useCurrentUser } from '@/features/auth/hook/use-current-user';
 import { useGetWorkspace } from '@/features/workspace/hooks/use-getWorkspace';
-
+import { Button } from '@/components/ui/button';
+import { CollaborationCasePicker } from '@/components/clinical-cases/collaboration-case-picker';
+import { InviteMemberDialog } from '@/components/onboarding/dialog/InviteMemberDialog';
+import { ClinicalDashboardHeader } from '@/components/dashboard/clinical-dashboard-header';
+import { DashboardWorklist } from '@/components/dashboard/dashboard-worklist';
 import {
-  managerMetrics,
-  managerQuickActions,
-  managerTeamMembers,
-  turnaroundStats,
-  expertWorkload,
-  unassignedCases,
-} from '@/data/dashboard-manager';
-
-type StatusBadgeVariant = 'neutral' | 'warning' | 'primary' | 'success' | 'danger' | 'info';
-
-const priorityVariant = (priority: string): StatusBadgeVariant => {
-  switch (priority.toLowerCase()) {
-    case 'urgent':
-      return 'danger';
-    case 'high':
-      return 'warning';
-    case 'normal':
-      return 'primary';
-    default:
-      return 'neutral';
-  }
-};
-
-export function ManagerDashboard(): React.JSX.Element {
+  AttentionCases,
+  ActiveCollaborations,
+  TodaySchedule,
+} from '@/components/dashboard/owner/operational-sections';
+import { TeamOverview } from '@/components/dashboard/owner/recent-cases-and-team';
+import { DashboardQuickActions } from '@/components/dashboard/owner/dashboard-quick-actions';
+import { ManagerMetrics } from '@/components/dashboard/manager/manager-metrics';
+import { useManagerDashboard } from '@/components/dashboard/manager/use-manager-dashboard';
+import {
+  managerTabs,
+  type ManagerTab,
+} from '@/components/dashboard/manager/manager-dashboard.types';
+function ManagerWorkspaceDashboard({
+  workspaceId,
+  workspaceName,
+}: {
+  workspaceId: string;
+  workspaceName: string;
+}) {
   const { data: user } = useCurrentUser();
-  const { data: workspace, isLoading: workspaceLoading } = useGetWorkspace();
-
-  const fullName = `${user?.firstName} ${user?.lastName}`;
-  const workspaceName = workspace?.workspace?.name;
-  const workspaceRole = workspace?.member?.role;
-
+  const [tab, setTab] = useState<ManagerTab>('all'),
+    [page, setPage] = useState(1),
+    [picker, setPicker] = useState<'assign' | 'schedule-collaboration' | null>(null),
+    [invite, setInvite] = useState(false);
+  const query = useManagerDashboard(workspaceId, user?.id, tab, page);
+  const section = {
+    workspaceId,
+    data: query.data,
+    loading: query.isPending,
+    failed: query.isError && !query.data,
+    retry: () => void query.refetch(),
+  };
   return (
-    <DashboardLayout
-      title={greetUser(fullName)}
-      description={
-        workspaceName ? `Managing ${workspaceName} workspace.` : 'What needs attention right now?'
-      }
-      metrics={
-        <>
-          {managerMetrics.map((metric) => (
-            <MetricCard
-              key={metric.managerMetricId}
-              title={metric.title}
-              value={metric.value}
-              subtitle={metric.subtitle}
-              icon={<metric.icon className="size-5" />}
-              trend={metric.trend}
-              data={metric.data}
-            />
-          ))}
-        </>
-      }
-      actions={
-        <>
-          {managerQuickActions.map((action) => (
-            <ActionTile
-              key={action.managerActionId}
-              title={action.title}
-              description={action.description}
-              href={action.href}
-              icon={<action.icon className="size-5" />}
-            />
-          ))}
-        </>
-      }
-    >
-      <Widget
-        title="Workspace Summary"
-        description="Data loaded from the backend workspace endpoint"
-        className="xl:col-span-7"
-      >
-        {workspaceLoading ? (
-          <EmptyState
-            title="Loading workspace"
-            description="Fetching your workspace details from the backend."
-          />
-        ) : workspace?.workspace ? (
-          <div className="grid gap-4">
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Workspace</p>
-              <p className="mt-2 text-lg font-semibold">{workspace.workspace.name}</p>
-              <p className="text-xs text-muted-foreground">{workspace.workspace.slug}</p>
-            </Card>
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Your Role</p>
-              <p className="mt-2 text-lg font-semibold">{workspaceRole ?? 'N/A'}</p>
-            </Card>
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Workspace Owner</p>
-              <p className="mt-2 text-lg font-semibold">{workspace.workspace.ownerId}</p>
-            </Card>
-          </div>
-        ) : (
-          <EmptyState
-            title="Workspace data unavailable"
-            description="We couldn't load workspace details from the backend."
-          />
-        )}
-      </Widget>
-
-      <Widget
-        title="Unassigned Cases"
-        description="Cases waiting for expert assignment"
-        className="xl:col-span-7"
-      >
-        <div className="space-y-4">
-          {unassignedCases.map((item) => (
-            <Card key={item.caseId} variant="outline" className="p-4">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="font-semibold">{item.title}</p>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <StatusBadge variant={priorityVariant(item.priority)}>
-                    {item.priority}
-                  </StatusBadge>
-                  <span className="text-xs text-muted-foreground">Assign Expert</span>
-                </div>
-              </div>
-            </Card>
-          ))}
+    <div className="mx-auto max-w-screen-2xl space-y-5 pb-8">
+      <ClinicalDashboardHeader
+        workspaceName={workspaceName}
+        role="MANAGER"
+        description="Coordinate today's cases, experts and team to keep collaborations moving smoothly."
+      />
+      {query.isError && query.data && (
+        <div role="alert" className="text-sm text-amber-700">
+          Updates are unavailable. Showing the last loaded data.
+          <Button variant="link" onClick={section.retry}>
+            Retry
+          </Button>
         </div>
-      </Widget>
-
-      <Widget
-        title="Expert Workload"
-        description="Active cases by expert"
-        className="xl:col-span-5"
-      >
-        <div className="space-y-3">
-          {expertWorkload.map((item) => (
-            <Card key={item.workloadId} variant="outline" className="p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-semibold">{item.name}</p>
-                  <p className="text-sm text-muted-foreground">{item.note}</p>
-                </div>
-                <span className="text-sm font-semibold">{item.active} active</span>
-              </div>
-            </Card>
-          ))}
+      )}
+      <ManagerMetrics {...section} />
+      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="order-1">
+          <AttentionCases {...section} />
         </div>
-      </Widget>
-
-      <Widget
-        title="Turnaround Monitoring"
-        description="Average response times"
-        className="xl:col-span-6"
-      >
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-border p-5">
-            <p className="text-sm text-muted-foreground">Today</p>
-            <p className="mt-3 text-3xl font-semibold">{turnaroundStats.today}</p>
-          </div>
-          <div className="rounded-2xl border border-border p-5">
-            <p className="text-sm text-muted-foreground">This week</p>
-            <p className="mt-3 text-3xl font-semibold">{turnaroundStats.week}</p>
-          </div>
-          <div className="rounded-2xl border border-border p-5">
-            <p className="text-sm text-muted-foreground">Cases exceeding target</p>
-            <p className="mt-3 text-3xl font-semibold">{turnaroundStats.exceedingTarget}</p>
-          </div>
+        <div className="order-2">
+          <ActiveCollaborations {...section} />
         </div>
-      </Widget>
-
-      <Widget
-        title="Team Management"
-        description="Members you can manage today"
-        className="xl:col-span-6"
-      >
-        <div className="space-y-3">
-          {managerTeamMembers.map((member) => (
-            <PresenceItem
-              key={member.memberId}
-              name={member.name}
-              role={member.role}
-              organization={member.organization}
-              status={member.status}
-            />
-          ))}
+        <div className="order-6 md:col-span-2 xl:order-3 xl:col-span-1">
+          <TeamOverview {...section} onInvite={() => setInvite(true)} />
         </div>
-      </Widget>
-
-      <Widget
-        title="Recent Activity"
-        description="Operational changes and status updates"
-        className="xl:col-span-12"
-      >
-        <div className="space-y-3">
-          <ActivityItem name="Operator" description="assigned case #1023" time="12 mins ago" />
-          <ActivityItem
-            name="Dr. Fatima"
-            description="marked case #1019 as urgent"
-            time="35 mins ago"
-          />
-          <ActivityItem
-            name="System"
-            description="4 cases are exceeding target turnaround time"
-            time="1 hour ago"
+        <div className="order-3 md:col-span-2 xl:order-4 xl:col-span-3">
+          <DashboardQuickActions
+            onAssign={() => setPicker('assign')}
+            onSchedule={() => setPicker('schedule-collaboration')}
+            onInvite={() => setInvite(true)}
           />
         </div>
-      </Widget>
-    </DashboardLayout>
+        <div className="order-5 min-w-0 md:col-span-2 xl:order-5">
+          <DashboardWorklist
+            {...section}
+            title="Recent & Unassigned Cases"
+            worklist={query.data?.cases}
+            tabs={managerTabs}
+            tab={tab}
+            page={page}
+            assignment
+            onTab={(value) => {
+              setTab(value);
+              setPage(1);
+            }}
+            onPage={setPage}
+          />
+        </div>
+        <div className="order-4 md:col-span-2 xl:order-6 xl:col-span-1">
+          <TodaySchedule {...section} />
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Today&apos;s schedule uses WAT. Refreshes every 15 seconds.
+      </p>
+      {picker && (
+        <CollaborationCasePicker
+          workspaceId={workspaceId}
+          action={picker}
+          onClose={() => setPicker(null)}
+        />
+      )}
+      {invite && <InviteMemberDialog open onOpenChange={setInvite} />}
+    </div>
+  );
+}
+export function ManagerDashboard() {
+  const { data } = useGetWorkspace();
+  if (!data?.workspace || data.member?.role !== 'MANAGER') return null;
+  return (
+    <ManagerWorkspaceDashboard
+      key={data.workspace.id}
+      workspaceId={data.workspace.id}
+      workspaceName={data.workspace.name}
+    />
   );
 }

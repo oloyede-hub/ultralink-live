@@ -66,6 +66,11 @@ export class LiveKitService implements OnModuleInit, OnModuleDestroy {
       requestTimeout: 8,
     });
   }
+  async checkIntegration() {
+    if (!this.configured()) return 'Not configured';
+    await this.client().listRooms();
+    return 'Reachable';
+  }
   async grant(member: LiveKitMember) {
     const { url, apiKey, secret } = this.settings();
     const room = liveKitRoom(member.sessionId);

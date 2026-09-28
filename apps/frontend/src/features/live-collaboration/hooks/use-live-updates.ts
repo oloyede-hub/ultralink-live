@@ -10,10 +10,16 @@ export function useLiveUpdates(workspaceId?: string) {
   useEffect(() => {
     if (!socket || !workspaceId) return;
     const refreshRequests = () => {
+      void client.invalidateQueries({ queryKey: ['expert-dashboard', workspaceId] });
+      void client.invalidateQueries({ queryKey: ['operator-dashboard', workspaceId] });
+      void client.invalidateQueries({ queryKey: ['manager-dashboard', workspaceId] });
       void client.invalidateQueries({ queryKey: ['collaboration-hub', workspaceId] });
       void client.invalidateQueries({ queryKey: ['live-request', workspaceId] });
     };
     const refreshExperts = () => {
+      void client.invalidateQueries({ queryKey: ['expert-dashboard', workspaceId] });
+      void client.invalidateQueries({ queryKey: ['operator-dashboard', workspaceId] });
+      void client.invalidateQueries({ queryKey: ['manager-dashboard', workspaceId] });
       void client.invalidateQueries({ queryKey: ['live-experts', workspaceId] });
     };
     const refreshRoom = () => {

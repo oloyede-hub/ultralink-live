@@ -40,7 +40,7 @@ function loadSource(filename, state) {
 
 function navigationFixture(role) {
   const state = {
-    user: { id: 'user-1', role: 'SUPER_ADMIN' },
+    user: { id: 'user-1', role: 'USER' },
     currentWorkspace: { id: 'workspace-1', ownerId: 'other-owner' },
     currentMember: role ? { role } : null,
   };
@@ -63,16 +63,35 @@ for (const role of ['OWNER', 'MANAGER', 'OPERATOR', 'EXPERT']) {
       '/dashboard',
       '/dashboard/cases',
       '/messages',
-      '/meetings',
+
       '/calendar',
       '/dashboard/live-collaboration',
-      '/people',
     ]) {
       assert.equal(hrefs.includes(href), true);
     }
+    assert.equal(hrefs.includes('/meetings'), role === 'OWNER');
+    assert.equal(hrefs.includes('/people'), role === 'OWNER');
+    assert.equal(hrefs.includes('/profile/setup'), role !== 'OWNER');
+    if (role === 'EXPERT') {
+      assert.equal(
+        groups()
+          .flatMap((group) => group.items)
+          .find((item) => item.href === '/dashboard/cases').label,
+        'Assigned Cases',
+      );
+      for (const path of [
+        '/ai',
+        '/analytics',
+        '/files',
+        '/workspaces',
+        '/settings',
+        '/integrations',
+      ])
+        assert.equal(hrefs.includes(path), false);
+    }
     assert.equal(hrefs.includes('/dashboard/create-case'), role !== 'EXPERT');
-    assert.equal(hrefs.includes('/files'), role !== 'EXPERT');
-    assert.equal(hrefs.includes('/analytics'), ['OWNER', 'MANAGER'].includes(role));
+    assert.equal(hrefs.includes('/files'), role === 'OWNER');
+    assert.equal(hrefs.includes('/analytics'), role === 'OWNER');
     for (const href of ['/workspaces', '/settings', '/integrations']) {
       assert.equal(hrefs.includes(href), role === 'OWNER');
     }
@@ -103,4 +122,11 @@ test('verified workspace ownership uses owner navigation', () => {
   assert.ok(links().includes('/settings'));
   state.currentMember = null;
   assert.equal(links().length, 0);
+});
+
+test('global Super Admin navigation stays platform-scoped across workspace changes', () => {
+ const {state,links}=navigationFixture('OWNER');state.user.role='SUPER_ADMIN';
+ const before=Array.from(links());assert.ok(before.includes('/admin/workspaces'));assert.ok(before.includes('/admin/users'));assert.equal(before.includes('/dashboard/cases'),false);
+ state.currentMember={role:'EXPERT'};state.currentWorkspace={id:'another',ownerId:'other'};assert.deepEqual(Array.from(links()),before);
+ state.currentMember=null;state.currentWorkspace=null;assert.deepEqual(Array.from(links()),before);
 });

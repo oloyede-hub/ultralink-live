@@ -7,13 +7,14 @@ import { SidebarGroup } from './sidebar-group';
 import { SidebarItem } from './sidebar-item';
 import { WorkspaceSwitcher } from './app-logo';
 import { useWorkspaceNavigation } from '@/features/workspace/hooks/use-workspace-navigation';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useGetAllWorkspaces } from '@/features/workspace/hooks/use-getWorkspace';
 import { useState } from 'react';
 import { useAuthStore } from '@/features/auth/store/auth.store';
+import Image from 'next/image';
 
 interface AppSidebarProps {
   readonly isCollapsed: boolean;
@@ -27,9 +28,14 @@ export default function AppSidebar({
   onNavigate,
 }: AppSidebarProps): React.JSX.Element {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const user = useAuthStore((state) => state.user);
+  const platform = user?.role === 'SUPER_ADMIN';
+  const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
+  const initials = [user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join('');
   const navigation = useWorkspaceNavigation();
 
-  const { data: fetchedWorkspaces } = useGetAllWorkspaces();
+  const { data: fetchedWorkspaces } = useGetAllWorkspaces(!platform);
 
   const workspaces = useAuthStore((state) => state.workspaces);
   const currentWorkspace = useAuthStore((state) => state.currentWorkspace);
@@ -60,18 +66,42 @@ export default function AppSidebar({
         - Added 'flex flex-col flex-1 min-h-0' so it stretches and contains child heights
       */}
       <div className="flex flex-col flex-1 min-h-0 space-y-6 mb-4">
-        <div className={cn('px-2 py-1 flex items-center', isCollapsed ? 'justify-center' : '')}>
-          <WorkspaceSwitcher
-            workspaces={workspaces || []}
-            activeWorkspaceId={currentWorkspace?.id ?? ''}
-            onWorkspaceChange={handleWorkspaceChange}
-            isOpen={isOpenWorkspace}
-            setIsOpen={setIsOpenWorkspace}
-            collapsed={isCollapsed}
-          />
+        <div
+          className={cn(
+            'px-2 py-1 flex flex-col items-center',
+            isCollapsed ? 'justify-center' : '',
+          )}
+        >
+          <div className="flex  my-1 gap-1 items-center justify-center w-full">
+            <Image
+              src={'/core/screen.png'}
+              alt={'logo'}
+              width={56}
+              height={56}
+              className="shrink-0 rounded-md my-1"
+            />
+            <div>
+              <p className="text-lg font-bold">{!isCollapsed && 'UltraLink Live'}</p>
+              {!isCollapsed && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {platform ? 'Platform administration' : 'Healthcare Intelligence'}
+                </p>
+              )}
+            </div>
+          </div>
+          {!platform && (
+            <WorkspaceSwitcher
+              workspaces={workspaces || []}
+              activeWorkspaceId={currentWorkspace?.id ?? ''}
+              onWorkspaceChange={handleWorkspaceChange}
+              isOpen={isOpenWorkspace}
+              setIsOpen={setIsOpenWorkspace}
+              collapsed={isCollapsed}
+            />
+          )}
         </div>
 
-        {!isCollapsed && (
+        {/* {!isCollapsed && !platform && (
           <div className="relative px-2 shrink-0">
             <>
               <Search className="absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -82,7 +112,7 @@ export default function AppSidebar({
               />
             </>
           </div>
-        )}
+        )} */}
 
         {/* 
           Navigation Menu:
@@ -99,7 +129,12 @@ export default function AppSidebar({
             <SidebarGroup key={group.title} title={group.title} isCollapsed={isCollapsed}>
               {group.items.map((item) => {
                 const isActive =
-                  pathname === item.href ||
+                  (item.href.startsWith('/admin/users')
+                    ? pathname === '/admin/users' &&
+                      (searchParams.get('role') || '') === (item.href.split('role=')[1] || '')
+                    : pathname === item.href) ||
+                  (item.href === '/admin/workspaces' &&
+                    pathname.startsWith('/admin/workspaces/')) ||
                   (item.href === '/dashboard/live-collaboration' &&
                     [
                       '/dashboard/live-collaboration/',
@@ -137,16 +172,14 @@ export default function AppSidebar({
             className={cn('flex items-center gap-3', isCollapsed ? 'flex-col justify-center' : '')}
           >
             <Avatar className="size-9 rounded-full">
-              <AvatarImage src="/avatars/alexandro.png" alt="Alexandro Rhye" />
-              <AvatarFallback className="font-semibold text-xs">AR</AvatarFallback>
+              {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={name} />}
+              <AvatarFallback className="font-semibold text-xs">{initials}</AvatarFallback>
             </Avatar>
 
             {!isCollapsed && (
               <div className="leading-tight">
-                <p className="text-sm font-medium text-foreground">Alexandro Rhye</p>
-                <p className="text-xs text-muted-foreground truncate max-w-27.5">
-                  alexandro@email.com
-                </p>
+                <p className="text-sm font-medium text-foreground">{name || 'Your account'}</p>
+                <p className="text-xs text-muted-foreground truncate max-w-27.5">{user?.email}</p>
               </div>
             )}
           </div>
@@ -156,7 +189,7 @@ export default function AppSidebar({
             onClick={toggleSidebar}
             size="sm"
             className="size-8 rounded-lg p-0"
-            aria-label="Logout current profile user session"
+            aria-label="Toggle sidebar width"
             leftIcon={
               isCollapsed ? (
                 <ChevronRight className="size-4 text-muted-foreground hover:text-destructive transition-colors" />

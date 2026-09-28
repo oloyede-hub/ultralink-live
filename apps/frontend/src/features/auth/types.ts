@@ -27,6 +27,13 @@ export interface RegisterDto {
   lastName: string;
   email: string;
   password: string;
+  inviteToken?: string;
+}
+
+export interface RegisterResponse {
+  message: string;
+  data: string;
+  user: Pick<User, 'firstName' | 'lastName' | 'email' | 'emailVerified'>;
 }
 
 export interface ForgotPasswordDto {
@@ -39,6 +46,7 @@ export interface ResetPasswordDto {
 }
 
 export interface AuthUser {
+  avatarUrl?: string | null;
   id: string;
   email: string;
   firstName: string;

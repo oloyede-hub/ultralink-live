@@ -1,6 +1,13 @@
 import { api } from '@/lib/axios';
 
-import type { AuthResponse, LoginDto, RegisterDto, User, VerifyEmailDto } from '../types';
+import type {
+  AuthResponse,
+  LoginDto,
+  RegisterDto,
+  RegisterResponse,
+  User,
+  VerifyEmailDto,
+} from '../types';
 
 export const authApi = {
   login: async (data: LoginDto): Promise<AuthResponse> => {
@@ -9,13 +16,13 @@ export const authApi = {
     return response.data;
   },
 
-  register: async (data: RegisterDto): Promise<AuthResponse> => {
-    const response = await api.post<AuthResponse>('/auth/register', data);
+  register: async (data: RegisterDto): Promise<RegisterResponse> => {
+    const response = await api.post<RegisterResponse>('/auth/register', data);
 
     return response.data;
   },
-  verifyEmail: async (data: VerifyEmailDto): Promise<AuthResponse> => {
-    const response = await api.get<AuthResponse>('/auth/verify', { params: data });
+  verifyEmail: async (data: VerifyEmailDto): Promise<{ message: string }> => {
+    const response = await api.get<{ message: string }>('/auth/verify', { params: data });
 
     return response.data;
   },

@@ -1,205 +1,141 @@
-import * as React from 'react';
-
-import { ActionTile } from '@/components/dashboard/action-tile';
-import { ActivityItem } from '@/components/dashboard/activity-item';
-import { Card } from '@/components/shared/Card';
-import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
-import { MetricCard } from '@/components/dashboard/metric-card';
-import { Widget } from '@/components/dashboard/widget';
-import { EmptyState } from '@/components/shared/EmptyState/empty-state';
-import { greetUser } from '@/components/shared/weather/greetUsers';
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { Plus } from 'lucide-react';
 import { useCurrentUser } from '@/features/auth/hook/use-current-user';
 import { useGetWorkspace } from '@/features/workspace/hooks/use-getWorkspace';
-
+import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/shared/StatusBadge/status-badge';
+import { Weather } from '@/components/shared/weather/weather';
+import { CollaborationCasePicker } from '@/components/clinical-cases/collaboration-case-picker';
+import { InviteMemberDialog } from '@/components/onboarding/dialog/InviteMemberDialog';
+import { OwnerMetrics } from '@/components/dashboard/owner/owner-metrics';
 import {
-  ownerMetrics,
-  ownerQuickActions,
-  ownerRecentActivity,
-  ownerTeamTotals,
-  ownerTeamWorkload,
-  ownerWorkflowStages,
-} from '@/data/dashboard-owner';
+  ActiveCollaborations,
+  AttentionCases,
+  TodaySchedule,
+} from '@/components/dashboard/owner/operational-sections';
+import {
+  RecentClinicalCases,
+  TeamOverview,
+} from '@/components/dashboard/owner/recent-cases-and-team';
+import { DashboardQuickActions } from '@/components/dashboard/owner/dashboard-quick-actions';
+import { useOwnerDashboard } from '@/components/dashboard/owner/use-owner-dashboard';
 
-export function OwnerDashboard(): React.JSX.Element {
+function OwnerWorkspaceDashboard({
+  workspaceId,
+  workspaceName,
+  role,
+}: {
+  workspaceId: string;
+  workspaceName: string;
+  role: string;
+}) {
   const { data: user } = useCurrentUser();
-  const { data: workspace, isLoading: workspaceLoading } = useGetWorkspace();
-
-  const userName = user ? `${user.firstName} ${user.lastName}` : 'Sodiq';
-  const workspaceName = workspace?.workspace?.name;
-  const workspaceRole = workspace?.member?.role;
-
+  const query = useOwnerDashboard(workspaceId);
+  const [picker, setPicker] = useState<'request-live-expert' | 'schedule-collaboration' | null>(
+    null,
+  );
+  const [invite, setInvite] = useState(false);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const section = {
+    workspaceId,
+    data: query.data,
+    loading: query.isPending,
+    failed: query.isError && !query.data,
+    retry: () => void query.refetch(),
+  };
   return (
-    <DashboardLayout
-      title={greetUser(userName)}
-      description={
-        workspaceName
-          ? `Managing workspace ${workspaceName}.`
-          : "Here's what's happening in your workspace."
-      }
-      metrics={
-        <>
-          {ownerMetrics.map((metric) => (
-            <MetricCard
-              key={metric.ownerMetricId}
-              title={metric.title}
-              value={metric.value}
-              subtitle={metric.subtitle}
-              icon={<metric.icon className="size-5" />}
-              trend={metric.trend}
-              data={metric.data}
-            />
-          ))}
-        </>
-      }
-      actions={
-        <>
-          {ownerQuickActions.map((action) => (
-            <ActionTile
-              key={action.ownerActionId}
-              title={action.title}
-              description={action.description}
-              href={action.href}
-              icon={<action.icon className="size-5" />}
-            />
-          ))}
-        </>
-      }
-    >
-      <Widget
-        title="Workspace Overview"
-        description="Workspace data from backend"
-        className="xl:col-span-12"
-      >
-        {workspaceLoading ? (
-          <EmptyState
-            title="Loading workspace..."
-            description="Fetching workspace details from the backend."
-          />
-        ) : workspace?.workspace ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Workspace</p>
-              <p className="mt-2 text-lg font-semibold">{workspace.workspace.name}</p>
-              <p className="text-xs text-muted-foreground">{workspace.workspace.slug}</p>
-            </Card>
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Owner ID</p>
-              <p className="mt-2 text-lg font-semibold">{workspace.workspace.ownerId ?? 'N/A'}</p>
-            </Card>
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Your Role</p>
-              <p className="mt-2 text-lg font-semibold">{workspaceRole ?? 'N/A'}</p>
-            </Card>
-            <Card variant="outline" className="p-4">
-              <p className="text-sm text-muted-foreground">Members</p>
-              <p className="mt-2 text-lg font-semibold">Data pending</p>
-            </Card>
+    <div className="mx-auto max-w-screen-2xl space-y-5 pb-8">
+      <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {greeting}
+            {user?.firstName ? `, ${user.firstName}` : ''} <span aria-hidden>&#128075;</span>
+          </h1>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <p className="text-sm font-medium">{workspaceName}</p>
+            <span aria-hidden className="text-muted-foreground">
+              &bull;
+            </span>
+            <StatusBadge variant="success" dot={false} size="sm">
+              {role}
+            </StatusBadge>
           </div>
-        ) : (
-          <EmptyState
-            title="Workspace not available"
-            description="We couldn't load your workspace details right now."
-          />
-        )}
-      </Widget>
-
-      <Widget
-        title="Case Workflow"
-        description="Incoming → Assigned → In Review → Reported → Completed"
-        className="xl:col-span-7"
-      >
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {ownerWorkflowStages.map((stage) => (
-              <Card key={stage.workflowId} variant="outline" className="p-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{stage.stage}</p>
-                    <p className="mt-2 text-3xl font-semibold">{stage.value}</p>
-                  </div>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground/80">
-                    {stage.progress}%
-                  </span>
-                </div>
-                <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${stage.progress}%` }}
-                  />
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          <p className="text-sm text-muted-foreground">
-            The workflow view highlights where the case flow is slowing down so you can act early.
+          <p className="mt-2 text-sm text-muted-foreground">
+            Monitor clinical activity, manage your team and keep collaborations moving.
           </p>
         </div>
-      </Widget>
-
-      <Widget
-        title="Team Overview"
-        description="Active specialists and workload"
-        className="xl:col-span-5"
-      >
-        <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-border p-4">
-              <p className="text-sm text-muted-foreground">Experts</p>
-              <p className="mt-2 text-3xl font-semibold">{ownerTeamTotals.experts}</p>
-            </div>
-            <div className="rounded-2xl border border-border p-4">
-              <p className="text-sm text-muted-foreground">Operators</p>
-              <p className="mt-2 text-3xl font-semibold">{ownerTeamTotals.operators}</p>
-            </div>
-            <div className="rounded-2xl border border-border p-4">
-              <p className="text-sm text-muted-foreground">Active</p>
-              <p className="mt-2 text-3xl font-semibold">{ownerTeamTotals.active}</p>
-            </div>
-            <div className="rounded-2xl border border-border p-4">
-              <p className="text-sm text-muted-foreground">Offline</p>
-              <p className="mt-2 text-3xl font-semibold">{ownerTeamTotals.offline}</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {ownerTeamWorkload.map((member) => (
-              <Card key={member.memberId} variant="outline" className="p-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="font-semibold">{member.name}</p>
-                    <p className="text-sm text-muted-foreground">{member.role}</p>
-                  </div>
-                  <p className="text-sm font-semibold text-foreground/90">{member.cases} cases</p>
-                </div>
-                <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${member.capacity}%` }}
-                  />
-                </div>
-              </Card>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-5 lg:justify-end">
+          <Weather />
+          <Button asChild>
+            <Link href="/dashboard/create-case">
+              <Plus aria-hidden className="size-4" />
+              Create Case
+            </Link>
+          </Button>
         </div>
-      </Widget>
-
-      <Widget
-        title="Recent Activity"
-        description="Workspace audit trail"
-        className="xl:col-span-12"
-      >
-        <div className="space-y-3">
-          {ownerRecentActivity.map((activity) => (
-            <ActivityItem
-              key={activity.activityId}
-              name={activity.name}
-              description={activity.description}
-              time={activity.time}
-            />
-          ))}
+      </header>
+      {query.isError && query.data && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-amber-700">
+          Updates are unavailable. Showing the last loaded data.
+          <Button variant="link" onClick={() => void query.refetch()}>
+            Retry
+          </Button>
         </div>
-      </Widget>
-    </DashboardLayout>
+      )}
+      <OwnerMetrics
+        metrics={query.data?.metrics ?? null}
+        loading={query.isPending}
+        failed={section.failed || query.data?.metrics === null}
+        retry={section.retry}
+      />
+      <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ActiveCollaborations {...section} />
+        <AttentionCases {...section} />
+        <TodaySchedule {...section} />
+      </div>
+      <DashboardQuickActions
+        onRequest={() => setPicker('request-live-expert')}
+        onSchedule={() => setPicker('schedule-collaboration')}
+        onInvite={() => setInvite(true)}
+      />
+      <div className="grid items-start gap-4 xl:grid-cols-3">
+        <RecentClinicalCases {...section} />
+        <TeamOverview {...section} onInvite={() => setInvite(true)} />
+      </div>
+      {query.data && (
+        <p className="text-xs text-muted-foreground">
+          Today&apos;s workload uses WAT. Updated{' '}
+          {new Date(query.data.generatedAt).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          })}
+          . Refreshes every 30 seconds.
+        </p>
+      )}
+      {picker && (
+        <CollaborationCasePicker
+          workspaceId={workspaceId}
+          action={picker}
+          onClose={() => setPicker(null)}
+        />
+      )}
+      {invite && <InviteMemberDialog open={invite} onOpenChange={setInvite} />}
+    </div>
+  );
+}
+
+export function OwnerDashboard() {
+  const { data } = useGetWorkspace();
+  if (!data?.workspace || data.member?.role !== 'OWNER') return null;
+  return (
+    <OwnerWorkspaceDashboard
+      key={data.workspace.id}
+      workspaceId={data.workspace.id}
+      workspaceName={data.workspace.name}
+      role={data.member.role}
+    />
   );
 }

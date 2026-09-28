@@ -129,6 +129,9 @@ export class UsersService {
 
     const where = {
       deletedAt: null,
+      ...(dto.membershipRole
+        ? { workspaceMemberships: { some: { role: dto.membershipRole } } }
+        : {}),
       ...(search
         ? {
             OR: [
@@ -171,6 +174,7 @@ export class UsersService {
           role: true,
           emailVerified: true,
           createdAt: true,
+          _count: { select: { workspaceMemberships: true } },
         },
       }),
       this.prisma.user.count({ where }),
