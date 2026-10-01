@@ -13,13 +13,18 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { PASSWORD_REQUIREMENTS } from '@/features/auth/schemas/password.schema';
 
 export function SignupForm(): React.JSX.Element {
   const { mutate: registerUser, isPending } = useRegister();
   const inviteToken = useSearchParams().get('invite');
 
   const [confirmPassword, setConfirmPassword] = useState<string>('');
-  const { handleSubmit, register } = useForm<RegisterSchema>({
+  const {
+    handleSubmit,
+    register,
+    formState: { errors },
+  } = useForm<RegisterSchema>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       firstName: '',
@@ -61,10 +66,21 @@ export function SignupForm(): React.JSX.Element {
           {...register('password')}
           label="Password"
           placeholder="Create a password"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          aria-invalid={!!errors.password}
+          aria-describedby={
+            errors.password ? 'password-requirements password-error' : 'password-requirements'
+          }
         />
+
+        <p id="password-requirements" className="text-sm text-muted-foreground">
+          {PASSWORD_REQUIREMENTS}
+        </p>
 
         <PasswordInput
           id="confirmPassword"
+          autoComplete="new-password"
           label="Confirm Password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}

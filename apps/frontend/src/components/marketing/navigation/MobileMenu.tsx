@@ -5,8 +5,27 @@ import { Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { navigation } from '@/data/navigation';
+import Image from 'next/image';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useRouter } from 'next/navigation';
 
 export function MobileMenu(): React.JSX.Element {
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const router = useRouter();
+
+  const imageSize = isDesktop ? 64 : 56;
+
+  const handleLinkClick = () => {
+    const sheetContent = document.querySelector('.sheet-content');
+    if (sheetContent) {
+      sheetContent.classList.remove('open');
+    }
+  };
+
+  const handlleLoginClick = () => {
+    handleLinkClick();
+    router.replace('/login');
+  };
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -15,12 +34,20 @@ export function MobileMenu(): React.JSX.Element {
         </Button>
       </SheetTrigger>
 
-      <SheetContent side="right" className="flex w-80 flex-col">
-        <div className="mt-10 space-y-6">
-          <div>
-            <h2 className="text-lg font-semibold">UltraLink</h2>
-
-            <p className="text-sm text-muted-foreground">Healthcare Intelligence Platform</p>
+      <SheetContent side="right" className="flex w-80 flex-col p-6">
+        <div className="mt-10 space-y-6 ">
+          <div className="flex items-center gap-3">
+            <Image
+              src={'/core/screen.png'}
+              alt={'logo'}
+              width={imageSize}
+              height={imageSize}
+              className="shrink-0 rounded-md my-1"
+            />
+            <div>
+              <h2 className="text-lg font-semibold">UltraLink</h2>
+              <p className="text-xs text-muted-foreground">Healthcare Intelligence Platform</p>
+            </div>
           </div>
 
           <nav className="flex flex-col gap-2">
@@ -37,7 +64,7 @@ export function MobileMenu(): React.JSX.Element {
         </div>
 
         <div className="mt-auto space-y-3">
-          <Button variant="outline" className="w-full">
+          <Button onClick={handlleLoginClick} variant="outline" className="w-full">
             Sign In
           </Button>
 

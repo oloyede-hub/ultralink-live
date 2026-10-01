@@ -1,3 +1,4 @@
+import { IsValidPassword } from './is-valid-password.decorator';
 import { IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class ChangePasswordDto {
@@ -7,9 +8,6 @@ export class ChangePasswordDto {
   @MaxLength(72)
   currentPassword!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(8)
-  @MaxLength(72)
+  @IsValidPassword()
   newPassword!: string;
 }

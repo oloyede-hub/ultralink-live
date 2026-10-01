@@ -1,8 +1,8 @@
+import { IsValidPassword } from './is-valid-password.decorator';
 import {
   IsEmail,
   IsNotEmpty,
   IsString,
-  MinLength,
   MaxLength,
   IsOptional,
   Matches,
@@ -23,10 +23,7 @@ export class RegisterDto {
   @IsNotEmpty()
   email!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  @MinLength(8)
-  @MaxLength(72)
+  @IsValidPassword()
   password!: string;
 
   @IsOptional()

@@ -64,10 +64,15 @@ export function LoginForm(): React.JSX.Element {
             id="password"
             label="Password"
             placeholder="Enter your password"
+            autoComplete="current-password"
+            aria-invalid={!!form.formState.errors.password}
+            aria-describedby={form.formState.errors.password ? 'password-error' : undefined}
             {...form.register('password')}
           />
           {form.formState.errors.password && (
-            <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>
+            <p id="password-error" role="alert" className="text-sm text-destructive">
+              {form.formState.errors.password.message}
+            </p>
           )}
         </div>
 
