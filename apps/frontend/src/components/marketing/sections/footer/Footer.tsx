@@ -54,7 +54,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t py-6 text-center text-sm text-muted-foreground">
-        ? {new Date().getFullYear()} UltraLink. All rights reserved.
+        {new Date().getFullYear()} UltraLink. All rights reserved.
       </div>
     </footer>
   );
