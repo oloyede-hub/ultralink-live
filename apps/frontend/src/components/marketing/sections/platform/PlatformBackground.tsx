@@ -18,7 +18,7 @@ export function PlatformBackground(): React.JSX.Element {
           inset-0
           -z-10
           opacity-30
-          [background-image:linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)]
+          [background-image:linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)]
           [background-size:48px_48px]
         "
       />

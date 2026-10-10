@@ -21,7 +21,7 @@ const problems = [
     icon: <Activity className="size-6" />,
     title: 'Disconnected Imaging',
     description:
-      'Ultrasound studies, measurements, annotations and AI insights exist across multiple systems.',
+      'Ultrasound studies, measurements, annotations and consultation notes exist across multiple systems.',
   },
   {
     icon: <Database className="size-6" />,
@@ -38,7 +38,7 @@ export function ProblemSection(): React.JSX.Element {
         <SectionHeader
           badge="Challenges"
           title="Healthcare imaging shouldn't feel fragmented."
-          description="Modern imaging teams deserve intelligent workflows that connect clinicians, patients and AI into one seamless experience."
+          description="Modern imaging teams deserve coordinated workflows that connect operators and imaging experts into one seamless experience."
         />
         <Reveal>
           <div className="mt-16 grid gap-8 md:grid-cols-2 xl:grid-cols-4">

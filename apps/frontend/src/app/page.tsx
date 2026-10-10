@@ -11,17 +11,19 @@ import { TrustSection } from '@/components/marketing/sections/trust';
 
 export default function Home() {
   return (
-    <>
+    <div className="marketing-site bg-background text-foreground">
       <Navbar />
-      <Hero />
-      <TrustSection />
-      <ProblemSection />
-      <PlatformSection />
-      <WorkflowSection />
-      <WhyUltraLinkSection />
-      <VisionSection />
-      <CTASection />
+      <main className="landing-page">
+        <Hero />
+        <TrustSection />
+        <ProblemSection />
+        <PlatformSection />
+        <WorkflowSection />
+        <WhyUltraLinkSection />
+        <VisionSection />
+        <CTASection />
+      </main>
       <Footer />
-    </>
+    </div>
   );
 }

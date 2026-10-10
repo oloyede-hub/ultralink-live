@@ -6,6 +6,7 @@ import { ToasterProvider } from '@/providers/ToasterProvider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { SocketProvider } from '@/providers/SocketProvider';
+import { ThemeProvider } from '@/providers/ThemeProvider';
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -30,29 +31,15 @@ export default function RootLayout({
       className={`${montserrat.className} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch (_) {}
-            `,
-          }}
-        />
-      </head>
-
       <body className="min-h-full flex flex-col">
-        <QueryProvider>
-          <SocketProvider>
-            <ToasterProvider />
-            <TooltipProvider>{children}</TooltipProvider>
-          </SocketProvider>
-        </QueryProvider>
+        <ThemeProvider>
+          <QueryProvider>
+            <SocketProvider>
+              <ToasterProvider />
+              <TooltipProvider>{children}</TooltipProvider>
+            </SocketProvider>
+          </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

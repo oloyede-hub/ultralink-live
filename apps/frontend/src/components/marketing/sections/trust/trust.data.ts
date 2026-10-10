@@ -1,16 +1,16 @@
-import { ShieldCheck, BrainCircuit, Cloud, Activity, Lock, Database } from 'lucide-react';
+import { UsersRound, Video, CalendarDays, Activity, PanelsTopLeft, Database } from 'lucide-react';
 
 export const trustItems = [
   {
-    icon: ShieldCheck,
-    title: 'Enterprise Security',
-    description: 'Designed with healthcare-grade security principles.',
+    icon: UsersRound,
+    title: 'Expert Collaboration',
+    description: 'Bring ultrasound operators and remote imaging experts together.',
     accent: 'primary',
   },
   {
-    icon: BrainCircuit,
-    title: 'Explainable AI',
-    description: 'Transparent AI insights clinicians can trust.',
+    icon: Video,
+    title: 'Live Communication',
+    description: 'Discuss examinations through voice, video and annotations.',
     accent: 'success',
   },
   {
@@ -26,15 +26,15 @@ export const trustItems = [
     accent: 'info',
   },
   {
-    icon: Cloud,
-    title: 'Cloud Native',
-    description: 'Secure synchronization across every facility.',
+    icon: CalendarDays,
+    title: 'Coordinated Consultations',
+    description: 'Schedule consultations around your clinical workflow.',
     accent: 'primary',
   },
   {
-    icon: Lock,
-    title: 'Privacy Focused',
-    description: 'Built with patient confidentiality in mind.',
+    icon: PanelsTopLeft,
+    title: 'Role-Based Workspaces',
+    description: 'Dedicated workflows for operators, experts and clinical teams.',
     accent: 'success',
   },
 ];

@@ -1,33 +1,29 @@
 'use client';
 
-import * as React from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { useTheme } from 'next-themes';
+import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
+import { useUpdatePreferences } from '@/features/profile/hooks/useUpdatePreferences';
 
 export default function ThemeToggle(): React.JSX.Element {
-  const [theme, setTheme] = React.useState<'light' | 'dark' | null>(null);
-
-  React.useEffect(() => {
-    const frameId = requestAnimationFrame(() => {
-      const isDark = document.documentElement.classList.contains('dark');
-      setTheme(isDark ? 'dark' : 'light');
-    });
-
-    return () => cancelAnimationFrame(frameId);
-  }, []);
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const updatePreferences = useUpdatePreferences();
 
   const toggleTheme = (): void => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-
-    if (nextTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-
-    setTheme(nextTheme);
+    if (updatePreferences.isPending) return;
+    const previousTheme = theme ?? 'system';
+    const darkMode = resolvedTheme !== 'dark';
+    setTheme(darkMode ? 'dark' : 'light');
+    updatePreferences.mutate(
+      { darkMode },
+      {
+        onError: () => {
+          setTheme(previousTheme);
+          toast.error('Unable to save your theme preference. Please try again.');
+        },
+      },
+    );
   };
 
   return (
@@ -35,14 +31,13 @@ export default function ThemeToggle(): React.JSX.Element {
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
+      disabled={updatePreferences.isPending}
       className="border border-border rounded-lg size-9 cursor-pointer"
-      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-label="Toggle dark mode"
+      aria-busy={updatePreferences.isPending}
     >
-      {theme === 'dark' ? (
-        <Sun className="size-[1.1rem] text-muted-foreground" />
-      ) : (
-        <Moon className="size-[1.1rem] text-muted-foreground" />
-      )}
+      <Sun className="hidden dark:block size-[1.1rem] text-muted-foreground" />
+      <Moon className="dark:hidden size-[1.1rem] text-muted-foreground" />
     </Button>
   );
 }

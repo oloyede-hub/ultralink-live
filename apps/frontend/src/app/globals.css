@@ -57,6 +57,9 @@
 }
 
 :root {
+  --brand-button: #2563eb;
+  --brand-button-hover: #1d4ed8;
+  --brand-panel: #0b1220;
   /* Layout */
   --background: oklch(1 0 0);
   --foreground: oklch(0.21 0.02 255);
@@ -133,37 +136,38 @@
 
 .dark,
 .collaboration-surface {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  color-scheme: dark;
+  --background: #0b1220;
+  --foreground: #f1f5f9;
+  --card: #121e30;
+  --card-foreground: #f1f5f9;
+  --popover: #121e30;
+  --popover-foreground: #f1f5f9;
+  --primary: #60a5fa;
+  --primary-foreground: #0b1220;
+  --secondary: #0f1929;
+  --secondary-foreground: #f1f5f9;
+  --muted: #0f1929;
+  --muted-foreground: #a8b8cc;
+  --accent: #192b43;
+  --accent-foreground: #f1f5f9;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: #293b52;
+  --input: #293b52;
+  --ring: #60a5fa;
+  --chart-1: #60a5fa;
+  --chart-2: #a78bfa;
+  --chart-3: #4ade80;
+  --chart-4: #fbbf24;
+  --chart-5: #a8b8cc;
+  --sidebar: #0f1929;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: #60a5fa;
+  --sidebar-primary-foreground: #0b1220;
+  --sidebar-accent: #192b43;
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: #293b52;
+  --sidebar-ring: #60a5fa;
   --success: oklch(0.76 0.17 145);
   --success-foreground: oklch(0.145 0 0);
 
@@ -257,18 +261,6 @@
   }
 }
 
-@keyframes ambient-breath {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 0.6;
-  }
-  50% {
-    transform: scale(1.2) rotate(15deg);
-    opacity: 1;
-  }
-}
-
 @keyframes infinite-loading {
   0% {
     transform: translateX(-180%);
@@ -279,18 +271,10 @@
   }
 }
 
-@keyframes scan {
-  from {
-    transform: translateX(-120%);
-  }
-
-  to {
-    transform: translateX(600%);
-  }
-}
 /* Clinical viewing surfaces share the application's semantic palette. */
 :root,
-.dark {
+.dark,
+.collaboration-surface {
   --live-background: color-mix(in oklab, var(--foreground) 92%, var(--primary));
   --live-card: color-mix(in oklab, var(--foreground) 84%, var(--primary));
   --live-muted: color-mix(in oklab, var(--foreground) 74%, var(--primary));
@@ -306,7 +290,8 @@
   --live-paper-input: var(--input);
   --live-paper-muted-bg: var(--muted);
 }
-.dark {
+.dark,
+.collaboration-surface {
   --live-background: var(--background);
   --live-card: var(--card);
   --live-muted: var(--muted);
@@ -489,5 +474,48 @@
   .room-media-controls > button svg {
     width: 14px;
     height: 14px;
+  }
+}
+
+/* Landing-page anchors account for the sticky navigation. */
+html:has(.landing-page) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.landing-page) {
+    scroll-behavior: auto;
+  }
+  .landing-page *,
+  .landing-nav * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The marketing CTA has a dedicated panel colour; other colours use global tokens. */
+.marketing-site {
+  --cta-background: #1d4ed8;
+  --cta-border: #2563eb;
+}
+.dark .marketing-site {
+  --cta-background: #132c50;
+  --cta-border: #294e7c;
+}
+.dark .hero-background {
+  opacity: 0.07;
+}
+@media (max-width: 1023px) {
+  .hero-background {
+    max-height: 700px;
+    object-position: 65% top;
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+  }
+}
+@media (min-width: 1024px) {
+  .hero-scene {
+    mask-image:
+      linear-gradient(to right, transparent, black 18%),
+      linear-gradient(to bottom, transparent, black 6%, black 94%, transparent);
+    mask-composite: intersect;
   }
 }

@@ -1,4 +1,4 @@
-import { ArrowDown, BrainCircuit, ClipboardCheck, FileText, ScanHeart, Users } from 'lucide-react';
+import { ArrowDown, Video, ClipboardCheck, FileText, ScanHeart, Users } from 'lucide-react';
 
 import { Section, SectionHeader } from '../../layout';
 import { FadeInStagger, SlideUp } from '../../motion';
@@ -10,9 +10,9 @@ const workflow = [
     description: 'Capture ultrasound studies with a streamlined imaging workspace.',
   },
   {
-    icon: <BrainCircuit className="size-6" />,
-    title: 'Analyze',
-    description: 'Future AI assistance highlights findings and supports clinical decisions.',
+    icon: <Video className="size-6" />,
+    title: 'Connect',
+    description: 'Connect with a remote imaging expert for live examination guidance.',
   },
   {
     icon: <ClipboardCheck className="size-6" />,
@@ -33,7 +33,7 @@ const workflow = [
 
 export function WorkflowSection(): React.JSX.Element {
   return (
-    <Section spacing="xl">
+    <Section id="how-it-works" className="scroll-mt-24" spacing="xl">
       <SectionHeader
         badge="Workflow"
         title="Designed around the clinical workflow."

@@ -7,9 +7,9 @@ export function Logo(): React.JSX.Element {
       <Image src="/core/screen.png" alt="UltraLink" width={60} height={60} />
 
       <div className="flex flex-col">
-        <span className="text-lg font-bold tracking-tight">UltraLink</span>
-
-        <span className="text-xs text-muted-foreground">Healthcare Intelligence</span>
+        <span className="text-xl font-bold tracking-tight sm:text-2xl">
+          UltraLink <span className="text-primary">Live</span>
+        </span>
       </div>
     </Link>
   );

@@ -1,4 +1,4 @@
-import { BrainCircuit, ShieldCheck, Zap, UsersRound, Layers3, Stethoscope } from 'lucide-react';
+import { Video, ShieldCheck, Zap, UsersRound, Layers3, Stethoscope } from 'lucide-react';
 import { Section, SectionHeader } from '../../layout';
 import { FeatureCard } from '../../feature-card';
 import { FadeInStagger, ScaleIn, SlideUp } from '../../motion';
@@ -11,10 +11,9 @@ const advantages = [
       'Designed around real diagnostic imaging workflows instead of generic business software.',
   },
   {
-    icon: <BrainCircuit className="size-6" />,
-    title: 'AI-Ready Platform',
-    description:
-      "Today's collaboration platform becomes tomorrow's intelligent clinical assistant through explainable AI.",
+    icon: <Video className="size-6" />,
+    title: 'Live Expert Guidance',
+    description: 'Bring operators and remote imaging experts together for examination guidance.',
   },
   {
     icon: <ShieldCheck className="size-6" />,
@@ -44,12 +43,12 @@ const advantages = [
 
 export function WhyUltraLinkSection(): React.JSX.Element {
   return (
-    <Section spacing="xl">
+    <Section id="solutions" className="scroll-mt-24" spacing="xl">
       <SlideUp>
         <SectionHeader
           badge="Why UltraLink"
           title="Purpose-built for the future of medical imaging."
-          description="More than an imaging viewer, UltraLink is a platform designed to modernize collaboration, reporting and AI-assisted clinical decision support."
+          description="More than an imaging viewer, UltraLink is a platform designed to support live ultrasound guidance, reporting and coordinated clinical workflows."
         />
         <FadeInStagger>
           <div className="mt-16 grid gap-8 md:grid-cols-2 xl:grid-cols-3">

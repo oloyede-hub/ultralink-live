@@ -1,71 +1,60 @@
 import Link from 'next/link';
-
-export function Footer(): React.JSX.Element {
+import { navigation } from '@/data/navigation';
+export function Footer() {
   return (
-    <footer className="border-t bg-background">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-6 py-16 lg:flex-row lg:justify-between">
-        <div className="max-w-sm">
-          <h3 className="text-2xl font-bold">UltraLink</h3>
-
-          <p className="mt-4 text-muted-foreground leading-7">
-            Building the future of ultrasound imaging, AI-assisted diagnostics and clinical
-            collaboration.
+    <footer id="resources" className="scroll-mt-24 border-t bg-background">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-2">
+        <div>
+          <h2 className="text-2xl font-bold">UltraLink Live</h2>
+          <p className="mt-4 max-w-sm leading-7 text-muted-foreground">
+            Connecting ultrasound operators and remote imaging experts through live guidance,
+            communication and coordinated clinical workflows.
           </p>
+          <nav aria-label="Footer navigation" className="mt-6 flex flex-wrap gap-4 text-sm">
+            {navigation
+              .filter((item) => item.href !== '#resources')
+              .map((item) => (
+                <Link key={item.href} href={item.href} className="text-primary hover:underline">
+                  {item.title}
+                </Link>
+              ))}
+            <Link href="/login" className="text-primary hover:underline">
+              Sign In
+            </Link>
+          </nav>
         </div>
-
-        <div className="grid grid-cols-2 gap-12 md:grid-cols-3">
-          <div>
-            <h4 className="font-semibold">Product</h4>
-
-            <ul className="mt-4 space-y-3 text-muted-foreground">
-              <li>
-                <Link href="#">Platform</Link>
-              </li>
-              <li>
-                <Link href="#">Workflow</Link>
-              </li>
-              <li>
-                <Link href="#">Roadmap</Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-semibold">Company</h4>
-
-            <ul className="mt-4 space-y-3 text-muted-foreground">
-              <li>
-                <Link href="#">About</Link>
-              </li>
-              <li>
-                <Link href="#">Contact</Link>
-              </li>
-              <li>
-                <Link href="#">Careers</Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-semibold">Resources</h4>
-
-            <ul className="mt-4 space-y-3 text-muted-foreground">
-              <li>
-                <Link href="#">Documentation</Link>
-              </li>
-              <li>
-                <Link href="#">Privacy</Link>
-              </li>
-              <li>
-                <Link href="#">Terms</Link>
-              </li>
-            </ul>
-          </div>
+        <div>
+          <h2 className="text-lg font-semibold">Resources &amp; common questions</h2>
+          <details className="mt-4 border-b py-4">
+            <summary className="cursor-pointer font-medium">Who is UltraLink Live for?</summary>
+            <p className="mt-3 leading-7 text-muted-foreground">
+              Clinics and diagnostic centres, ultrasound operators and imaging experts who need to
+              collaborate during ultrasound examinations.
+            </p>
+          </details>
+          <details className="border-b py-4">
+            <summary className="cursor-pointer font-medium">
+              How does live collaboration work?
+            </summary>
+            <p className="mt-3 leading-7 text-muted-foreground">
+              Operators share ultrasound imaging while experts provide guidance through voice, video
+              and interactive annotations. Consultations are organised through clinical cases and
+              role-based workspaces.
+            </p>
+          </details>
+          <details className="border-b py-4">
+            <summary className="cursor-pointer font-medium">
+              Is the hero image a live session?
+            </summary>
+            <p className="mt-3 leading-7 text-muted-foreground">
+              The image is generated marketing material illustrating the platform. It does not show
+              a real clinical session or patient record.
+            </p>
+          </details>
         </div>
       </div>
-
       <div className="border-t py-6 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} UltraLink. All rights reserved.
+        ? {new Date().getFullYear()} UltraLink. All rights reserved.
       </div>
     </footer>
   );

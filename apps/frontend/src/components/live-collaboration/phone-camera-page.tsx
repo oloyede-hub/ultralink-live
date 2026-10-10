@@ -7,7 +7,7 @@ import { MediaTile } from './media-tile';
 export function PhoneCameraPage() {
   const { pair, error, pending, redeem } = useRedeemCamera();
   return (
-    <main className="min-h-screen space-y-4 bg-slate-950 p-5 text-slate-100">
+    <main className="collaboration-surface min-h-screen space-y-4 bg-background p-5 text-foreground">
       <h1 className="text-xl font-semibold">UltraLink Probe Camera</h1>
       {pair ? (
         <PairedCamera pair={pair} />
@@ -20,7 +20,7 @@ export function PhoneCameraPage() {
             Pair Camera
           </Button>
           {error && (
-            <p role="alert" className="text-red-300">
+            <p role="alert" className="text-destructive">
               {error}
             </p>
           )}
@@ -48,11 +48,11 @@ function PairedCamera({ pair }: { pair: PhonePairing }) {
         <Button onClick={() => void share()}>Enable Camera and Share</Button>
       )}
       <p className="text-sm">{sharing ? media.state : 'Ready to share'} - Camera-only access</p>
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-muted-foreground">
         Keep this page open. Access expires at {new Date(pair.expiresAt).toLocaleTimeString()}.
       </p>
       {(connectionError || media.error || devices.error) && (
-        <p role="alert" className="text-red-300">
+        <p role="alert" className="text-destructive">
           {connectionError || media.error || devices.error}
         </p>
       )}

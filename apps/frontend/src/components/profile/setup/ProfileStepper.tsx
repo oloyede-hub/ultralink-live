@@ -23,11 +23,14 @@ import { PreferencesSection } from '../sections/PreferencesSection';
 import { StepNavigation } from './StepNavigation';
 import { useUpdatePreferences } from '@/features/profile/hooks/useUpdatePreferences';
 import { useRouter } from 'next/navigation';
+import { useTheme } from 'next-themes';
+import toast from 'react-hot-toast';
 
 const steps = [ProfessionalSection, OrganizationSection, AvatarSection, PreferencesSection];
 
 export function ProfileStepper() {
   const router = useRouter();
+  const { resolvedTheme } = useTheme();
   const [step, setStep] = useState(0);
 
   const CurrentStep = steps[step];
@@ -38,7 +41,7 @@ export function ProfileStepper() {
     defaultValues: {
       emailNotifications: true,
       desktopNotifications: true,
-      darkMode: false,
+      darkMode: resolvedTheme === 'dark',
     },
   });
 
@@ -48,6 +51,12 @@ export function ProfileStepper() {
       if (detectedTimezone) form.setValue('timezone', detectedTimezone);
     }
   }, [form]);
+
+  useEffect(() => {
+    if (resolvedTheme && !form.formState.dirtyFields.darkMode) {
+      form.setValue('darkMode', resolvedTheme === 'dark');
+    }
+  }, [form, resolvedTheme, form.formState.dirtyFields.darkMode]);
 
   const completeProfile = useCompleteProfile();
 
@@ -63,15 +72,17 @@ export function ProfileStepper() {
 
   const finish = form.handleSubmit(async (values) => {
     const { emailNotifications, desktopNotifications, darkMode, ...profile } = values;
-    await completeProfile.mutateAsync(profile);
-    await updatePreferences.mutateAsync({
-      emailNotifications,
-      desktopNotifications,
-      darkMode,
-    });
-    console.log('CLICKED');
-    // TODO
-    router.replace('/dashboard');
+    try {
+      await completeProfile.mutateAsync(profile);
+      await updatePreferences.mutateAsync({
+        emailNotifications,
+        desktopNotifications,
+        darkMode,
+      });
+      router.replace('/dashboard');
+    } catch {
+      toast.error('Unable to save your profile preferences. Please try again.');
+    }
   });
 
   return (

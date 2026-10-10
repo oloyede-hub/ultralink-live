@@ -7,20 +7,21 @@ import { ConnectionPulse } from './ConnectionPulse';
 
 export function PlatformSection(): React.JSX.Element {
   return (
-    <Section spacing="xl">
+    <Section id="platform" className="scroll-mt-24" spacing="xl">
       <div className="mx-auto max-w-3xl text-center">
         <span className="text-sm font-semibold uppercase tracking-[0.25em] text-primary">
           PLATFORM
         </span>
 
         <h2 className="mt-6 text-5xl font-bold tracking-tight">
-          One Intelligent Platform.
+          One Connected Platform.
           <br />
           Every Clinical Workflow.
         </h2>
 
         <p className="mt-6 text-lg leading-8 text-muted-foreground">
-          Imaging, AI, reporting and collaboration connected inside one secure healthcare ecosystem.
+          Live ultrasound, expert guidance, reporting and case management in one collaborative
+          workspace.
         </p>
       </div>
 

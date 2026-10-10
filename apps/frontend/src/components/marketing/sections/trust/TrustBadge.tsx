@@ -14,9 +14,9 @@ interface TrustBadgeProps {
 
 const accentMap = {
   primary: 'bg-primary/10 text-primary',
-  success: 'bg-emerald-500/10 text-emerald-600',
-  warning: 'bg-amber-500/10 text-amber-600',
-  info: 'bg-cyan-500/10 text-cyan-600',
+  success: 'bg-success/10 text-success',
+  warning: 'bg-warning/10 text-warning',
+  info: 'bg-info/10 text-info',
 };
 
 export function TrustBadge({ item }: TrustBadgeProps): React.JSX.Element {

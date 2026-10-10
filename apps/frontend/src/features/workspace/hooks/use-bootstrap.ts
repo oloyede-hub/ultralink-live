@@ -20,6 +20,8 @@ export function useBootstrap() {
   const bootstrap = useCallback(async (): Promise<BootstrapResult> => {
     const user = await authApi.getCurrentUser();
     setUser(user);
+    const { data: profile } = await profileApi.getProfile();
+    setProfile(profile);
     if (user.role === 'SUPER_ADMIN') return ONBOARDING_STEP.READY;
     const { data: workspace } = await workspaceApi.getMine();
 
@@ -29,10 +31,6 @@ export function useBootstrap() {
 
     setCurrentWorkspace(workspace.workspace, workspace.member);
     setMember(workspace.member);
-
-    const { data: profile } = await profileApi.getProfile();
-
-    setProfile(profile);
 
     if (!profile.profileCompleted) {
       return ONBOARDING_STEP.PROFILE_INCOMPLETE;

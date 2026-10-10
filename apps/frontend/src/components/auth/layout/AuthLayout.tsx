@@ -58,7 +58,7 @@ export function AuthLayout({ children }: AuthLayoutProps): React.JSX.Element {
         {/* Branding */}
         <section
           aria-label="UltraLink highlights"
-          className="relative hidden overflow-hidden bg-slate-950 lg:block border-r-2"
+          className="relative hidden overflow-hidden bg-[var(--brand-panel)] lg:block border-r-2"
           onMouseEnter={() => setIsCarouselPaused(true)}
           onMouseLeave={() => setIsCarouselPaused(false)}
           onFocusCapture={() => setIsCarouselPaused(true)}
@@ -73,7 +73,7 @@ export function AuthLayout({ children }: AuthLayoutProps): React.JSX.Element {
             className="object-cover opacity-80 transition-transform duration-1000"
           />
 
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,24,38,0.08)_10%,rgba(7,24,38,0.35)_48%,rgba(7,24,38,0.96)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,18,32,0.08)_10%,rgba(11,18,32,0.35)_48%,rgba(11,18,32,0.96)_100%)]" />
           <div className="absolute inset-y-0 right-0 w-1/2 bg-cyan-300/10 blur-3xl" />
 
           <div className="absolute inset-x-0 bottom-0 z-10 p-12 text-white">

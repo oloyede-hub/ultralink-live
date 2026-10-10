@@ -7,25 +7,25 @@ import { FadeIn, FadeInStagger, SlideUp } from '../../motion';
 
 export function CTASection(): React.JSX.Element {
   return (
-    <Section spacing="xl">
-      <div className="relative overflow-hidden rounded-[2rem] border bg-primary px-8 py-20 text-center text-primary-foreground md:px-16">
+    <Section id="request-demo" className="scroll-mt-24" spacing="xl">
+      <div className="relative overflow-hidden rounded-[2rem] border border-[var(--cta-border)] bg-[var(--cta-background)] px-8 py-20 text-center text-white md:px-16">
         {/* Background Glow */}
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.15),transparent_60%)]" />
 
         <div className="relative mx-auto max-w-3xl">
           <SlideUp>
-            <span className="rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-4 py-1 text-sm font-medium">
-              Ready to Transform Clinical Imaging?
+            <span className="rounded-full border border-white/20 bg-white/10 px-4 py-1 text-sm font-medium">
+              Bring expert guidance into your workflow
             </span>
 
             <h2 className="mt-6 text-4xl font-bold tracking-tight md:text-5xl">
-              The future of medical imaging starts with UltraLink.
+              See UltraLink Live in action.
             </h2>
           </SlideUp>
           <FadeIn>
-            <p className="mt-6 text-lg leading-8 text-primary-foreground/80">
-              Join us as we build a connected platform for ultrasound, AI-assisted diagnosis,
-              structured reporting and clinical collaboration.
+            <p className="mt-6 text-lg leading-8 text-white/80">
+              Explore live ultrasound streaming, remote examination guidance and coordinated
+              clinical case management.
             </p>
           </FadeIn>
 
@@ -35,18 +35,21 @@ export function CTASection(): React.JSX.Element {
                 asChild
                 size="lg"
                 variant="secondary"
+                className="bg-white text-blue-700 hover:bg-blue-50"
                 leftIcon={<CalendarDays className="size-5" />}
               >
-                <Link href="/contact">Book a Demo</Link>
+                <Link href="mailto:buorecode@gmail.com?subject=UltraLink%20Live%20Demo%20Request">
+                  Request a Demo
+                </Link>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-white/20 bg-transparent text-white hover:bg-white hover:text-primary"
+                className="border-white/20 bg-transparent text-white hover:bg-white hover:text-blue-700"
                 rightIcon={<ArrowRight className="size-5" />}
               >
-                <Link href="/about">Learn More</Link>
+                <Link href="#how-it-works">See How It Works</Link>
               </Button>
             </div>
           </FadeInStagger>

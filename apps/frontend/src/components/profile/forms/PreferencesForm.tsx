@@ -1,6 +1,7 @@
 'use client';
 
 import { Controller, useFormContext } from 'react-hook-form';
+import { useTheme } from 'next-themes';
 
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -9,6 +10,7 @@ import type { CompleteProfileSchema } from '@/features/profile/schema/complete-p
 
 export function PreferencesForm() {
   const { control } = useFormContext<CompleteProfileSchema>();
+  const { setTheme } = useTheme();
 
   return (
     <div className="space-y-6">
@@ -38,7 +40,16 @@ export function PreferencesForm() {
         <Controller
           name="darkMode"
           control={control}
-          render={({ field }) => <Switch checked={field.value} onCheckedChange={field.onChange} />}
+          render={({ field }) => (
+            <Switch
+              aria-label="Dark mode"
+              checked={field.value}
+              onCheckedChange={(checked) => {
+                field.onChange(checked);
+                setTheme(checked ? 'dark' : 'light');
+              }}
+            />
+          )}
         />
       </PreferenceItem>
     </div>

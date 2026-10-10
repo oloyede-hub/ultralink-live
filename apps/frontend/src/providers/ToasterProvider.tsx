@@ -4,7 +4,21 @@ import { Toaster, ToastBar } from 'react-hot-toast';
 
 export function ToasterProvider() {
   return (
-    <Toaster>
+    <Toaster
+      toastOptions={{
+        style: {
+          background: 'var(--popover)',
+          color: 'var(--popover-foreground)',
+          border: '1px solid var(--border)',
+        },
+        success: {
+          iconTheme: { primary: 'var(--success)', secondary: 'var(--background)' },
+        },
+        error: {
+          iconTheme: { primary: 'var(--destructive)', secondary: 'var(--background)' },
+        },
+      }}
+    >
       {(t) => (
         <ToastBar
           toast={t}

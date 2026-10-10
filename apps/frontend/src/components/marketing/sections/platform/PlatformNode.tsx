@@ -19,22 +19,22 @@ const accentClasses = {
     dot: 'bg-primary',
   },
   success: {
-    ring: 'ring-emerald-500/20',
-    icon: 'bg-emerald-500/10 text-emerald-600',
-    glow: 'group-hover:shadow-emerald-500/20',
-    dot: 'bg-emerald-500',
+    ring: 'ring-success/20',
+    icon: 'bg-success/10 text-success',
+    glow: 'group-hover:shadow-success/20',
+    dot: 'bg-success',
   },
   warning: {
-    ring: 'ring-amber-500/20',
-    icon: 'bg-amber-500/10 text-amber-600',
-    glow: 'group-hover:shadow-amber-500/20',
-    dot: 'bg-amber-500',
+    ring: 'ring-warning/20',
+    icon: 'bg-warning/10 text-warning',
+    glow: 'group-hover:shadow-warning/20',
+    dot: 'bg-warning',
   },
   info: {
-    ring: 'ring-cyan-500/20',
-    icon: 'bg-cyan-500/10 text-cyan-600',
-    glow: 'group-hover:shadow-cyan-500/20',
-    dot: 'bg-cyan-500',
+    ring: 'ring-info/20',
+    icon: 'bg-info/10 text-info',
+    glow: 'group-hover:shadow-info/20',
+    dot: 'bg-info',
   },
 };
 
@@ -55,7 +55,7 @@ export function PlatformNode({ node, active = false }: PlatformNodeProps): React
       className={cn(
         'group relative overflow-hidden rounded-3xl',
         'border border-border/60',
-        'bg-background/70 backdrop-blur-xl',
+        'bg-card/90 backdrop-blur-xl',
         'p-6',
         'shadow-sm',
         'transition-all duration-300',

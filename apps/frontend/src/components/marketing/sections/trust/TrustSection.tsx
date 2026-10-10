@@ -13,7 +13,7 @@ export function TrustSection(): React.JSX.Element {
           <div className="mx-auto max-w-3xl text-center">
             <SlideUp>
               <span className="text-sm font-semibold uppercase tracking-[0.25em] text-primary">
-                Trusted Healthcare Intelligence
+                Connected Ultrasound Care
               </span>
 
               <h2 className="mt-6 text-5xl font-bold tracking-tight">

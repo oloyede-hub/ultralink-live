@@ -1,6 +1,12 @@
 import { QuietState } from '../dashboard-section';
 import type { Distribution } from './admin.types';
-const colors = ['#087bff', '#9171f8', '#35ce92', '#ffab49', '#aab5cc'];
+const colors = [
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
+];
 const labels: Record<string, string> = {
   ULTRASOUND: 'Ultrasound',
   XRAY: 'X-ray',
