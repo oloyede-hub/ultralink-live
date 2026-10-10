@@ -8,7 +8,8 @@ import {
 } from '@nestjs/websockets';
 import { LiveCameraService } from '../live-media/live-camera.service';
 import { LiveMediaService } from '../live-media/live-media.service';
-import { Logger } from '@nestjs/common';
+import { Logger, UnauthorizedException } from '@nestjs/common';
+import { SessionsService } from '../sessions/sessions.service';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -38,6 +39,7 @@ export class RealtimeGateway
   server!: Server;
 
   private readonly logger = new Logger(RealtimeGateway.name);
+  private unsubscribeRevocations?: () => void;
 
   constructor(
     private readonly jwtService: JwtService,
@@ -45,12 +47,29 @@ export class RealtimeGateway
     private readonly prisma: PrismaService,
     private readonly media: LiveMediaService,
     private readonly camera: LiveCameraService,
+    private readonly sessions: SessionsService,
   ) {}
 
   afterInit(server: Server) {
     this.server = server;
     this.media.initialize(server);
+    this.unsubscribeRevocations = this.sessions.onRevoked((event) => {
+      if (event.sessionId)
+        server.in(`session:${event.sessionId}`).disconnectSockets(true);
+      else if (event.userId) {
+        const sockets = server.in(`user:${event.userId}`);
+        if (event.exceptSessionId)
+          sockets
+            .except(`session:${event.exceptSessionId}`)
+            .disconnectSockets(true);
+        else sockets.disconnectSockets(true);
+      }
+    });
     this.logger.log('Realtime WebSocket Gateway initialized');
+  }
+
+  onModuleDestroy() {
+    this.unsubscribeRevocations?.();
   }
 
   async handleConnection(client: Socket) {
@@ -91,17 +110,26 @@ export class RealtimeGateway
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token, {
         secret,
       });
+      const session = await this.sessions.findActiveById(payload.sid);
+      if (
+        !session ||
+        session.userId !== payload.sub ||
+        session.expiresAt <= new Date() ||
+        session.user.deletedAt
+      )
+        throw new UnauthorizedException();
 
       const socketData = client.data as {
         userId?: string;
         role?: JwtPayload['role'];
       };
       socketData.userId = payload.sub;
-      socketData.role = payload.role;
+      socketData.role = session.user.role;
 
       const userRoom = `user:${payload.sub}`;
 
       await client.join(userRoom);
+      await client.join(`session:${payload.sid}`);
       const memberships = await this.prisma.workspaceMember.findMany({
         where: { userId: payload.sub },
         select: { workspaceId: true },

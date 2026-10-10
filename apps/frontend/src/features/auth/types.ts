@@ -77,27 +77,4 @@ export interface LoginResponse {
   member: WorkspaceMemberSummary | null;
 }
 
-export interface Profile {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-
-  avatarUrl: string | null;
-
-  professionalTitle: string | null;
-  profession: string | null;
-  specialty: string | null;
-  licenseNumber: string | null;
-
-  hospital: string | null;
-  department: string | null;
-  country: string | null;
-  timezone: string | null;
-
-  emailNotifications: boolean;
-  desktopNotifications: boolean;
-  darkMode: boolean;
-
-  profileCompleted: boolean;
-}
+export type { Profile } from '@/features/profile/types';

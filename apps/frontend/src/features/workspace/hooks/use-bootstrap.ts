@@ -22,6 +22,7 @@ export function useBootstrap() {
     setUser(user);
     const { data: profile } = await profileApi.getProfile();
     setProfile(profile);
+    setUser({ ...user, avatarUrl: profile.avatarUrl });
     if (user.role === 'SUPER_ADMIN') return ONBOARDING_STEP.READY;
     const { data: workspace } = await workspaceApi.getMine();
 

@@ -5,6 +5,8 @@ import { OperatorDashboardQuery } from './operator-dashboard.dto';
 import { ExpertDashboardService } from './expert-dashboard.service';
 import { ExpertDashboardQuery } from './expert-dashboard.dto';
 import { OwnerDashboardService } from './owner-dashboard.service';
+import { AnalyticsService } from './analytics.service';
+import { AnalyticsQuery } from './analytics.dto';
 import {
   BadRequestException,
   Body,
@@ -12,6 +14,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Query,
   Patch,
   Post,
@@ -70,6 +73,7 @@ export class WorkspaceController {
     private readonly workspaceService: WorkspaceService,
     private readonly storage: StorageService,
     private readonly ownerDashboard: OwnerDashboardService,
+    private readonly analytics: AnalyticsService,
     private readonly managerDashboard: ManagerDashboardService,
     private readonly operatorDashboard: OperatorDashboardService,
     private readonly expertDashboard: ExpertDashboardService,
@@ -123,6 +127,17 @@ export class WorkspaceController {
     },
   ): Promise<Workspace[] | WorkspaceForMember[]> {
     return this.workspaceService.findWorkspaces(user.userId, user.role);
+  }
+
+  @Get(':workspaceId/analytics')
+  @WorkspaceRoles('OWNER', 'MANAGER', 'EXPERT', 'OPERATOR')
+  @UseGuards(WorkspaceGuard)
+  analyticsSummary(
+    @Param('workspaceId', ParseUUIDPipe) workspaceId: string,
+    @CurrentUser() user: { userId: string },
+    @Query() query: AnalyticsQuery,
+  ) {
+    return this.analytics.summary(workspaceId, user.userId, query);
   }
 
   @Get(':workspaceId/dashboard/manager')

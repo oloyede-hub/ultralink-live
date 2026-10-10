@@ -29,7 +29,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
   if (clinicalRoom) return <main className="min-h-dvh bg-background">{children}</main>;
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background">
+    <div className="flex h-screen w-full overflow-hidden bg-background">
       <aside
         className={cn(
           'hidden h-full flex-col border-r border-border bg-sidebar transition-all duration-200 ease-out lg:flex',

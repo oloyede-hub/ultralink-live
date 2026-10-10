@@ -10,7 +10,8 @@ import {
 } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { eventTypes, eventStatuses, type CalendarScope, type CalendarView } from './calendar.api';
-import { dayKey, localDate, navigateDate } from './calendar-dates';
+import { dayKey, localDate, navigateDate, wallDate } from './calendar-dates';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 
 const scopes: [CalendarScope, string][] = [
   ['mine', 'My Schedule'],
@@ -60,10 +61,15 @@ export function CalendarToolbar({
   onType: (type: string) => void;
   onStatus: (status: string) => void;
 }) {
+  const timezone = useAuthStore((s) => s.profile?.timezone) || undefined;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b p-3">
       <div className="flex items-center gap-1">
-        <Button size="sm" variant="outline" onClick={() => onDate(dayKey())}>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onDate(dayKey(wallDate(new Date(), timezone)))}
+        >
           Today
         </Button>
         <Button

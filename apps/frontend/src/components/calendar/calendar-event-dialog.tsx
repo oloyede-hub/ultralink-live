@@ -64,11 +64,13 @@ export function CalendarEventDialog({
         </Badge>
         <dl className="grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3 text-sm">
           <dt className="text-muted-foreground">Date</dt>
-          <dd>{dateLabel(event.startAt)}</dd>
+          <dd>{dateLabel(event.startAt, timezone)}</dd>
           <dt className="text-muted-foreground">Time</dt>
           <dd>
-            {timeLabel(event.startAt)} –{' '}
-            {event.endAt ? `${dateLabel(event.endAt)} ${timeLabel(event.endAt)}` : 'Ongoing'}
+            {timeLabel(event.startAt, timezone)} –{' '}
+            {event.endAt
+              ? `${dateLabel(event.endAt, timezone)} ${timeLabel(event.endAt, timezone)}`
+              : 'Ongoing'}
             <span className="block text-xs text-muted-foreground">{timezone}</span>
           </dd>
           <dt className="text-muted-foreground">Clinical case</dt>

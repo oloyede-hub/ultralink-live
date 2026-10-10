@@ -9,7 +9,6 @@ export const completeProfileSchema = z.object({
   department: z.string().trim().min(1, 'Department is required'),
   country: z.string().trim().min(1, 'Country is required'),
   timezone: z.string().trim().min(1, 'Timezone is required'),
-  avatarUrl: z.string().optional(),
   // Preferences
   emailNotifications: z.boolean(),
   desktopNotifications: z.boolean(),

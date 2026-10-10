@@ -1,4 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { EventEmitter } from 'node:events';
+
+export interface SessionRevocation {
+  userId?: string;
+  sessionId?: string;
+  exceptSessionId?: string;
+}
 
 import { PrismaService } from 'src/prisma/prisma.service';
 
@@ -8,6 +15,13 @@ import { Prisma, Session } from 'src/generated/prisma/client';
 
 @Injectable()
 export class SessionsService {
+  private readonly revocations = new EventEmitter();
+  onRevoked(listener: (event: SessionRevocation) => void) {
+    this.revocations.on('revoked', listener);
+    return () => {
+      this.revocations.off('revoked', listener);
+    };
+  }
   constructor(private readonly prisma: PrismaService) {}
 
   create(data: CreateSessionInput): Promise<Session> {
@@ -88,8 +102,8 @@ export class SessionsService {
     });
   }
 
-  revoke(sessionId: string): Promise<Session> {
-    return this.prisma.session.update({
+  async revoke(sessionId: string): Promise<Session> {
+    const result = await this.prisma.session.update({
       where: {
         id: sessionId,
       },
@@ -97,10 +111,15 @@ export class SessionsService {
         revokedAt: new Date(),
       },
     });
+    this.revocations.emit('revoked', { sessionId });
+    return result;
   }
 
-  revokeAll(userId: string, sessionId?: string): Promise<Prisma.BatchPayload> {
-    return this.prisma.session.updateMany({
+  async revokeAll(
+    userId: string,
+    sessionId?: string,
+  ): Promise<Prisma.BatchPayload> {
+    const result = await this.prisma.session.updateMany({
       where: {
         userId,
         revokedAt: null,
@@ -110,6 +129,21 @@ export class SessionsService {
         revokedAt: new Date(),
       },
     });
+    this.revocations.emit('revoked', { userId, exceptSessionId: sessionId });
+    return result;
+  }
+
+  async revokeForUser(userId: string, sessionId: string) {
+    const result = await this.prisma.session.updateMany({
+      where: { id: sessionId, userId, revokedAt: null },
+      data: {
+        revokedAt: new Date(),
+        refreshTokenHash: null,
+        previousRefreshTokenHash: null,
+      },
+    });
+    if (result.count) this.revocations.emit('revoked', { sessionId });
+    return result;
   }
 
   findAllForUser(userId: string): Promise<Session[]> {

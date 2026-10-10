@@ -3,6 +3,7 @@ import { OperatorDashboardService } from './operator-dashboard.service';
 import { ExpertDashboardService } from './expert-dashboard.service';
 import { ClinicalCaseAuthorizationModule } from '../auth/clinical-case-authorization.module';
 import { OwnerDashboardService } from './owner-dashboard.service';
+import { AnalyticsService } from './analytics.service';
 import { Module } from '@nestjs/common';
 import { WorkspaceService } from './workspace.service';
 import { WorkspaceController } from './workspace.controller';
@@ -30,6 +31,7 @@ import { NotificationModule } from 'src/notifications/notification.module';
     InvitationService,
     WorkspaceGuard,
     OwnerDashboardService,
+    AnalyticsService,
     ExpertDashboardService,
     OperatorDashboardService,
     ManagerDashboardService,

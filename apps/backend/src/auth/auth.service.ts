@@ -315,7 +315,11 @@ export class AuthService {
   }
 
   // ChangePassword Service
-  async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
+  async changePassword(
+    userId: string,
+    changePasswordDto: ChangePasswordDto,
+    sessionId?: string,
+  ) {
     const { currentPassword, newPassword } = changePasswordDto;
 
     const user = await this.usersService.findByIdWithAuth(userId);
@@ -344,6 +348,7 @@ export class AuthService {
     const passwordHash = await this.passwordService.hash(newPassword);
 
     await this.authAccountsService.updatePasswordHash(userId, passwordHash);
+    await this.sessionsService.revokeAll(userId, sessionId);
 
     await this.auditService.create({
       action: AuditAction.PASSWORD_CHANGED,

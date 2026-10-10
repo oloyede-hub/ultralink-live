@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { type CalendarEvent, eventTypes, eventStatuses } from './calendar.api';
 import { timeLabel } from './calendar-dates';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 
 export function CalendarEventCard({
   event,
@@ -13,6 +14,7 @@ export function CalendarEventCard({
   onSelect: (event: CalendarEvent) => void;
   compact?: boolean;
 }) {
+  const timezone = useAuthStore((s) => s.profile?.timezone) || undefined;
   const live = event.type === 'LIVE_COLLABORATION' || event.status === 'active';
   const Icon = live ? Video : CalendarDays;
   const participant = event.participants.find((p) => event.assignedUserIds.includes(p.id));
@@ -20,7 +22,7 @@ export function CalendarEventCard({
     <button
       type="button"
       onClick={() => onSelect(event)}
-      aria-label={`${event.title}, ${eventTypes[event.type]}, ${timeLabel(event.startAt)}, ${eventStatuses[event.status] || event.status}`}
+      aria-label={`${event.title}, ${eventTypes[event.type]}, ${timeLabel(event.startAt, timezone)}, ${eventStatuses[event.status] || event.status}`}
       className={cn(
         'h-full w-full overflow-hidden rounded-md border border-l-[3px] p-2 text-left transition-colors hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         live
@@ -32,8 +34,8 @@ export function CalendarEventCard({
       )}
     >
       <span className={cn('block text-muted-foreground', !compact && 'text-xs')}>
-        {timeLabel(event.startAt)}
-        {event.endAt ? ` – ${timeLabel(event.endAt)}` : ' · Ongoing'}
+        {timeLabel(event.startAt, timezone)}
+        {event.endAt ? ` – ${timeLabel(event.endAt, timezone)}` : ' · Ongoing'}
       </span>
       <span className={cn('block truncate font-semibold', !compact && 'mt-1 text-sm')}>
         {event.title}

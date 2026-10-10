@@ -28,7 +28,6 @@ const caseCreators = [
   WORKSPACE_ROLE.MANAGER,
   WORKSPACE_ROLE.OPERATOR,
 ] as const;
-const managers = [WORKSPACE_ROLE.OWNER, WORKSPACE_ROLE.MANAGER] as const;
 const owners = [WORKSPACE_ROLE.OWNER] as const;
 
 export interface NavigationItem {
@@ -52,9 +51,9 @@ export const navigation: NavigationGroup[] = [
       {
         label: 'Profile',
         description: 'Your professional profile',
-        href: '/profile/setup',
+        href: '/profile',
         icon: UserRound,
-        roles: [WORKSPACE_ROLE.EXPERT, WORKSPACE_ROLE.OPERATOR, WORKSPACE_ROLE.MANAGER],
+        roles: allMembers,
       },
     ],
   },
@@ -167,7 +166,7 @@ export const navigation: NavigationGroup[] = [
         description: 'Workspace analytics',
         href: '/analytics',
         icon: ChartColumn,
-        roles: managers,
+        roles: allMembers,
       },
     ],
   },
@@ -202,8 +201,9 @@ export function getNavigationForRole(role: MemberRole | undefined): NavigationGr
     '/dashboard/cases',
     '/dashboard/live-collaboration',
     '/calendar',
+    '/analytics',
     '/messages',
-    '/profile/setup',
+    '/profile',
   ]);
   const focusedRole = role !== WORKSPACE_ROLE.OWNER;
   const groups = navigation
@@ -242,6 +242,18 @@ export function getNavigationForRole(role: MemberRole | undefined): NavigationGr
 }
 
 export const platformNavigation: NavigationGroup[] = [
+  {
+    title: 'Account',
+    items: [
+      {
+        label: 'Profile',
+        description: 'Your account profile',
+        href: '/profile',
+        icon: UserRound,
+        roles: [],
+      },
+    ],
+  },
   {
     title: 'Overview',
     items: [

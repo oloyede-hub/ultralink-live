@@ -162,6 +162,11 @@ model User {
   // User Profile
 
   avatarUrl         String?
+  phoneNumber       String?
+  location          String?
+  bio               String?
+  yearsExperience   Int?
+  registrationAuthority String?
   professionalTitle String?
   profession        String?
   specialty         String?

@@ -153,7 +153,11 @@ export class AuthController {
     },
     @Body() changePasswordDto: ChangePasswordDto,
   ) {
-    return this.authService.changePassword(user.userId, changePasswordDto);
+    return this.authService.changePassword(
+      user.userId,
+      changePasswordDto,
+      user.sessionId,
+    );
   }
 
   @Throttle({

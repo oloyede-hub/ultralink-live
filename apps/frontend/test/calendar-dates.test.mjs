@@ -64,3 +64,19 @@ test('overlapping events receive separate lanes and subsequent events regain ful
   assert.notEqual(result[0].lane, result[1].lane);
   assert.equal(result[2].lanes, 1);
 });
+
+test('saved timezone changes real API boundaries and event day placement', () => {
+  const range = calendarRange('2026-10-10', 'day', 'Africa/Lagos');
+  assert.equal(range.start.toISOString(), '2026-10-09T23:00:00.000Z');
+  assert.equal(range.end.toISOString(), '2026-10-10T23:00:00.000Z');
+  const records = [event('night', '2026-10-09T23:30:00Z', '2026-10-10T00:30:00Z')];
+  assert.equal(eventsOnDay(records, localDate('2026-10-10'), 'Africa/Lagos')[0].id, 'night');
+  assert.equal(eventsOnDay(records, localDate('2026-10-09'), 'Africa/Lagos').length, 0);
+  assert.equal(layoutDay(records, localDate('2026-10-10'), 'Africa/Lagos')[0].start, 30);
+});
+test('saved timezone boundaries respect both DST changes', () => {
+  const spring = calendarRange('2026-03-08', 'day', 'America/New_York');
+  const autumn = calendarRange('2026-11-01', 'day', 'America/New_York');
+  assert.equal((spring.end - spring.start) / 3600000, 23);
+  assert.equal((autumn.end - autumn.start) / 3600000, 25);
+});

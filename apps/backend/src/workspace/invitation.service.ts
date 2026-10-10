@@ -141,20 +141,21 @@ export class InvitationService {
     const invitationUrl = `${frontendUrl}/invite/${token}`;
 
     try {
-      await this.mailService.send({
-        to: {
-          email: normalizedEmail,
-        },
-        subject: `You have been invited to join ${workspace.name} on UltraLink`,
-        template: 'workspace-invitation',
-        context: {
-          inviterName,
-          workspaceName: workspace.name,
-          role: dto.role,
-          invitationUrl,
-          invitationCode: code,
-        },
-      });
+      if (existingUser?.emailNotifications !== false)
+        await this.mailService.send({
+          to: {
+            email: normalizedEmail,
+          },
+          subject: `You have been invited to join ${workspace.name} on UltraLink`,
+          template: 'workspace-invitation',
+          context: {
+            inviterName,
+            workspaceName: workspace.name,
+            role: dto.role,
+            invitationUrl,
+            invitationCode: code,
+          },
+        });
     } catch (error) {
       this.logger.error(
         `Failed to send invitation email to ${normalizedEmail}`,

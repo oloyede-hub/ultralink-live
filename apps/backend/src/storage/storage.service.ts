@@ -149,6 +149,40 @@ export class StorageService implements OnModuleInit {
       .getPublicUrl(fileKey).data.publicUrl;
   }
 
+  async uploadAvatar(
+    userId: string,
+    buffer: Buffer,
+    mimeType: string,
+  ): Promise<string> {
+    if (!this.client)
+      throw new Error('Profile photo storage is not configured.');
+    const extension = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+    }[mimeType];
+    if (!extension) throw new Error('Unsupported profile image type.');
+    const key = `avatars/${userId}/${randomUUID()}.${extension}`;
+    const bucket = this.client.storage.from(this.workspaceLogoBucket);
+    const { error } = await bucket.upload(key, buffer, {
+      contentType: mimeType,
+      upsert: false,
+    });
+    if (error) throw new Error('Profile photo upload failed.');
+    return bucket.getPublicUrl(key).data.publicUrl;
+  }
+
+  async removeAvatar(userId: string, url: string | null): Promise<void> {
+    if (!this.client || !url) return;
+    const bucket = this.client.storage.from(this.workspaceLogoBucket);
+    const prefix = bucket.getPublicUrl(`avatars/${userId}/`).data.publicUrl;
+    if (!url.startsWith(prefix)) return;
+    const filename = url.slice(prefix.length);
+    if (!/^[a-f0-9-]+\.(jpg|png|webp)$/.test(filename)) return;
+    const { error } = await bucket.remove([`avatars/${userId}/${filename}`]);
+    if (error) this.logger.warn('Unable to remove a replaced profile photo.');
+  }
+
   /**
    * Uploads a file buffer directly to Supabase Storage (or memory fallback).
    */

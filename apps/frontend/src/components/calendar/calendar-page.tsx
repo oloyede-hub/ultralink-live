@@ -12,7 +12,8 @@ import { useCasePermissions } from '@/features/clinical-case/use-case-permission
 import { useCollaborationUpdates } from '@/features/live-collaboration/hooks/use-collaboration-updates';
 import { collaborationError } from '@/features/live-collaboration/lib/collaboration.utils';
 import { getCalendar, type CalendarScope, type CalendarView } from './calendar.api';
-import { calendarRange, dayKey } from './calendar-dates';
+import { calendarRange, dayKey, wallDate } from './calendar-dates';
+import { useAuthStore } from '@/features/auth/store/auth.store';
 import { CalendarTabs, CalendarToolbar } from './calendar-toolbar';
 import { CalendarViews } from './calendar-views';
 import { CalendarSidebar } from './calendar-sidebar';
@@ -35,9 +36,11 @@ function WorkspaceCalendar({
   canCreate: boolean;
 }) {
   const mobile = useSyncExternalStore(subscribeMobile, mobileSnapshot, () => false);
+  const savedTimezone = useAuthStore((s) => s.profile?.timezone);
+  const timezone = savedTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [chosenView, setView] = useState<CalendarView | null>(null);
   const view = chosenView || (mobile ? 'list' : 'week');
-  const [date, setDate] = useState(() => dayKey()),
+  const [date, setDate] = useState(() => dayKey(wallDate(new Date(), timezone))),
     [scope, setScope] = useState<CalendarScope>('mine');
   const [type, setType] = useState(''),
     [status, setStatus] = useState('');
@@ -51,7 +54,7 @@ function WorkspaceCalendar({
     return () => window.clearInterval(timer);
   }, []);
   useCollaborationUpdates(workspaceId);
-  const range = calendarRange(date, view);
+  const range = calendarRange(date, view, timezone);
   const params = {
     start: range.start.toISOString(),
     end: range.end.toISOString(),
@@ -68,7 +71,6 @@ function WorkspaceCalendar({
   });
   const events = query.data?.events || [];
   const event = query.isError ? undefined : events.find((item) => item.id === selected);
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const schedule = () => setPicker('schedule-collaboration');
   return (
     <div className="mx-auto w-full max-w-screen-2xl space-y-5 pb-8">
@@ -133,6 +135,7 @@ function WorkspaceCalendar({
                     />
                   )}
                   <CalendarViews
+                    timezone={timezone}
                     events={events}
                     date={date}
                     view={view}
@@ -161,6 +164,7 @@ function WorkspaceCalendar({
               Schedule overview
             </summary>
             <CalendarSidebar
+              timezone={timezone}
               date={date}
               events={events}
               onDate={setDate}

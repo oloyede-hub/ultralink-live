@@ -1,6 +1,55 @@
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+  ValidateIf,
+} from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class CompleteProfileDto {
+  @ValidateIf((_object, value: unknown) => value !== undefined)
+  @IsString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @MinLength(1)
+  @MaxLength(100)
+  firstName?: string;
+  @ValidateIf((_object, value: unknown) => value !== undefined)
+  @IsString()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @MinLength(1)
+  @MaxLength(100)
+  lastName?: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  @Matches(/^$|^\+?[0-9 ()-]{7,30}$/)
+  phoneNumber?: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  location?: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  bio?: string;
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(80)
+  yearsExperience?: number | null;
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  registrationAuthority?: string;
   // ==========================
   // Professional
   // ==========================
@@ -48,12 +97,4 @@ export class CompleteProfileDto {
   @IsString()
   @MaxLength(100)
   timezone?: string;
-
-  // ==========================
-  // Avatar
-  // ==========================
-
-  @IsOptional()
-  @IsString()
-  avatarUrl?: string;
 }

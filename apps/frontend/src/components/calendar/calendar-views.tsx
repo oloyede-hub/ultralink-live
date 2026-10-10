@@ -11,9 +11,11 @@ import {
   layoutDay,
   localDate,
   timeLabel,
+  wallDate,
 } from './calendar-dates';
 
 export function CalendarViews({
+  timezone,
   events,
   date,
   view,
@@ -21,6 +23,7 @@ export function CalendarViews({
   onSelect,
   onDate,
 }: {
+  timezone?: string;
   events: CalendarEvent[];
   date: string;
   view: CalendarView;
@@ -37,7 +40,7 @@ export function CalendarViews({
     return (
       <div className="max-h-160 space-y-5 overflow-y-auto p-4">
         {days.map((day) => {
-          const daily = eventsOnDay(events, day);
+          const daily = eventsOnDay(events, day, timezone);
           return daily.length ? (
             <section key={dayKey(day)} className="space-y-2">
               <h3 className="text-sm font-semibold">{dateLabel(day)}</h3>
@@ -65,13 +68,13 @@ export function CalendarViews({
           <div className="grid grid-cols-7">
             {days.map((day) => {
               const key = dayKey(day),
-                daily = eventsOnDay(events, day);
+                daily = eventsOnDay(events, day, timezone);
               return (
                 <div
                   key={key}
                   className={cn(
                     'min-h-32 space-y-1 border-b border-r p-1',
-                    key === dayKey(now) && 'bg-primary/5',
+                    key === dayKey(wallDate(now, timezone)) && 'bg-primary/5',
                     day.getMonth() !== localDate(date).getMonth() && 'bg-muted/40',
                   )}
                 >
@@ -124,7 +127,8 @@ export function CalendarViews({
               <span
                 className={cn(
                   'mx-auto mt-1 flex size-6 items-center justify-center rounded-full',
-                  dayKey(day) === dayKey(now) && 'bg-primary text-primary-foreground',
+                  dayKey(day) === dayKey(wallDate(now, timezone)) &&
+                    'bg-primary text-primary-foreground',
                 )}
               >
                 {day.getDate()}
@@ -161,7 +165,7 @@ export function CalendarViews({
                     <div className="h-1/2 border-b border-border/40" />
                   </div>
                 ))}
-                {layoutDay(events, day).map(({ event, start, end, lane, lanes }) => (
+                {layoutDay(events, day, timezone).map(({ event, start, end, lane, lanes }) => (
                   <div
                     key={event.id}
                     className="absolute px-0.5"
@@ -175,11 +179,16 @@ export function CalendarViews({
                     <CalendarEventCard event={event} onSelect={onSelect} compact />
                   </div>
                 ))}
-                {dayKey(day) === dayKey(now) && (
+                {dayKey(day) === dayKey(wallDate(now, timezone)) && (
                   <div
                     aria-label="Current time"
                     className="pointer-events-none absolute z-10 w-full border-t border-destructive"
-                    style={{ top: (now.getHours() * 60 + now.getMinutes()) * 2 }}
+                    style={{
+                      top:
+                        (wallDate(now, timezone).getHours() * 60 +
+                          wallDate(now, timezone).getMinutes()) *
+                        2,
+                    }}
                   >
                     <span className="absolute -left-1 -top-1 size-2 rounded-full bg-destructive" />
                   </div>

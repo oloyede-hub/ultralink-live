@@ -19,9 +19,15 @@ export const profileApi = {
     return api.patch<Profile>('/profile/preferences', payload);
   },
 
-  updateAvatar(avatarUrl: string) {
-    return api.post<Profile>('/profile/avatar', {
-      avatarUrl,
+  updateAvatar(file: File, onProgress?: (percent: number) => void) {
+    const body = new FormData();
+    body.append('avatar', file);
+    return api.post<Profile>('/profile/avatar', body, {
+      onUploadProgress: (event) =>
+        onProgress?.(Math.round((event.loaded * 100) / (event.total || file.size))),
     });
+  },
+  removeAvatar() {
+    return api.delete<Profile>('/profile/avatar');
   },
 };

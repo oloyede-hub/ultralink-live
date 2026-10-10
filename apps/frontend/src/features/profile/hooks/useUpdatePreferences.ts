@@ -20,7 +20,8 @@ export function useUpdatePreferences() {
     },
 
     onSuccess: (profile, payload) => {
-      queryClient.setQueryData(profileKeys.all, profile);
+      queryClient.setQueryData(profileKeys.user(profile.id), profile);
+      if (useAuthStore.getState().user?.id !== profile.id) return;
       setProfile(profile);
       if (typeof payload.darkMode === 'boolean') {
         setTheme(profile.darkMode ? 'dark' : 'light');

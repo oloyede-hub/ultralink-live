@@ -32,6 +32,24 @@ export function useNotifications() {
         void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_KEY });
         return;
       }
+      if (
+        !queryClient
+          .getQueryData<Notification[]>(NOTIFICATIONS_KEY)
+          ?.some((item) => item.id === notification.id) &&
+        useAuthStore.getState().profile?.desktopNotifications &&
+        typeof window.Notification !== 'undefined' &&
+        window.Notification.permission === 'granted' &&
+        document.visibilityState === 'hidden'
+      ) {
+        const alert = new window.Notification('UltraLink Live', {
+          body: 'You have a new notification.',
+          tag: notification.id,
+        });
+        alert.onclick = () => {
+          window.focus();
+          alert.close();
+        };
+      }
       queryClient.setQueryData<Notification[]>(NOTIFICATIONS_KEY, (old = []) => {
         if (old.some((item) => item.id === notification.id)) {
           return old;

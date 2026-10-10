@@ -3,6 +3,15 @@ export interface Profile {
   firstName: string;
   lastName: string;
   email: string;
+  emailVerified: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+  hasPassword: boolean;
+  phoneNumber: string | null;
+  location: string | null;
+  bio: string | null;
+  yearsExperience: number | null;
+  registrationAuthority: string | null;
 
   avatarUrl: string | null;
 
@@ -24,6 +33,13 @@ export interface Profile {
 }
 
 export interface CompleteProfilePayload {
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string;
+  location?: string;
+  bio?: string;
+  yearsExperience?: number | null;
+  registrationAuthority?: string;
   professionalTitle?: string;
   profession?: string;
   specialty?: string;
@@ -32,10 +48,10 @@ export interface CompleteProfilePayload {
   department?: string;
   country?: string;
   timezone?: string;
-  avatarUrl?: string;
 }
 
 export interface UpdatePreferencesPayload {
+  timezone?: string;
   emailNotifications?: boolean;
   desktopNotifications?: boolean;
   darkMode?: boolean;

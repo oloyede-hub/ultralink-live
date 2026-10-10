@@ -10,7 +10,7 @@ export default function UserMenu(): React.JSX.Element {
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ');
   return (
     <Link
-      href="/profile/setup"
+      href="/profile"
       className="flex h-9 items-center gap-2 rounded-lg border border-border bg-background px-2 hover:bg-secondary transition-colors cursor-pointer"
       aria-label={`Profile for ${name || 'your account'}`}
     >

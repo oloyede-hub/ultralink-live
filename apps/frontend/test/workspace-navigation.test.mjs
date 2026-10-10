@@ -71,7 +71,7 @@ for (const role of ['OWNER', 'MANAGER', 'OPERATOR', 'EXPERT']) {
     }
     assert.equal(hrefs.includes('/meetings'), role === 'OWNER');
     assert.equal(hrefs.includes('/people'), role === 'OWNER');
-    assert.equal(hrefs.includes('/profile/setup'), role !== 'OWNER');
+    assert.equal(hrefs.includes('/profile'), true);
     if (role === 'EXPERT') {
       assert.equal(
         groups()
@@ -79,19 +79,12 @@ for (const role of ['OWNER', 'MANAGER', 'OPERATOR', 'EXPERT']) {
           .find((item) => item.href === '/dashboard/cases').label,
         'Assigned Cases',
       );
-      for (const path of [
-        '/ai',
-        '/analytics',
-        '/files',
-        '/workspaces',
-        '/settings',
-        '/integrations',
-      ])
+      for (const path of ['/ai', '/files', '/workspaces', '/settings', '/integrations'])
         assert.equal(hrefs.includes(path), false);
     }
     assert.equal(hrefs.includes('/dashboard/create-case'), role !== 'EXPERT');
     assert.equal(hrefs.includes('/files'), role === 'OWNER');
-    assert.equal(hrefs.includes('/analytics'), role === 'OWNER');
+    assert.equal(hrefs.includes('/analytics'), true);
     for (const href of ['/workspaces', '/settings', '/integrations']) {
       assert.equal(hrefs.includes(href), role === 'OWNER');
     }
@@ -125,8 +118,16 @@ test('verified workspace ownership uses owner navigation', () => {
 });
 
 test('global Super Admin navigation stays platform-scoped across workspace changes', () => {
- const {state,links}=navigationFixture('OWNER');state.user.role='SUPER_ADMIN';
- const before=Array.from(links());assert.ok(before.includes('/admin/workspaces'));assert.ok(before.includes('/admin/users'));assert.equal(before.includes('/dashboard/cases'),false);
- state.currentMember={role:'EXPERT'};state.currentWorkspace={id:'another',ownerId:'other'};assert.deepEqual(Array.from(links()),before);
- state.currentMember=null;state.currentWorkspace=null;assert.deepEqual(Array.from(links()),before);
+  const { state, links } = navigationFixture('OWNER');
+  state.user.role = 'SUPER_ADMIN';
+  const before = Array.from(links());
+  assert.ok(before.includes('/admin/workspaces'));
+  assert.ok(before.includes('/admin/users'));
+  assert.equal(before.includes('/dashboard/cases'), false);
+  state.currentMember = { role: 'EXPERT' };
+  state.currentWorkspace = { id: 'another', ownerId: 'other' };
+  assert.deepEqual(Array.from(links()), before);
+  state.currentMember = null;
+  state.currentWorkspace = null;
+  assert.deepEqual(Array.from(links()), before);
 });

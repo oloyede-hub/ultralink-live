@@ -8,19 +8,21 @@ import type { CalendarEvent } from './calendar.api';
 import { dateLabel, localDate, eventsOnDay } from './calendar-dates';
 
 export function CalendarSidebar({
+  timezone,
   date,
   events,
   onDate,
   onSelect,
   onList,
 }: {
+  timezone?: string;
   date: string;
   events: CalendarEvent[];
   onDate: (date: string) => void;
   onSelect: (event: CalendarEvent) => void;
   onList: () => void;
 }) {
-  const daily = eventsOnDay(events, localDate(date));
+  const daily = eventsOnDay(events, localDate(date), timezone);
   return (
     <aside className="space-y-4" aria-label="Schedule overview">
       <Card variant="outline" className="p-3">
