@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test:auth": "node --test test/session.test.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",

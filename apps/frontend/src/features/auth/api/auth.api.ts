@@ -1,4 +1,4 @@
-import { api } from '@/lib/axios';
+import { api, refreshAccessToken } from '@/lib/axios';
 
 import type {
   AuthResponse,
@@ -31,11 +31,10 @@ export const authApi = {
     await api.post('/auth/logout');
   },
 
-  refresh: async (): Promise<AuthResponse> => {
-    const response = await api.post<AuthResponse>('/auth/refresh');
-
-    return response.data;
-  },
+  refresh: async (): Promise<Pick<AuthResponse, 'accessToken' | 'tokenType'>> => ({
+    accessToken: await refreshAccessToken(),
+    tokenType: 'Bearer',
+  }),
 
   getCurrentUser: async (): Promise<User> => {
     const response = await api.get<User>('/auth/me');

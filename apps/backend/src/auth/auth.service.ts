@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
   BadRequestException,
   ConflictException,
@@ -177,7 +174,12 @@ export class AuthService {
 
     const session = await this.sessionsService.findActiveById(payload.sid);
 
-    if (!session) {
+    if (
+      !session ||
+      session.userId !== payload.sub ||
+      session.expiresAt <= new Date() ||
+      session.user.deletedAt
+    ) {
       throw new UnauthorizedException('Invalid session');
     }
     const refreshTokenHash = session.refreshTokenHash;

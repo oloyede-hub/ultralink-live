@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
@@ -24,6 +25,7 @@ export class TokenService {
   }): Promise<string> {
     return this.jwtService.signAsync(payload, {
       expiresIn: '7d',
+      jwtid: randomUUID(),
     });
   }
 
