@@ -33,10 +33,6 @@ export function AppInitializer({ children }: { children: React.ReactNode }) {
 
         const result = await bootstrap();
 
-        if (!mounted) {
-          return;
-        }
-
         switch (result) {
           case 'NO_WORKSPACE':
             router.replace('/onboarding');

@@ -1,3 +1,4 @@
+import { HomeSessionGate } from '@/components/auth/home-session-gate';
 import { Hero } from '@/components/marketing/sections/hero';
 import { Navbar } from '@/components/marketing/navigation';
 import { ProblemSection } from '@/components/marketing/sections';
@@ -11,19 +12,21 @@ import { TrustSection } from '@/components/marketing/sections/trust';
 
 export default function Home() {
   return (
-    <div className="marketing-site bg-background text-foreground">
-      <Navbar />
-      <main className="landing-page">
-        <Hero />
-        <TrustSection />
-        <ProblemSection />
-        <PlatformSection />
-        <WorkflowSection />
-        <WhyUltraLinkSection />
-        <VisionSection />
-        <CTASection />
-      </main>
-      <Footer />
-    </div>
+    <HomeSessionGate>
+      <div className="marketing-site bg-background text-foreground">
+        <Navbar />
+        <main className="landing-page">
+          <Hero />
+          <TrustSection />
+          <ProblemSection />
+          <PlatformSection />
+          <WorkflowSection />
+          <WhyUltraLinkSection />
+          <VisionSection />
+          <CTASection />
+        </main>
+        <Footer />
+      </div>
+    </HomeSessionGate>
   );
 }
