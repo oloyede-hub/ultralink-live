@@ -40,7 +40,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           aria-hidden="true"
         >
           <div
-            className="h-full w-64 bg-sidebar border-r border-border animate-in slide-in-from-left duration-200"
+            className="h-full w-64 bg-sidebar border-r border-border animate-in slide-in-from-left duration-200 ease-out lg:flex"
             onClick={(e) => e.stopPropagation()}
           >
             <AppSidebar toggleSidebar={toggleSidebar} isCollapsed={false} />
@@ -50,7 +50,9 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
       <div className="flex flex-1 flex-col overflow-hidden">
         <AppNavbar isCollapsed={isCollapsed} onToggleMenu={toggleSidebar} />
-        <main className="flex-1 overflow-y-auto page-container page-section">{children}</main>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden page-container page-section no-scrollbar">
+          {children}
+        </main>
       </div>
     </div>
   );

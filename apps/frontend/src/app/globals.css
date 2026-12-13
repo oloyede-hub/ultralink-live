@@ -186,7 +186,7 @@
 }
 
 @utility page-container {
-  @apply mx-auto w-full max-w-7xl px-6;
+  @apply  w-full lg:px-10 px-6;
 }
 
 @utility page-section {
@@ -201,6 +201,12 @@
   @apply flex items-center justify-center;
 }
 
+
+/* This is for debugging */
+
+@utility border-debug {
+  @apply border-2 border-red-500
+}
 
 /* ==========================
    Interaction Utilities
@@ -220,4 +226,53 @@
   @apply focus-visible:outline-none
          focus-visible:ring-4
          focus-visible:ring-primary/20;
+}
+
+
+@layer utilities {
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  /* Hide scrollbar for IE, Edge and Firefox */
+  .no-scrollbar {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+}
+
+@keyframes logo-breath {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 20px 0px rgba(147, 51, 234, 0.1), 0 0 30px 0px rgba(56, 189, 248, 0.1);
+    border-color: rgba(64, 64, 64, 0.4);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 35px 4px rgba(147, 51, 234, 0.2), 0 0 45px 4px rgba(56, 189, 248, 0.25);
+    border-color: rgba(56, 189, 248, 0.4);
+  }
+}
+
+@keyframes ambient-breath {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.2) rotate(15deg);
+    opacity: 1;
+  }
+}
+
+@keyframes infinite-loading {
+  0% {
+    transform: translateX(-100%) scaleX(0.6);
+  }
+  50% {
+    transform: translateX(50%) scaleX(0.9);
+  }
+  100% {
+    transform: translateX(200%) scaleX(0.6);
+  }
 }

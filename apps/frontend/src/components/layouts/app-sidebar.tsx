@@ -24,18 +24,19 @@ export default function AppSidebar({
   const pathname = usePathname();
 
   return (
+    // Changed main wrapper to h-full flex flex-col to bound the layout boundaries
     <div className="flex h-full flex-col justify-between p-4 select-none">
-      <div className="space-y-6">
+      {/* 
+        Top Section Wrapper:
+        - Added 'flex flex-col flex-1 min-h-0' so it stretches and contains child heights
+      */}
+      <div className="flex flex-col flex-1 min-h-0 space-y-6 mb-4">
         <div className={cn('px-2 py-1 flex items-center', isCollapsed ? 'justify-center' : '')}>
           <AppLogo collapsed={isCollapsed} />
         </div>
 
-        <div className="relative px-2">
-          {isCollapsed ? (
-            <div className="flex size-10 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground mx-auto">
-              <Search className="size-4" />
-            </div>
-          ) : (
+        {!isCollapsed && (
+          <div className="relative px-2 shrink-0">
             <>
               <Search className="absolute left-5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -44,10 +45,17 @@ export default function AppSidebar({
                 className="h-10 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm outline-hidden focus:border-primary/50"
               />
             </>
-          )}
-        </div>
+          </div>
+        )}
 
-        <nav className="space-y-4 px-2" aria-label="Main Platform Navigation Layout">
+        {/* 
+          Navigation Menu:
+          - Added 'flex-1 min-h-0' to cleanly lock the scroll boundaries to this element only
+        */}
+        <nav
+          className="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-4 px-2"
+          aria-label="Main Platform Navigation Layout"
+        >
           {navigation.map((group) => (
             <SidebarGroup key={group.title} title={group.title} isCollapsed={isCollapsed}>
               {group.items.map((item) => {
@@ -68,8 +76,8 @@ export default function AppSidebar({
         </nav>
       </div>
 
-      {/* Isolated Bottom User Session Deck */}
-      <div className="border-t border-border pt-4 px-2">
+      {/* Isolated Bottom User Session Deck - remains perfectly anchored */}
+      <div className="border-t border-border pt-4 px-2 shrink-0">
         <div
           className={cn(
             'flex items-center border border-border bg-card shadow-xs transition-all duration-200',
